@@ -19,6 +19,8 @@ import {
   ShieldAlert,
   Download,
   FileSpreadsheet,
+  Heart,
+  ExternalLink,
 } from 'lucide-react';
 import { AppTheme, UserPlan } from '../types';
 
@@ -28,6 +30,8 @@ interface AdminDashboardProps {
   onToggleTheme: () => void;
   onBackToApp: () => void;
   onUpgradeClick?: () => void;
+  eapHelplineUrl?: string;
+  onSaveEapUrl?: (url: string) => void;
 }
 
 export interface RewardItem {
@@ -59,10 +63,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   onToggleTheme,
   onBackToApp,
   onUpgradeClick,
+  eapHelplineUrl,
+  onSaveEapUrl,
 }) => {
   const isDark = theme === 'dark';
   const [data, setData] = useState<HRData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [localEapUrl, setLocalEapUrl] = useState<string>(eapHelplineUrl || '');
+  const [eapSaved, setEapSaved] = useState<boolean>(false);
+
+  useEffect(() => {
+    if (eapHelplineUrl !== undefined) {
+      setLocalEapUrl(eapHelplineUrl);
+    }
+  }, [eapHelplineUrl]);
+
+  const handleSaveEap = () => {
+    onSaveEapUrl?.(localEapUrl);
+    setEapSaved(true);
+    setTimeout(() => setEapSaved(false), 2500);
+  };
 
   // Role: HR_ADMIN can Add/Edit/Delete rewards; EMPLOYEE can only view rewards
   const [userRole, setUserRole] = useState<'HR_ADMIN' | 'EMPLOYEE'>('HR_ADMIN');
@@ -572,6 +592,58 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               ))}
             </div>
+          </div>
+
+          {/* EAP Helpline Configuration (HR Portal Only) */}
+          <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2.5">
+                <div className="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+                  <Heart className="w-4 h-4" />
+                </div>
+                <div>
+                  <h3 className="text-xs font-bold text-[var(--text)]">Employee Assistance Program (EAP) Helpline</h3>
+                  <p className="text-[10px] text-[var(--text-muted)]">
+                    Configure the confidential wellness support link shown to employees
+                  </p>
+                </div>
+              </div>
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 font-mono">
+                HR Admin Config
+              </span>
+            </div>
+
+            <div className="flex flex-col sm:flex-row gap-2 pt-1">
+              <input
+                type="url"
+                placeholder="https://company-eap-helpline.org"
+                value={localEapUrl}
+                onChange={(e) => setLocalEapUrl(e.target.value)}
+                className="flex-1 rounded-xl px-3 py-2 text-xs font-mono glass-panel border border-[var(--border)] text-[var(--text)] focus:outline-hidden focus:border-[var(--accent)]"
+              />
+              <button
+                type="button"
+                onClick={handleSaveEap}
+                className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
+              >
+                <CheckCircle className="w-3.5 h-3.5" />
+                <span>{eapSaved ? 'Saved!' : 'Save Helpline URL'}</span>
+              </button>
+            </div>
+            {eapHelplineUrl && (
+              <div className="text-[11px] text-[var(--text-muted)] flex items-center gap-1.5 pt-0.5">
+                <span>Active link for employees:</span>
+                <a
+                  href={eapHelplineUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-[var(--accent)] hover:underline flex items-center gap-1 font-mono"
+                >
+                  {eapHelplineUrl}
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              </div>
+            )}
           </div>
 
           {/* Privacy Guarantee Notice */}

@@ -92,7 +92,7 @@ export interface Settings {
   autoMuteInMeetings: boolean;
   waterTargetMl: number;
   selectedTone: SoundTone;
-  theme: AppTheme;
+  theme: 'dark' | 'light' | 'system';
   reduceMotion: boolean;          // Pauses 3D planet animation
   customSoundUrl?: string;
   customSoundName?: string;

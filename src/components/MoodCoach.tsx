@@ -8,7 +8,30 @@ import {
   ChevronRight,
   LifeBuoy,
 } from 'lucide-react';
+import {
+  SmileyNervous,
+  SmileySad,
+  Brain,
+  Handshake,
+  Wind,
+  SmileyBlank,
+  SmileyAngry,
+  Eye,
+  Sparkle,
+} from '@phosphor-icons/react';
 import { AppTheme, CompletedActivityLog, UserPlan, PLAN_LIMITS } from '../types';
+
+const MOOD_PHOSPHOR_ICONS: Record<string, React.ElementType> = {
+  'anxious': SmileyNervous,
+  'physically-tired': SmileySad,
+  'mentally-blocked': Brain,
+  'isolated': Handshake,
+  'overwhelmed': Wind,
+  'bored': SmileyBlank,
+  'frustrated': SmileyAngry,
+  'eye-strain': Eye,
+  'feeling-good': Sparkle,
+};
 import { MOODS_CONFIG, ACTIVITIES_MAP, MoodItem, ActivityActionType } from '../config/moodActivities';
 import { soundEngine } from '../utils/audio';
 
@@ -169,7 +192,12 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
 
         {/* Selected Mood Chip */}
         <div className="flex items-center space-x-3 glass-panel p-3 rounded-2xl">
-          <span className="text-2xl">{mood.emoji}</span>
+          <div className="w-10 h-10 rounded-xl bg-[var(--surface-2)] flex items-center justify-center text-[var(--accent)] shrink-0">
+            {(() => {
+              const IconComp = MOOD_PHOSPHOR_ICONS[mood.id] || Sparkle;
+              return <IconComp size={24} weight="fill" />;
+            })()}
+          </div>
           <div>
             <div className="text-xs font-bold text-[var(--accent)] uppercase tracking-wider">You selected</div>
             <div className="text-sm font-black text-[var(--text)]">{mood.title}</div>
@@ -316,7 +344,12 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
                   Pro
                 </div>
               )}
-              <div className="text-2xl mb-1.5">{mood.emoji}</div>
+              <div className="w-9 h-9 rounded-xl bg-[var(--surface-2)] flex items-center justify-center text-[var(--accent)] mb-2 group-hover:scale-105 transition-transform">
+                {(() => {
+                  const IconComp = MOOD_PHOSPHOR_ICONS[mood.id] || Sparkle;
+                  return <IconComp size={22} weight="regular" />;
+                })()}
+              </div>
               <div className="text-xs font-bold text-[var(--text)] leading-tight">{mood.title}</div>
               <div className="text-[10px] text-[var(--text-muted)] mt-0.5 leading-snug">{mood.subtitle}</div>
               {!isLocked && (

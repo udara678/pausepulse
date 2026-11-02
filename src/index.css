@@ -292,3 +292,37 @@ html[data-theme="light"] body {
     transition: none !important;
   }
 }
+
+
+/* ── Phase 5: Hue Spectrum Range Slider Thumb ── */
+.hue-slider {
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.hue-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--hue-thumb-color, #ffffff);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+  transition: transform 0.1s ease;
+}
+
+.hue-slider::-webkit-slider-thumb:hover {
+  transform: scale(1.15);
+}
+
+.hue-slider::-moz-range-thumb {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--hue-thumb-color, #ffffff);
+  border: 2.5px solid #ffffff;
+  box-shadow: 0 0 8px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}

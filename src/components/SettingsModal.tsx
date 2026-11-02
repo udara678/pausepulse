@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { X, Sliders, Check, Music, Play, Sun, Moon, Utensils, Coffee, ShieldAlert, Activity } from 'lucide-react';
+import { X, Sliders, Check, Music, Play, Sun, Moon, Utensils, Coffee, ShieldAlert, Activity, ExternalLink } from 'lucide-react';
 import { Settings } from '../types';
 import { soundEngine } from '../utils/audio';
 import { ToggleSwitch } from './common/ToggleSwitch';
@@ -395,25 +395,31 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             />
           </div>
 
-          {/* EAP / Helpline URL */}
-          <div className="space-y-1.5">
-            <label className="text-xs font-bold block">
-              EAP / Support Helpline URL
-              <span className={`ml-1.5 text-[10px] font-normal ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
-                (shown in "Need more support?" link)
-              </span>
-            </label>
-            <input
-              type="url"
-              value={localSettings.eapHelplineUrl ?? ''}
-              onChange={(e) => setLocalSettings({ ...localSettings, eapHelplineUrl: e.target.value || undefined })}
-              placeholder="https://your-eap-provider.com"
-              className={`w-full px-3 py-2 rounded-xl border text-xs transition-colors outline-none focus:ring-1 focus:ring-[var(--accent)] ${
-                isDark
-                  ? 'bg-slate-950 border-slate-800 text-slate-200 placeholder-slate-600'
-                  : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400'
-              }`}
-            />
+          {/* EAP / Helpline URL (link only for employees) */}
+          <div className="space-y-1.5 p-3 rounded-xl border border-[var(--border)]">
+            <div className="flex items-center justify-between">
+              <div>
+                <label className="text-xs font-bold block">
+                  Employee Assistance Helpline (EAP)
+                </label>
+                <div className={`text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
+                  {localSettings.eapHelplineUrl
+                    ? 'Confidential mental health & wellness support'
+                    : 'Configured by HR admin in the HR Portal'}
+                </div>
+              </div>
+              {localSettings.eapHelplineUrl && (
+                <a
+                  href={localSettings.eapHelplineUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 border border-rose-500/30 text-[11px] font-bold flex items-center gap-1 transition-colors"
+                >
+                  <span>Open</span>
+                  <ExternalLink className="w-3 h-3" />
+                </a>
+              )}
+            </div>
           </div>
         </div>
 

@@ -75,7 +75,7 @@ export const SUITABLE_COLOR_PRESETS: SuitableColorPreset[] = [
     glow: 1.05,
     saturation: 1.0,
     hex: '#06b6d4',
-    description: 'Cool alertness, asthenopia relief & tranquil clarity',
+    description: 'Cool alertness, eye strain relief & calm clarity',
   },
   {
     id: 'royal-sapphire',
@@ -385,8 +385,9 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
                 step="1"
                 value={hue}
                 onChange={handleSliderChange}
-                className="w-full h-3 rounded-full appearance-none cursor-pointer transition-all focus:outline-hidden"
+                className="hue-slider w-full h-3 rounded-full appearance-none cursor-pointer transition-all focus:outline-hidden"
                 style={{
+                  ['--hue-thumb-color' as string]: currentColorRgb,
                   background:
                     'linear-gradient(to right, rgb(122,112,255) 0%, rgb(215,70,235) 12%, rgb(239,68,68) 25%, rgb(245,158,11) 39%, rgb(132,204,22) 50%, rgb(16,185,129) 61%, rgb(6,182,212) 75%, rgb(59,130,246) 88%, rgb(122,112,255) 100%)',
                   boxShadow: `0 0 12px ${currentColorRgb}44 inset`,

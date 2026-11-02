@@ -1,3 +1,10 @@
+import {
+  SmileySad,
+  SmileyMeh,
+  SmileyBlank,
+  Smiley,
+  Lightning,
+} from '@phosphor-icons/react';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Clock,
@@ -216,23 +223,23 @@ const MOOD_DATA: MoodOption[] = [
 
 const BREAK_ACTIVITIES = [
   { id: 'desk-stretch', title: 'Desk Stretch', desc: '60s guided neck, shoulder & wrist mobility stretches', icon: '🧘', component: DeskStretch },
-  { id: 'eye-rest', title: 'Eye Rest (20-20-20)', desc: '20s countdown focusing on distant objects to relax ciliary muscles', icon: '👁️', component: EyeRest },
-  { id: 'grounding', title: '5-4-3-2-1 Grounding', desc: 'Sensory mindfulness exercise to quickly reduce acute cognitive overwhelm', icon: '🌿', component: Grounding54321 },
-  { id: 'long-exhale', title: 'Long-Exhale Breathing', desc: '4-second inhale with extended 8-second exhale for vagal brake activation', icon: '🌬️', component: LongExhaleBreathe },
-  { id: 'energizer', title: 'Desk Energizer', desc: 'Quick physical movements to break sedentary posture and increase circulation', icon: '⚡', component: Energizer },
-  { id: 'brain-dump', title: '2-Min Brain Dump', desc: 'Clear working memory by rapidly writing down distracting thoughts', icon: '📝', component: BrainDump },
-  { id: 'gratitude-note', title: 'Gratitude Reflection', desc: 'Note three positive observations to rebalance dopamine and mood', icon: '💖', component: GratitudeNote },
-  { id: 'task-triage', title: '3-Task Triage', desc: 'Prioritize top task from list to eliminate decision fatigue', icon: '🎯', component: TaskTriage },
+  { id: 'eye-rest', title: 'Eye Rest (20-20-20)', desc: '20s countdown looking at a distant object to relieve eye strain', icon: '👁️', component: EyeRest },
+  { id: 'grounding', title: '5-4-3-2-1 Grounding', desc: 'Sensory mindfulness exercise to quickly reduce mental overwhelm', icon: '🌿', component: Grounding54321 },
+  { id: 'long-exhale', title: 'Long-Exhale Breathing', desc: '4-second inhale with extended 6-second exhale to calm your nervous system', icon: '🌬️', component: LongExhaleBreathe },
+  { id: 'energizer', title: 'Desk Energizer', desc: 'Quick physical movements to stretch out and boost circulation', icon: '⚡', component: Energizer },
+  { id: 'brain-dump', title: '2-Min Brain Dump', desc: 'Clear mental clutter by quickly writing down distracting thoughts', icon: '📝', component: BrainDump },
+  { id: 'gratitude-note', title: 'Gratitude Reflection', desc: 'Note three positive moments to brighten your mood', icon: '💖', component: GratitudeNote },
+  { id: 'task-triage', title: '3-Task Triage', desc: 'Pick your single top priority to clear mental confusion', icon: '🎯', component: TaskTriage },
   { id: 'kudos-note', title: 'Kudos Note', desc: 'Send a quick recognition note to a teammate to foster connection', icon: '💌', component: KudosNote },
   { id: 'walk-timer', title: '3-Min Step Walk', desc: 'Brief indoor pacing or stairs routine with posture tips', icon: '🚶', component: WalkTimer },
 ];
 
 const MOOD_CHECKIN_OPTIONS = [
-  { id: 'exhausted', emoji: '😫', label: 'Exhausted', suggestedActivity: 'Desk Stretch', activityId: 'desk-stretch' },
-  { id: 'tired', emoji: '🥱', label: 'Tired', suggestedActivity: 'Long-Exhale Breathing', activityId: 'long-exhale' },
-  { id: 'neutral', emoji: '😐', label: 'Okay', suggestedActivity: 'Eye Rest (20-20-20)', activityId: 'eye-rest' },
-  { id: 'good', emoji: '😊', label: 'Good', suggestedActivity: '3-Phase Breathing', activityId: 'breath' },
-  { id: 'energized', emoji: '🚀', label: 'Energized', suggestedActivity: 'Deep Work Focus', activityId: 'focus' },
+  { id: 'exhausted', icon: SmileySad, label: 'Exhausted', suggestedActivity: 'Desk Stretch', activityId: 'desk-stretch' },
+  { id: 'tired', icon: SmileyMeh, label: 'Tired', suggestedActivity: 'Long-Exhale Breathing', activityId: 'long-exhale' },
+  { id: 'neutral', icon: SmileyBlank, label: 'Okay', suggestedActivity: 'Eye Rest (20-20-20)', activityId: 'eye-rest' },
+  { id: 'good', icon: Smiley, label: 'Good', suggestedActivity: '3-Phase Breathing', activityId: 'breath' },
+  { id: 'energized', icon: Lightning, label: 'Energized', suggestedActivity: 'Deep Work Focus', activityId: 'focus' },
 ];
 
 export default function App() {
@@ -251,6 +258,7 @@ export default function App() {
   const resolveTab = (tab: ActiveNavTab): ActiveNavTab => {
     if (tab === 'ACHIEVEMENTS') return 'REWARDS';
     if (tab === 'TIMER') return 'HOME';
+    if (tab === 'BACKGROUND_COLOR') return 'SETTINGS';
     return tab;
   };
 
@@ -937,7 +945,22 @@ export default function App() {
   const circumference = 2 * Math.PI * circleRadius;
   const strokeDashoffset = circumference - (circumference * currentRemaining) / Math.max(currentDuration, 1);
 
-  const isDark = settings.theme === 'dark';
+  const [systemIsDark, setSystemIsDark] = useState<boolean>(() => {
+    return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e: MediaQueryListEvent) => setSystemIsDark(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  const effectiveTheme: 'dark' | 'light' = settings.theme === 'system'
+    ? (systemIsDark ? 'dark' : 'light')
+    : (settings.theme === 'light' ? 'light' : 'dark');
+  const isDark = effectiveTheme === 'dark';
   const isReducedMotion = settings.reduceMotion || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // ── Phase 4: Per-page orb behavior ──────────────────────────
@@ -1023,7 +1046,7 @@ export default function App() {
   if (licenseStatus === 'gate') {
     return (
       <LicenseGate
-        theme={settings.theme}
+        theme={effectiveTheme}
         onActivated={(_plan) => setLicenseStatus('unlocked')}
         onTrial={() => {
           localStorage.setItem(TRIAL_STARTED_KEY, new Date().toISOString());
@@ -1036,7 +1059,7 @@ export default function App() {
   return (
     <div
       ref={appRootRef}
-      data-theme={settings.theme}
+      data-theme={effectiveTheme}
       style={{
         backgroundColor: 'var(--bg)',
         backgroundImage: 'var(--sky-gradient)',
@@ -1188,7 +1211,7 @@ export default function App() {
                         : 'Good evening'}
                     </h1>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                      Pacing deep focus sprints with mindful neuro-recovery breaks.
+                      Pacing deep focus sessions with mindful recovery breaks.
                     </p>
                   </div>
 
@@ -1453,7 +1476,14 @@ export default function App() {
                               : 'border-transparent hover:bg-[var(--surface-2)]/60'
                           }`}
                         >
-                          <span className="text-2xl mb-1">{mood.emoji}</span>
+                          {(() => {
+                            const IconComp = mood.icon;
+                            return (
+                              <div className="w-8 h-8 rounded-xl bg-[var(--surface-2)] flex items-center justify-center mb-1 group-hover:scale-105 transition-transform">
+                                <IconComp size={22} weight={isSelected ? 'fill' : 'regular'} className={isSelected ? 'text-[var(--accent)]' : 'text-[var(--text)]'} />
+                              </div>
+                            );
+                          })()}
                           <span className="text-[10px] font-bold text-[var(--text)] truncate w-full text-center">
                             {mood.label}
                           </span>
@@ -1547,7 +1577,7 @@ export default function App() {
               <HydrationCard
                 currentMl={stats.waterIntakeMl}
                 targetMl={stats.waterTargetMl}
-                theme={settings.theme}
+                theme={effectiveTheme}
                 onAddWater={handleAddWater}
               />
             </div>
@@ -1585,7 +1615,7 @@ export default function App() {
                               timestamp: Date.now(),
                             });
                           }}
-                          theme={settings.theme}
+                          theme={effectiveTheme}
                         />
                       </div>
                     </div>
@@ -1693,7 +1723,7 @@ export default function App() {
           {activeTab === 'MOOD' && (
             <MoodCoach
               key={sessionEpoch}
-              theme={settings.theme}
+              theme={effectiveTheme}
               userPlan={userPlan}
               soundEnabled={settings.soundEnabled}
               onClaimPoints={(pts, label) => handleClaimBonus(pts, label, 'mood')}
@@ -1739,12 +1769,12 @@ export default function App() {
               {/* Animated Breathing Circle */}
               <div className="relative w-44 h-44 mx-auto flex items-center justify-center">
                 <div
-                  className={`absolute inset-0 rounded-full border-4 transition-all duration-1000 ${
+                  className={`absolute inset-0 rounded-full border-4 transition-all ease-in-out ${
                     breathPhase === 'INHALE'
-                      ? 'scale-110 bg-cyan-500/20 border-cyan-400 shadow-xl shadow-cyan-500/40'
+                      ? 'scale-125 bg-cyan-500/20 border-cyan-400 shadow-2xl shadow-cyan-500/50 duration-[4000ms]'
                       : breathPhase === 'HOLD'
-                      ? 'scale-110 bg-indigo-500/25 border-indigo-400 shadow-xl shadow-indigo-500/40'
-                      : 'scale-75 bg-emerald-500/20 border-emerald-400 shadow-xl shadow-emerald-500/40'
+                      ? 'scale-125 bg-indigo-500/25 border-indigo-400 shadow-2xl shadow-indigo-500/50 duration-[1000ms]'
+                      : 'scale-70 bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/30 duration-[4000ms]'
                   }`}
                 />
                 <div className="text-center z-10">
@@ -1823,7 +1853,7 @@ export default function App() {
                 </div>
               ) : (
                 <BubblePopGame
-                  theme={settings.theme}
+                  theme={effectiveTheme}
                   soundEnabled={settings.soundEnabled}
                   gameSessionClaimed={gameSessionClaimed}
                   gameScore={gameScore}
@@ -1839,7 +1869,7 @@ export default function App() {
           {activeTab === 'ANALYTICS' && (
             <div className="relative z-10 space-y-4">
               <DetailedAnalytics
-                theme={settings.theme}
+                theme={effectiveTheme}
                 userPlan={userPlan}
                 onUpgradeClick={() => openUpgradeModal('7-Day Personal Analytics')}
               />
@@ -1854,7 +1884,7 @@ export default function App() {
                 points={stats.points}
                 breaksCompleted={stats.breaksCompleted}
                 activeMinutes={stats.activeMinutes}
-                theme={settings.theme}
+                theme={effectiveTheme}
               />
 
               {/* Bottom: Company Rewards & Wellness Perks */}
@@ -1923,11 +1953,13 @@ export default function App() {
           {activeTab === 'HR_PORTAL' && (
             <div className="relative z-10 space-y-4">
               <AdminDashboard
-                theme={settings.theme}
+                theme={effectiveTheme}
                 userPlan={userPlan}
                 onToggleTheme={handleToggleTheme}
                 onBackToApp={() => setActiveTab('TIMER')}
                 onUpgradeClick={() => openUpgradeModal('HR Corporate Portal & Seats')}
+                eapHelplineUrl={settings.eapHelplineUrl}
+                onSaveEapUrl={(url) => handleSaveSettings({ ...settings, eapHelplineUrl: url })}
               />
             </div>
           )}
@@ -1980,7 +2012,7 @@ export default function App() {
                   hue={orbConfig.hue}
                   saturation={orbConfig.saturation}
                   glow={orbConfig.glow}
-                  theme={settings.theme}
+                  theme={effectiveTheme}
                   onChange={handleOrbConfigChange}
                   onReset={handleOrbReset}
                 />
@@ -2038,7 +2070,7 @@ export default function App() {
 
       <FocusCheckpointModal
         isOpen={isCheckpointOpen}
-        theme={settings.theme}
+        theme={effectiveTheme}
         onSaveCheckpoint={handleSaveCheckpoint}
         onSkip={() => {
           setIsCheckpointOpen(false);
@@ -2049,7 +2081,7 @@ export default function App() {
 
       <UpgradeModal
         isOpen={isUpgradeModalOpen}
-        theme={settings.theme}
+        theme={effectiveTheme}
         currentPlan={userPlan}
         targetFeature={upgradeTargetFeature}
         onClose={() => setIsUpgradeModalOpen(false)}

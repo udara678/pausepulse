@@ -78,7 +78,7 @@ export const LongExhaleBreathe: React.FC<LongExhaleBreatheProps> = ({ onComplete
       <div>
         <h2 className="text-base font-black text-[var(--text)]">Long-Exhale Breathing 🌬️</h2>
         <p className="text-xs text-[var(--text-muted)] mt-0.5">
-          4s Inhale ➔ 6s Exhale (Extended exhale activates the vagus brake)
+          4s Inhale ➔ 6s Exhale (Extended exhale calms your nervous system)
         </p>
       </div>
 
@@ -99,12 +99,12 @@ export const LongExhaleBreathe: React.FC<LongExhaleBreatheProps> = ({ onComplete
       </div>
 
       {/* Breathing Animated Circle */}
-      <div className="relative w-40 h-40 mx-auto flex items-center justify-center">
+      <div className="relative w-44 h-44 mx-auto flex items-center justify-center">
         <div
-          className={`absolute inset-0 rounded-full border-4 transition-all ${
+          className={`absolute inset-0 rounded-full border-4 transition-all ease-in-out ${
             phase === 'INHALE'
-              ? 'scale-115 bg-cyan-500/20 border-cyan-400 shadow-xl shadow-cyan-500/30 duration-[4000ms]'
-              : 'scale-75 bg-emerald-500/20 border-emerald-400 shadow-xl shadow-emerald-500/30 duration-[6000ms]'
+              ? 'scale-125 bg-cyan-500/20 border-cyan-400 shadow-2xl shadow-cyan-500/50 duration-[4000ms]'
+              : 'scale-70 bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/30 duration-[6000ms]'
           }`}
         />
         <div className="text-center z-10">
