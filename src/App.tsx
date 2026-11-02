@@ -23,11 +23,24 @@ import {
   Crown,
   Lock,
   ArrowUpRight,
+  ArrowLeft,
   ShieldAlert,
   Download,
   Utensils,
   Palette,
+  Gift,
+  Coffee,
 } from 'lucide-react';
+import { DeskStretch } from './components/activities/DeskStretch';
+import { EyeRest } from './components/activities/EyeRest';
+import { Grounding54321 } from './components/activities/Grounding54321';
+import { BrainDump } from './components/activities/BrainDump';
+import { TaskTriage } from './components/activities/TaskTriage';
+import { KudosNote } from './components/activities/KudosNote';
+import { GratitudeNote } from './components/activities/GratitudeNote';
+import { Energizer } from './components/activities/Energizer';
+import { LongExhaleBreathe } from './components/activities/LongExhaleBreathe';
+import { WalkTimer } from './components/activities/WalkTimer';
 import { UserStats, Settings, TimerMode, AppTheme, UserPlan, PLAN_LIMITS, AllTimersState, ModeTimerState, ActiveNavTab } from './types';
 import { soundEngine } from './utils/audio';
 import { SettingsModal } from './components/SettingsModal';
@@ -201,6 +214,19 @@ const MOOD_DATA: MoodOption[] = [
   { id: 'bored', emoji: '😴', label: 'Bored / Lethargic', desc: 'Low motivation', recommended: 'Quick Stress Buster Bubble mini-game', durationSecs: 30, proOnly: true },
 ];
 
+const BREAK_ACTIVITIES = [
+  { id: 'desk-stretch', title: 'Desk Stretch', desc: '60s guided neck, shoulder & wrist mobility stretches', icon: '🧘', component: DeskStretch },
+  { id: 'eye-rest', title: 'Eye Rest (20-20-20)', desc: '20s countdown focusing on distant objects to relax ciliary muscles', icon: '👁️', component: EyeRest },
+  { id: 'grounding', title: '5-4-3-2-1 Grounding', desc: 'Sensory mindfulness exercise to quickly reduce acute cognitive overwhelm', icon: '🌿', component: Grounding54321 },
+  { id: 'long-exhale', title: 'Long-Exhale Breathing', desc: '4-second inhale with extended 8-second exhale for vagal brake activation', icon: '🌬️', component: LongExhaleBreathe },
+  { id: 'energizer', title: 'Desk Energizer', desc: 'Quick physical movements to break sedentary posture and increase circulation', icon: '⚡', component: Energizer },
+  { id: 'brain-dump', title: '2-Min Brain Dump', desc: 'Clear working memory by rapidly writing down distracting thoughts', icon: '📝', component: BrainDump },
+  { id: 'gratitude-note', title: 'Gratitude Reflection', desc: 'Note three positive observations to rebalance dopamine and mood', icon: '💖', component: GratitudeNote },
+  { id: 'task-triage', title: '3-Task Triage', desc: 'Prioritize top task from list to eliminate decision fatigue', icon: '🎯', component: TaskTriage },
+  { id: 'kudos-note', title: 'Kudos Note', desc: 'Send a quick recognition note to a teammate to foster connection', icon: '💌', component: KudosNote },
+  { id: 'walk-timer', title: '3-Min Step Walk', desc: 'Brief indoor pacing or stairs routine with posture tips', icon: '🚶', component: WalkTimer },
+];
+
 export default function App() {
   const appRootRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<ActiveNavTab>('TIMER');
@@ -223,19 +249,37 @@ export default function App() {
     });
   };
 
+  const [activeBreakActivity, setActiveBreakActivity] = useState<string | null>(null);
+
   const handleNavTab = (tab: ActiveNavTab) => {
     if (tab === 'HOME') {
       setActiveTab('TIMER');
     } else if (tab === 'REWARDS') {
-      setActiveTab('ACHIEVEMENTS');
+      setActiveTab('REWARDS');
+    } else if (tab === 'ACHIEVEMENTS') {
+      setActiveTab('REWARDS');
     } else if (tab === 'BREAKS') {
-      setActiveTab('MOOD');
+      setActiveBreakActivity(null);
+      setActiveTab('BREAKS');
     } else {
       setActiveTab(tab);
     }
   };
 
   const [licenseStatus, setLicenseStatus] = useState<'checking' | 'unlocked' | 'gate'>('checking');
+
+  const companyRewards = (() => {
+    try {
+      const cached = localStorage.getItem('pausepulse_hr_rewards_cache');
+      if (cached) return JSON.parse(cached);
+    } catch {}
+    return [
+      { id: 'rew_1', title: '$20 Coffee Voucher', pointsRequired: 1000, type: 'VOUCHER' },
+      { id: 'rew_2', title: 'Half-Day Wellness Leave', pointsRequired: 2500, type: 'PERK' },
+      { id: 'rew_3', title: 'Ergonomic Desk Accessories', pointsRequired: 3500, type: 'HARDWARE' },
+      { id: 'rew_4', title: '$50 Wellness Stipend', pointsRequired: 5000, type: 'VOUCHER' },
+    ];
+  })();
 
   // Plan State (Trial, Pro, or Team)
   const [userPlan, setUserPlan] = useState<UserPlan>(() => {
@@ -1322,6 +1366,142 @@ export default function App() {
             </div>
           )}
 
+          {/* TAB: BREAKS HUB */}
+          {activeTab === 'BREAKS' && (
+            <div className="relative z-10 max-w-3xl mx-auto space-y-6">
+              {activeBreakActivity ? (
+                (() => {
+                  const currentAct = BREAK_ACTIVITIES.find((a) => a.id === activeBreakActivity);
+                  if (!currentAct) return null;
+                  const Component = currentAct.component;
+                  return (
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between">
+                        <button
+                          type="button"
+                          onClick={() => setActiveBreakActivity(null)}
+                          className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+                        >
+                          <ArrowLeft className="w-3.5 h-3.5" />
+                          <span>Back to Breaks Hub</span>
+                        </button>
+                        <span className="text-xs font-bold text-[var(--accent)] font-mono">+25 pts reward</span>
+                      </div>
+                      <div className="glass-panel p-6 rounded-3xl border border-[var(--border)]">
+                        <Component
+                          onComplete={(id: string) => {
+                            handleClaimBonus(25, currentAct.title, 'mood');
+                            handleLogActivity({
+                              moodId: 'neutral',
+                              activityId: id || currentAct.id,
+                              activityTitle: currentAct.title,
+                              timestamp: Date.now(),
+                            });
+                          }}
+                          theme={settings.theme}
+                        />
+                      </div>
+                    </div>
+                  );
+                })()
+              ) : (
+                <div className="space-y-6">
+                  {/* Header */}
+                  <div>
+                    <h2 className="text-xl font-black tracking-tight text-[var(--text)] flex items-center gap-2">
+                      <Coffee className="w-5 h-5 text-[var(--accent)]" />
+                      <span>Breaks & Micro-Recovery Hub</span>
+                    </h2>
+                    <p className="text-xs text-[var(--text-muted)] mt-1">
+                      Targeted routines to reset nervous system tone, relax visual focus, and restore dopamine levels.
+                    </p>
+                  </div>
+
+                  {/* Section A: 3 Core Guided Break Modules */}
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('MOOD')}
+                      className="text-left p-4 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 transition-all cursor-pointer group"
+                    >
+                      <div className="w-9 h-9 rounded-xl bg-pink-500/15 border border-pink-500/30 text-pink-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                        <Smile className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-xs font-bold text-[var(--text)]">Mood Check-in</h3>
+                      <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-snug">
+                        Diagnose fatigue state for automated activity matching.
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('BREATHING')}
+                      className="text-left p-4 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 transition-all cursor-pointer group"
+                    >
+                      <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                        <Heart className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-xs font-bold text-[var(--text)]">Guided Breathing</h3>
+                      <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-snug">
+                        3-Phase 4-4-4 pacing for rapid vagal brake downregulation.
+                      </p>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={() => setActiveTab('GAMES')}
+                      className="text-left p-4 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 transition-all cursor-pointer group"
+                    >
+                      <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
+                        <Gamepad2 className="w-5 h-5" />
+                      </div>
+                      <h3 className="text-xs font-bold text-[var(--text)]">Unwind Mini-Game</h3>
+                      <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-snug">
+                        Kinetic bubble pop stress dissipation and reward streak.
+                      </p>
+                    </button>
+                  </div>
+
+                  {/* Section B: 10 Micro-Break Activities */}
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-between">
+                      <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        Quick Desk Activities (+25 pts each)
+                      </h3>
+                      <span className="text-[10px] text-[var(--text-muted)] font-mono">10 micro-routines</span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {BREAK_ACTIVITIES.map((act) => (
+                        <button
+                          key={act.id}
+                          type="button"
+                          onClick={() => setActiveBreakActivity(act.id)}
+                          className="text-left p-3.5 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-3 group"
+                        >
+                          <span className="text-xl shrink-0 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] group-hover:scale-110 transition-transform">
+                            {act.icon}
+                          </span>
+                          <div className="flex-1 min-w-0">
+                            <div className="flex items-center justify-between gap-1">
+                              <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
+                              <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
+                                +25 pts
+                              </span>
+                            </div>
+                            <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-snug line-clamp-2">
+                              {act.desc}
+                            </p>
+                          </div>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
           {/* TAB 3: UPGRADED MOOD COACH */}
           {activeTab === 'MOOD' && (
             <MoodCoach
@@ -1479,15 +1659,76 @@ export default function App() {
             </div>
           )}
 
-          {/* TAB 7: ACHIEVEMENTS & GAMIFICATION */}
-          {activeTab === 'ACHIEVEMENTS' && (
-            <div className="relative z-10 max-w-xl mx-auto space-y-4">
+          {/* TAB 7: REWARDS & ACHIEVEMENTS */}
+          {(activeTab === 'REWARDS' || activeTab === 'ACHIEVEMENTS') && (
+            <div className="relative z-10 max-w-2xl mx-auto space-y-5">
+              {/* Top: Gamification Tiers & Daily Health Level */}
               <GamificationPoints
                 points={stats.points}
                 breaksCompleted={stats.breaksCompleted}
                 activeMinutes={stats.activeMinutes}
                 theme={settings.theme}
               />
+
+              {/* Bottom: Company Rewards & Wellness Perks */}
+              <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h3 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
+                      <Gift className="w-4 h-4 text-[var(--accent)]" />
+                      <span>Company Wellness Perks & Rewards</span>
+                    </h3>
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                      Earn wellness points through focus sessions, hydration, and breaks to unlock employer-sponsored perks.
+                    </p>
+                  </div>
+                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
+                    {stats.points.toLocaleString()} pts available
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  {companyRewards.map((reward: any) => {
+                    const isUnlocked = stats.points >= reward.pointsRequired;
+                    const progress = Math.min(Math.round((stats.points / reward.pointsRequired) * 100), 100);
+                    return (
+                      <div
+                        key={reward.id}
+                        className={`p-4 rounded-2xl border transition-all ${
+                          isUnlocked
+                            ? 'bg-[var(--accent)]/10 border-[var(--accent)]/40 shadow-sm'
+                            : 'bg-[var(--surface-card)] border-[var(--border)] opacity-85'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2 mb-2">
+                          <div>
+                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md font-mono uppercase bg-[var(--surface-2)] text-[var(--text-muted)] border border-[var(--border)]">
+                              {reward.type}
+                            </span>
+                            <h4 className="text-xs font-bold text-[var(--text)] mt-1.5">{reward.title}</h4>
+                          </div>
+                          <span className={`text-[11px] font-mono font-bold shrink-0 ${isUnlocked ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>
+                            {reward.pointsRequired.toLocaleString()} pts
+                          </span>
+                        </div>
+
+                        <div className="space-y-1.5 mt-3">
+                          <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--surface-2)]">
+                            <div
+                              className={`h-full transition-all duration-500 ${isUnlocked ? 'bg-[var(--accent)]' : 'bg-[var(--text-muted)]/50'}`}
+                              style={{ width: `${progress}%` }}
+                            />
+                          </div>
+                          <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] font-mono">
+                            <span>{progress}% progress</span>
+                            <span>{isUnlocked ? 'Unlocked ✨' : `${(reward.pointsRequired - stats.points).toLocaleString()} pts to go`}</span>
+                          </div>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
             </div>
           )}
 
