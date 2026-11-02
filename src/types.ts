@@ -67,12 +67,15 @@ export interface ModeTimerState {
 export type AllTimersState = Record<TimerMode, ModeTimerState>;
 
 export type ActiveNavTab =
+  | 'HOME'
   | 'TIMER'
+  | 'BREAKS'
   | 'HYDRATION'
   | 'MOOD'
   | 'BREATHING'
   | 'GAMES'
   | 'ANALYTICS'
+  | 'REWARDS'
   | 'ACHIEVEMENTS'
   | 'HR_PORTAL'
   | 'SETTINGS'

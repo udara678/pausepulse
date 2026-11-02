@@ -204,6 +204,37 @@ const MOOD_DATA: MoodOption[] = [
 export default function App() {
   const appRootRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<ActiveNavTab>('TIMER');
+  const [isSidebarExpanded, setIsSidebarExpanded] = useState<boolean>(() => {
+    try {
+      const stored = localStorage.getItem('pausepulse_sidebar_expanded');
+      return stored !== null ? JSON.parse(stored) : false;
+    } catch {
+      return false;
+    }
+  });
+
+  const handleToggleSidebar = () => {
+    setIsSidebarExpanded((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem('pausepulse_sidebar_expanded', JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const handleNavTab = (tab: ActiveNavTab) => {
+    if (tab === 'HOME') {
+      setActiveTab('TIMER');
+    } else if (tab === 'REWARDS') {
+      setActiveTab('ACHIEVEMENTS');
+    } else if (tab === 'BREAKS') {
+      setActiveTab('MOOD');
+    } else {
+      setActiveTab(tab);
+    }
+  };
+
   const [licenseStatus, setLicenseStatus] = useState<'checking' | 'unlocked' | 'gate'>('checking');
 
   // Plan State (Trial, Pro, or Team)
@@ -971,7 +1002,7 @@ export default function App() {
         {/* ── LEFT SIDEBAR (Futuristic Cyber Dock) ────── */}
         <FuturisticSidebar
           activeTab={activeTab}
-          setActiveTab={(tab) => setActiveTab(tab)}
+          setActiveTab={handleNavTab}
           isAnyRunning={isAnyRunning}
           waterIntakeMl={stats.waterIntakeMl}
           userPlan={userPlan}
@@ -979,6 +1010,10 @@ export default function App() {
           levelInfo={levelInfo}
           levelUpToast={levelUpToast}
           isDark={isDark}
+          isExpanded={isSidebarExpanded}
+          onToggleExpanded={handleToggleSidebar}
+          onToggleTheme={handleToggleTheme}
+          isHRAdmin={PLAN_LIMITS[userPlan].hrDashboard}
         />
 
         {/* ── RIGHT MAIN VIEW ─────────────────────────── */}
