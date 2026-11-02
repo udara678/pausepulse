@@ -292,7 +292,8 @@ const StackedBarChart: React.FC<{
   data: DailyRecord[];
   selectedDay: string;
   onSelect: (d: DailyRecord) => void;
-}> = ({ data, selectedDay, onSelect }) => {
+  isDark: boolean;
+}> = ({ data, selectedDay, onSelect, isDark }) => {
   const [animPct, setAnimPct] = useState(0);
   useEffect(() => {
     let raf: number;
@@ -462,7 +463,7 @@ const HeatmapGrid: React.FC<{ data: number[][]; days: string[]; blocks: string[]
 };
 
 // ─── MOOD LINE CHART ─────────────────────
-const MoodChart: React.FC<{ data: DailyRecord[] }> = ({ data }) => {
+const MoodChart: React.FC<{ data: DailyRecord[]; isDark: boolean }> = ({ data, isDark }) => {
   const [animPct, setAnimPct] = useState(0);
   useEffect(() => {
     let raf: number;
@@ -736,7 +737,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                   </span>
                 </div>
               </div>
-              <StackedBarChart data={WEEKLY_DATA} selectedDay={selectedDay.day} onSelect={setSelectedDay} />
+              <StackedBarChart data={WEEKLY_DATA} selectedDay={selectedDay.day} onSelect={setSelectedDay} isDark={isDark} />
               <div style={{ fontSize: '10px', color: '#475569', marginTop: '4px', fontWeight: 600 }}>
                 Selected: <span style={{ color: '#818cf8' }}>{selectedDay.fullDay} — {selectedDay.focusMins}m focus, {selectedDay.breakMins}m breaks</span>
               </div>
@@ -798,7 +799,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                   ))}
                 </div>
               </div>
-              <MoodChart data={WEEKLY_DATA} />
+              <MoodChart data={WEEKLY_DATA} isDark={isDark} />
             </div>
             <div style={{ ...card, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
               <div style={sectionLabelStyle}>Focus by Time of Day</div>
