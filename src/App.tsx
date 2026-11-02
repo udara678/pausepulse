@@ -227,15 +227,30 @@ const BREAK_ACTIVITIES = [
   { id: 'walk-timer', title: '3-Min Step Walk', desc: 'Brief indoor pacing or stairs routine with posture tips', icon: '🚶', component: WalkTimer },
 ];
 
+const MOOD_CHECKIN_OPTIONS = [
+  { id: 'exhausted', emoji: '😫', label: 'Exhausted', suggestedActivity: 'Desk Stretch', activityId: 'desk-stretch' },
+  { id: 'tired', emoji: '🥱', label: 'Tired', suggestedActivity: 'Long-Exhale Breathing', activityId: 'long-exhale' },
+  { id: 'neutral', emoji: '😐', label: 'Okay', suggestedActivity: 'Eye Rest (20-20-20)', activityId: 'eye-rest' },
+  { id: 'good', emoji: '😊', label: 'Good', suggestedActivity: '3-Phase Breathing', activityId: 'breath' },
+  { id: 'energized', emoji: '🚀', label: 'Energized', suggestedActivity: 'Deep Work Focus', activityId: 'focus' },
+];
+
 export default function App() {
   const appRootRef = useRef<HTMLDivElement>(null);
-  const [activeTabState, setActiveTabState] = useState<ActiveNavTab>('TIMER');
+  const [activeTabState, setActiveTabState] = useState<ActiveNavTab>('HOME');
   const [activeBreakActivity, setActiveBreakActivity] = useState<string | null>(null);
+  const [selectedHomeMood, setSelectedHomeMood] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem('pausepulse_home_mood') || null;
+    } catch {
+      return null;
+    }
+  });
 
-  // Redirection resolver: redirects legacy routes to new Phase 2 structure
+  // Redirection resolver: redirects legacy routes to new Phase 2/3 structure
   const resolveTab = (tab: ActiveNavTab): ActiveNavTab => {
-    if (tab === 'HOME') return 'TIMER';
     if (tab === 'ACHIEVEMENTS') return 'REWARDS';
+    if (tab === 'TIMER') return 'HOME';
     return tab;
   };
 
@@ -1067,80 +1082,73 @@ export default function App() {
           </div>
 
           <TabErrorBoundary key={activeTab} onReset={() => setActiveTab('TIMER')}>
-            {/* TAB 1: FOCUS TIMER */}
-            {activeTab === 'TIMER' && (
-              <div className="relative z-10 flex-1 flex flex-col justify-between items-center w-full max-w-2xl mx-auto py-2 my-auto">
-                {/* Header Row / Mode Selector */}
-                <div className="w-full flex items-center justify-between glass-panel p-3.5 rounded-2xl mb-auto group transition-all">
+            {/* TAB 1: HOME (Centered max-w-[720px]) */}
+            {(activeTab === 'HOME' || activeTab === 'TIMER') && (
+              <div className="relative z-10 w-full max-w-[720px] mx-auto py-3 px-2 sm:px-4 space-y-6">
+                {/* 1. Header: Greeting by local time */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <div>
-                    <h1 className="text-lg font-black tracking-tight text-[var(--text)]">
-                      {displayedMode === 'FOCUS' ? 'Focus Session' : displayedMode === 'LUNCH' ? 'Lunch Break' : 'Resting Break'}
+                    <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--text)]">
+                      {new Date().getHours() < 12
+                        ? 'Good morning'
+                        : new Date().getHours() < 17
+                        ? 'Good afternoon'
+                        : 'Good evening'}
                     </h1>
-                    <p className="text-xs text-[var(--text-muted)] opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                      {displayedMode === 'FOCUS'
-                        ? 'Deep work mode active — eliminate distractions'
-                        : displayedMode === 'LUNCH'
-                        ? 'Step away for a nourishing meal'
-                        : 'Rest your eyes and stretch your body'}
+                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                      Pacing deep focus sprints with mindful neuro-recovery breaks.
                     </p>
                   </div>
 
-                  <div className="flex items-center space-x-2">
-                    <div className="flex items-center space-x-1.5 px-3 py-1 rounded-full glass-pill text-xs font-bold">
-                      <div className={`w-2 h-2 rounded-full ${timers[displayedMode].status === 'running' ? 'bg-[var(--success)] animate-pulse' : 'bg-[var(--warning)]'}`} />
-                      <span className="text-[var(--text)]">
-                        {timers[displayedMode].status === 'running' ? 'Active' : timers[displayedMode].status === 'paused' ? 'Paused' : 'Ready'}
-                      </span>
-                    </div>
-
-                    {/* Mode Selector Buttons — Switching only changes displayedMode, never resets */}
-                    <div className="p-1 rounded-xl glass-pill flex space-x-1">
-                      <button
-                        type="button"
-                        onClick={() => setDisplayedMode('FOCUS')}
-                        className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer shadow-sm ${
-                          displayedMode === 'FOCUS'
-                            ? 'bg-[var(--accent)] text-[var(--accent-contrast)] ring-1 ring-white/20'
-                            : 'text-slate-300 hover:text-white'
-                        }`}
-                      >
-                        Focus
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDisplayedMode('BREAK')}
-                        className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer shadow-sm ${
-                          displayedMode === 'BREAK'
-                            ? 'bg-[var(--break)] text-white ring-1 ring-white/20'
-                            : 'text-slate-300 hover:text-white'
-                        }`}
-                      >
-                        Break
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setDisplayedMode('LUNCH')}
-                        className={`px-3 py-1 rounded-lg text-xs font-black transition-all cursor-pointer flex items-center space-x-1 shadow-sm ${
-                          displayedMode === 'LUNCH'
-                            ? 'bg-[var(--lunch)] text-white ring-1 ring-white/20'
-                            : 'text-slate-300 hover:text-white'
-                        }`}
-                      >
-                        <Utensils className="w-3 h-3 inline mr-1" />
-                        <span>Lunch</span>
-                      </button>
-                    </div>
+                  {/* Mode Selector Tabs with Icons */}
+                  <div className="p-1 rounded-2xl glass-pill flex items-center space-x-1 shrink-0 self-start sm:self-auto">
+                    <button
+                      type="button"
+                      onClick={() => setDisplayedMode('FOCUS')}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        displayedMode === 'FOCUS'
+                          ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                      }`}
+                    >
+                      <Target className="w-3.5 h-3.5" />
+                      <span>Focus</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDisplayedMode('BREAK')}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        displayedMode === 'BREAK'
+                          ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                      }`}
+                    >
+                      <Coffee className="w-3.5 h-3.5" />
+                      <span>Break</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setDisplayedMode('LUNCH')}
+                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                        displayedMode === 'LUNCH'
+                          ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                      }`}
+                    >
+                      <Utensils className="w-3.5 h-3.5" />
+                      <span>Lunch</span>
+                    </button>
                   </div>
                 </div>
 
                 {/* Welcome Back Checkpoint Banner */}
                 {showWelcomeBackBanner && stats.lastCheckpointNote && (
-                  <div className="w-full my-3 p-3 rounded-2xl glass-panel border border-[var(--border)] flex items-center justify-between shadow-md transition-all">
+                  <div className="w-full p-3 rounded-2xl glass-2 border border-[var(--border)] flex items-center justify-between shadow-sm">
                     <div className="flex items-center space-x-2.5">
                       <Bookmark className="w-4 h-4 text-[var(--accent)] shrink-0" />
                       <div>
                         <span className="text-[10px] font-bold text-[var(--accent)] uppercase tracking-wider">
-                          Welcome Back Note:
+                          Welcome Back Checkpoint:
                         </span>
                         <p className="text-xs font-semibold text-[var(--text)]">"{stats.lastCheckpointNote}"</p>
                       </div>
@@ -1155,105 +1163,91 @@ export default function App() {
                   </div>
                 )}
 
-                {/* ── CENTER SVG CIRCULAR COUNTDOWN TIMER (Centered directly on planet) ── */}
-                <div className="flex flex-col items-center justify-center my-auto py-4">
-                  <div className="relative inline-flex items-center justify-center mb-6">
+                {/* 2. Center Countdown Timer: Over orb with draining progress ring, no dark box behind numbers */}
+                <div className="flex flex-col items-center justify-center py-4">
+                  <div className="relative inline-flex items-center justify-center">
                     <svg width="220" height="220" viewBox="0 0 160 160" className="transform -rotate-90">
-                      {/* Clean background track */}
+                      {/* Background track */}
                       <circle
                         cx="80"
                         cy="80"
                         r={circleRadius}
                         fill="none"
-                        stroke="rgba(0, 0, 0, 0.45)"
-                        strokeWidth="8"
+                        stroke="rgba(255, 255, 255, 0.08)"
+                        strokeWidth="7"
                       />
-                      {/* Progress arc (Clean line without outer glow/shine) */}
+                      {/* Draining progress ring */}
                       <circle
                         cx="80"
                         cy="80"
                         r={circleRadius}
                         fill="none"
-                        stroke="url(#dynamicTimerGrad)"
-                        strokeWidth="8"
+                        stroke="var(--accent)"
+                        strokeWidth="7"
                         strokeLinecap="round"
                         strokeDasharray={circumference}
                         strokeDashoffset={strokeDashoffset}
                         className="transition-all duration-1000 ease-linear"
                       />
-                      <defs>
-                        <linearGradient id="dynamicTimerGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                          <stop offset="0%" stopColor="var(--timer-start, #a855f7)" />
-                          <stop offset="50%" stopColor="var(--timer-mid, #c084fc)" />
-                          <stop offset="100%" stopColor="var(--timer-end, #e879f9)" />
-                        </linearGradient>
-                      </defs>
                     </svg>
 
-                    <div className="absolute text-center px-5 py-2.5 rounded-2xl glass-2 shadow-md group/timer cursor-pointer">
-                      <div className="text-4xl font-bold tabular-nums tracking-tight text-white drop-shadow-sm">
+                    {/* Timer numbers directly over orb — NO dark box */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none">
+                      <div className="text-5xl font-black tabular-nums tracking-tight text-[var(--text)] drop-shadow-md">
                         {formatTime(currentRemaining)}
                       </div>
-                      <div className="text-[10px] text-slate-300 font-bold tracking-wider uppercase mt-1 opacity-0 group-hover/timer:opacity-100 transition-opacity duration-200">
-                        {displayedMode === 'FOCUS'
-                          ? 'remaining'
-                          : displayedMode === 'LUNCH'
-                          ? 'lunch remaining'
-                          : breakCompleted
-                          ? '✅ break complete!'
-                          : timers.BREAK.status !== 'running'
-                          ? '▶ press start break'
-                          : 'break remaining'}
+                      <div className="text-xs font-semibold text-[var(--text-muted)] mt-1.5 flex items-center gap-1.5">
+                        <span className={`w-2 h-2 rounded-full ${timers[displayedMode].status === 'running' ? 'bg-[var(--success)] animate-pulse' : 'bg-[var(--warning)]'}`} />
+                        <span>
+                          {displayedMode === 'FOCUS'
+                            ? `Next break in ${Math.max(1, Math.ceil(currentRemaining / 60))} min`
+                            : `Focus resumes in ${Math.max(1, Math.ceil(currentRemaining / 60))} min`}
+                        </span>
                       </div>
                     </div>
                   </div>
-                </div>
 
-                {/* Main Action Controls */}
-                <div className="flex items-center space-x-3 flex-wrap gap-y-2 justify-center">
-                    {/* ── Start / Resume button when not running ── */}
+                  {/* Timer Action Controls: Start/Pause/Resume + Reset */}
+                  <div className="flex items-center gap-2.5 flex-wrap justify-center mt-5">
+                    {/* Start / Resume */}
                     {timers[displayedMode].status !== 'running' && (
                       <button
                         type="button"
                         onClick={() => handleStartTimer(displayedMode)}
-                        className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/30 transition-all active:scale-95 flex items-center space-x-2 cursor-pointer"
+                        className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/25 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                       >
                         <Play className="w-4 h-4 fill-current" />
                         <span>
                           {timers[displayedMode].status === 'paused'
                             ? 'Resume'
-                            : displayedMode === 'FOCUS'
-                            ? `Start focus (${Math.round(timers.FOCUS.durationSec / 60)}m)`
-                            : displayedMode === 'BREAK'
-                            ? `Start break (${Math.round(timers.BREAK.durationSec / 60)}m)`
-                            : `Start lunch (${Math.round(timers.LUNCH.durationSec / 60)}m)`}
+                            : `Start ${displayedMode === 'FOCUS' ? 'focus' : displayedMode === 'BREAK' ? 'break' : 'lunch'}`}
                         </span>
                       </button>
                     )}
 
-                    {/* ── Pause button when running ── */}
+                    {/* Pause */}
                     {timers[displayedMode].status === 'running' && (
                       <button
                         type="button"
                         onClick={() => handlePauseTimer(displayedMode)}
-                        className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/30 transition-all active:scale-95 flex items-center space-x-2 cursor-pointer"
+                        className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/25 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                       >
                         <Pause className="w-4 h-4" />
-                        <span>Pause {displayedMode === 'FOCUS' ? 'focus' : displayedMode === 'BREAK' ? 'break' : 'lunch'}</span>
+                        <span>Pause</span>
                       </button>
                     )}
 
-                    {/* ── Reset button (only resets currently displayed mode) ── */}
+                    {/* Reset */}
                     <button
                       type="button"
                       onClick={() => handleResetTimer(displayedMode)}
-                      className="px-4 py-2.5 rounded-xl text-xs font-bold glass-pill text-[var(--text)] hover:bg-[var(--surface)] transition-all active:scale-95 flex items-center space-x-1.5 cursor-pointer"
+                      className="px-4 py-2.5 rounded-xl text-xs font-bold glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
                     >
-                      <RotateCcw className="w-4 h-4" />
+                      <RotateCcw className="w-3.5 h-3.5" />
                       <span>Reset</span>
                     </button>
 
-                    {/* ── Claim Break (locked until complete, one-time) ── */}
+                    {/* Break Claim */}
                     {displayedMode === 'BREAK' && (
                       <button
                         type="button"
@@ -1265,78 +1259,197 @@ export default function App() {
                           setLevelUpToast('Claimed +50 pts for completing break! 🎉');
                           setTimeout(() => setLevelUpToast(null), 3500);
                         }}
-                        className={`px-5 py-2.5 rounded-xl text-xs font-bold shadow-lg transition-all active:scale-95 flex items-center space-x-1.5 ${
+                        className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                           breakClaimed
                             ? 'glass-pill text-[var(--success)] border border-[var(--success)]/40 cursor-not-allowed'
                             : breakCompleted
-                            ? 'bg-[var(--success)] hover:opacity-90 text-white shadow-emerald-500/30 cursor-pointer animate-pulse'
+                            ? 'bg-[var(--success)] hover:opacity-90 text-white cursor-pointer animate-pulse'
                             : 'glass-pill text-[var(--text-muted)] cursor-not-allowed opacity-60'
                         }`}
                       >
                         <CheckCircle className="w-4 h-4" />
-                        <span>
-                          {breakClaimed ? 'Claimed ✓' : breakCompleted ? 'Claim Break (+50 pts)' : '🔒 Complete break to claim'}
-                        </span>
+                        <span>{breakClaimed ? 'Claimed ✓' : breakCompleted ? 'Claim (+50 pts)' : 'Complete break'}</span>
                       </button>
                     )}
 
-                    {/* ── Back to Focus (after break claimed) ── */}
-                    {displayedMode === 'BREAK' && breakClaimed && (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setDisplayedMode('FOCUS');
-                          handleStartTimer('FOCUS');
-                        }}
-                        className="px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/30 transition-all active:scale-95 flex items-center space-x-1.5 cursor-pointer"
-                      >
-                        <Play className="w-4 h-4 fill-current" />
-                        <span>Back to focus</span>
-                      </button>
-                    )}
-
-                    {/* ── Checkpoint (Focus only) ── */}
+                    {/* Checkpoint (Focus Only) */}
                     {displayedMode === 'FOCUS' && timers.FOCUS.status === 'running' && (
                       <button
                         type="button"
                         onClick={() => setIsCheckpointOpen(true)}
-                        className="px-4 py-2.5 rounded-xl text-xs font-bold glass-pill text-[var(--accent)] hover:bg-[var(--surface)] transition-all cursor-pointer"
+                        className="px-4 py-2.5 rounded-xl text-xs font-bold glass-pill text-[var(--accent)] hover:bg-[var(--surface-2)] transition-all cursor-pointer flex items-center gap-1.5"
                       >
-                        <Bookmark className="w-3.5 h-3.5 inline mr-1" />
+                        <Bookmark className="w-3.5 h-3.5" />
                         <span>Checkpoint</span>
                       </button>
                     )}
                   </div>
+                </div>
 
-                {/* ── BOTTOM STATS ROW (Always Visible) ── */}
-                <div className="w-full grid grid-cols-3 gap-3 mt-auto">
-                  <div className="glass-2 rounded-2xl p-4 text-center transition-all hover:border-[var(--accent)]/50">
-                    <div className="text-2xl font-bold text-[var(--info)] tabular-nums">{stats.breaksCompleted}</div>
-                    <div className="text-xs text-[var(--text-muted)] font-medium mt-0.5">
-                      Sessions today
-                    </div>
+                {/* 3. Compact Stats Row */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                  {/* Focus Time */}
+                  <div className="glass-2 p-3 rounded-2xl border border-[var(--border)] text-center">
+                    <div className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.activeMinutes}m</div>
+                    <div className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">Focus time</div>
                   </div>
 
-                  <div className="glass-2 rounded-2xl p-4 text-center transition-all hover:border-[var(--accent)]/50">
-                    <div className="text-2xl font-bold text-[var(--accent)] tabular-nums">
-                      💧 {Math.round(stats.waterIntakeMl / 250)}/8
-                    </div>
-                    <div className="text-xs text-[var(--text-muted)] font-medium mt-0.5">
-                      Water glasses
-                    </div>
+                  {/* Breaks */}
+                  <div className="glass-2 p-3 rounded-2xl border border-[var(--border)] text-center">
+                    <div className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.breaksCompleted}</div>
+                    <div className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">Breaks done</div>
                   </div>
 
-                  <div className="glass-2 rounded-2xl p-4 text-center transition-all hover:border-[var(--accent)]/50">
-                    <div className="text-2xl font-bold text-[var(--warning)] tabular-nums">🔥 {stats.streakDays}</div>
-                    <div className="text-xs text-[var(--text-muted)] font-medium mt-0.5">
-                      Day streak
+                  {/* Water with +1 glass button */}
+                  <div className="glass-2 p-3 rounded-2xl border border-[var(--border)] flex flex-col justify-between items-center text-center">
+                    <div className="text-sm font-bold tabular-nums text-[var(--text)]">
+                      💧 {stats.waterIntakeMl} <span className="text-[10px] text-[var(--text-muted)] font-normal">/ {stats.waterTargetMl}ml</span>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => handleAddWater(250)}
+                      className="mt-1 px-2.5 py-0.5 rounded-lg bg-[var(--accent)]/15 text-[var(--accent)] hover:bg-[var(--accent)]/25 text-[10px] font-bold transition-colors cursor-pointer"
+                    >
+                      +1 glass
+                    </button>
+                  </div>
+
+                  {/* Streak */}
+                  <div className="glass-2 p-3 rounded-2xl border border-[var(--border)] text-center">
+                    <div className="text-xl font-bold tabular-nums text-amber-400">🔥 {stats.streakDays}d</div>
+                    <div className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">Day streak</div>
                   </div>
                 </div>
+
+                {/* 4. 5-Face Mood Check-in */}
+                <div className="glass-2 p-4 rounded-2xl border border-[var(--border)] space-y-3">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-xs font-bold text-[var(--text)]">How are you feeling right now?</h3>
+                      <p className="text-[11px] text-[var(--text-muted)]">Tap to log your mood and get an instant activity match.</p>
+                    </div>
+                    {selectedHomeMood && (
+                      <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-md bg-[var(--success)]/15 text-[var(--success)]">
+                        Logged ✓ (+10 pts)
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
+                    {MOOD_CHECKIN_OPTIONS.map((mood) => {
+                      const isSelected = selectedHomeMood === mood.id;
+                      return (
+                        <button
+                          key={mood.id}
+                          type="button"
+                          onClick={() => {
+                            setSelectedHomeMood(mood.id);
+                            try {
+                              localStorage.setItem('pausepulse_home_mood', mood.id);
+                            } catch {}
+                            handleLogActivity({
+                              moodId: mood.id,
+                              activityId: mood.activityId,
+                              activityTitle: `Mood Check-in: ${mood.label}`,
+                              timestamp: Date.now(),
+                            });
+                            handleClaimBonus(10, `Mood Check-in: ${mood.label}`, 'mood');
+                          }}
+                          className={`flex flex-col items-center justify-center p-2 rounded-xl transition-all cursor-pointer border ${
+                            isSelected
+                              ? 'bg-[var(--accent)]/20 border-[var(--accent)] shadow-sm scale-105'
+                              : 'border-transparent hover:bg-[var(--surface-2)]/60'
+                          }`}
+                        >
+                          <span className="text-2xl mb-1">{mood.emoji}</span>
+                          <span className="text-[10px] font-bold text-[var(--text)] truncate w-full text-center">
+                            {mood.label}
+                          </span>
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {/* Suggested Activity after check-in */}
+                  {selectedHomeMood && (() => {
+                    const matched = MOOD_CHECKIN_OPTIONS.find((m) => m.id === selectedHomeMood);
+                    if (!matched) return null;
+                    return (
+                      <div className="pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2">
+                        <span className="text-xs text-[var(--text-muted)]">
+                          Suggested routine: <strong className="text-[var(--text)]">{matched.suggestedActivity}</strong>
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (matched.activityId === 'focus') {
+                              setDisplayedMode('FOCUS');
+                              handleStartTimer('FOCUS');
+                            } else if (matched.activityId === 'breath') {
+                              setActiveTab('BREATHING');
+                            } else {
+                              setActiveBreakActivity(matched.activityId);
+                              setActiveTab('BREAKS');
+                            }
+                          }}
+                          className="px-3 py-1 rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer shrink-0"
+                        >
+                          Start activity →
+                        </button>
+                      </div>
+                    );
+                  })()}
+                </div>
+
+                {/* 5. Suggestion Card using simple rules from existing data */}
+                {(() => {
+                  const suggestion = stats.waterIntakeMl < stats.waterTargetMl * 0.5
+                    ? {
+                        title: 'Hydration Target',
+                        desc: `You've logged ${stats.waterIntakeMl}ml of your ${stats.waterTargetMl}ml daily goal. Drinking a glass now protects against afternoon cognitive dip.`,
+                        actionLabel: 'Drink +250ml',
+                        action: () => handleAddWater(250),
+                      }
+                    : stats.breaksCompleted < 2 && stats.activeMinutes > 40
+                    ? {
+                        title: 'Micro-Break Pacing',
+                        desc: "You've completed over 40 focus minutes without a micro-break. A quick 60-second eye rest refreshes your working memory.",
+                        actionLabel: 'Take Eye Rest',
+                        action: () => {
+                          setActiveBreakActivity('eye-rest');
+                          setActiveTab('BREAKS');
+                        },
+                      }
+                    : {
+                        title: 'Focus Rhythm On Track',
+                        desc: `You're on a ${stats.streakDays}-day streak with ${stats.breaksCompleted} breaks completed today. Keep this steady pace!`,
+                        actionLabel: 'View Rewards',
+                        action: () => setActiveTab('REWARDS'),
+                      };
+
+                  return (
+                    <div className="glass-2 p-4 rounded-2xl border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div>
+                        <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--accent)]">
+                          <Sparkles className="w-3.5 h-3.5" />
+                          <span>Smart Pacing Suggestion: {suggestion.title}</span>
+                        </div>
+                        <p className="text-xs text-[var(--text-muted)] mt-1">{suggestion.desc}</p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={suggestion.action}
+                        className="self-start sm:self-auto px-4 py-2 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border)] text-xs font-bold text-[var(--text)] transition-colors cursor-pointer shrink-0"
+                      >
+                        {suggestion.actionLabel}
+                      </button>
+                    </div>
+                  );
+                })()}
               </div>
             )}
 
-          {/* TAB 2: HYDRATION */}
+{/* TAB 2: HYDRATION */}
           {activeTab === 'HYDRATION' && (
             <div className="max-w-xl mx-auto space-y-4">
               <HydrationCard
