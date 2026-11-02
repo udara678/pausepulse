@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import {
   Clock,
   Droplets,
@@ -202,6 +202,7 @@ const MOOD_DATA: MoodOption[] = [
 ];
 
 export default function App() {
+  const appRootRef = useRef<HTMLDivElement>(null);
   const [activeTab, setActiveTab] = useState<ActiveNavTab>('TIMER');
   const [licenseStatus, setLicenseStatus] = useState<'checking' | 'unlocked' | 'gate'>('checking');
 
@@ -356,17 +357,31 @@ export default function App() {
     const tokens = getDynamicThemeTokens(orbConfig.hue, orbConfig.saturation, isDarkTheme);
     const root = document.documentElement;
 
-    root.style.setProperty('--accent', tokens.accent);
-    root.style.setProperty('--accent-contrast', tokens.accentContrast);
-    root.style.setProperty('--accent-glow', tokens.accentGlow);
-    root.style.setProperty('--focus', tokens.focus);
-    root.style.setProperty('--border', tokens.border);
-    root.style.setProperty('--timer-start', tokens.timerStart);
-    root.style.setProperty('--timer-mid', tokens.timerMid);
-    root.style.setProperty('--timer-end', tokens.timerEnd);
-    root.style.setProperty('--surface', tokens.surface);
-    root.style.setProperty('--surface-2', tokens.surface2);
-    root.style.setProperty('--sky-gradient', tokens.skyGradient);
+    root.setAttribute('data-theme', settings.theme);
+
+    const tokenEntries: [string, string][] = [
+      ['--accent', tokens.accent],
+      ['--accent-contrast', tokens.accentContrast],
+      ['--accent-glow', tokens.accentGlow],
+      ['--focus', tokens.focus],
+      ['--border', tokens.border],
+      ['--timer-start', tokens.timerStart],
+      ['--timer-mid', tokens.timerMid],
+      ['--timer-end', tokens.timerEnd],
+      ['--surface', tokens.surface],
+      ['--surface-2', tokens.surface2],
+      ['--sky-gradient', tokens.skyGradient],
+    ];
+    if (tokens.bg) {
+      tokenEntries.push(['--bg', tokens.bg]);
+    }
+
+    tokenEntries.forEach(([prop, val]) => {
+      root.style.setProperty(prop, val);
+      if (appRootRef.current) {
+        appRootRef.current.style.setProperty(prop, val);
+      }
+    });
   }, [orbConfig.hue, orbConfig.saturation, settings.theme]);
 
   // Live timer tick: computes remaining time from Date.now() and endTimestamp
@@ -847,13 +862,19 @@ export default function App() {
 
   return (
     <div
+      ref={appRootRef}
       data-theme={settings.theme}
+      style={{
+        backgroundColor: 'var(--bg)',
+        backgroundImage: 'var(--sky-gradient)',
+        backgroundAttachment: 'fixed',
+      }}
       className="relative w-full h-screen flex flex-col font-['Inter',sans-serif] overflow-hidden select-none bg-[var(--bg)] text-[var(--text)] transition-colors duration-300"
     >
       {/* ═══════════════════════════════════════════════
            TOP TITLE BAR (Mac Traffic Lights + Mode Info Pill + Controls)
          ═══════════════════════════════════════════════ */}
-      <header className="titlebar-drag relative z-20 h-14 flex-shrink-0 flex items-center justify-between px-4 border-b border-[var(--border)] glass-panel transition-colors">
+      <header className="titlebar-drag relative z-20 h-14 flex-shrink-0 flex items-center justify-between px-4 border-b border-[var(--border)] glass-1 transition-colors">
         {/* Left: Application Logo (High-visibility, large, glowing) */}
         <div
           className="flex items-center space-x-3 titlebar-nodrag cursor-pointer select-none group py-0.5 px-2 rounded-xl transition-all duration-200 hover:bg-[var(--surface-2)]/60"
@@ -865,16 +886,13 @@ export default function App() {
             alt="PausePulse"
             className="h-9 w-auto object-contain transition-all duration-200 group-hover:scale-105 drop-shadow-[0_0_12px_rgba(99,102,241,0.35)]"
           />
-          <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--border)] font-mono tracking-tight shadow-xs">
-            v2.1
-          </span>
         </div>
 
         {/* Center: Live Running Timer Pill */}
         <div className="titlebar-drag hidden md:flex items-center">
           <div className="px-4 py-1 rounded-full text-xs font-medium flex items-center space-x-2 border glass-pill">
             <div className={`w-2 h-2 rounded-full ${isAnyRunning ? 'bg-[var(--success)] animate-pulse' : 'bg-[var(--warning)]'}`} />
-            <span className="text-[var(--text)] font-mono">
+            <span className="text-[var(--text)] tabular-nums">
               {activeTopMode === 'FOCUS' ? 'Deep Work' : activeTopMode === 'LUNCH' ? 'Lunch Break' : 'Resting Break'} —{' '}
               {formatTime(activeTopTimer.remainingSec)}
             </span>
@@ -960,6 +978,7 @@ export default function App() {
           points={stats.points}
           levelInfo={levelInfo}
           levelUpToast={levelUpToast}
+          isDark={isDark}
         />
 
         {/* ── RIGHT MAIN VIEW ─────────────────────────── */}
@@ -1110,8 +1129,8 @@ export default function App() {
                       </defs>
                     </svg>
 
-                    <div className="absolute text-center px-5 py-2.5 rounded-2xl glass-panel shadow-md group/timer cursor-pointer border border-white/10 bg-slate-950/60 backdrop-blur-md">
-                      <div className="text-4xl font-black font-mono tracking-tight text-white drop-shadow-md">
+                    <div className="absolute text-center px-5 py-2.5 rounded-2xl glass-2 shadow-md group/timer cursor-pointer">
+                      <div className="text-4xl font-bold tabular-nums tracking-tight text-white drop-shadow-sm">
                         {formatTime(currentRemaining)}
                       </div>
                       <div className="text-[10px] text-slate-300 font-bold tracking-wider uppercase mt-1 opacity-0 group-hover/timer:opacity-100 transition-opacity duration-200">
@@ -1143,10 +1162,10 @@ export default function App() {
                           {timers[displayedMode].status === 'paused'
                             ? 'Resume'
                             : displayedMode === 'FOCUS'
-                            ? `Start Focus (${Math.round(timers.FOCUS.durationSec / 60)}m)`
+                            ? `Start focus (${Math.round(timers.FOCUS.durationSec / 60)}m)`
                             : displayedMode === 'BREAK'
-                            ? `Start Break (${Math.round(timers.BREAK.durationSec / 60)}m)`
-                            : `Start Lunch (${Math.round(timers.LUNCH.durationSec / 60)}m)`}
+                            ? `Start break (${Math.round(timers.BREAK.durationSec / 60)}m)`
+                            : `Start lunch (${Math.round(timers.LUNCH.durationSec / 60)}m)`}
                         </span>
                       </button>
                     )}
@@ -1159,7 +1178,7 @@ export default function App() {
                         className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/30 transition-all active:scale-95 flex items-center space-x-2 cursor-pointer"
                       >
                         <Pause className="w-4 h-4" />
-                        <span>Pause {displayedMode === 'FOCUS' ? 'Focus' : displayedMode === 'BREAK' ? 'Break' : 'Lunch'}</span>
+                        <span>Pause {displayedMode === 'FOCUS' ? 'focus' : displayedMode === 'BREAK' ? 'break' : 'lunch'}</span>
                       </button>
                     )}
 
@@ -1211,7 +1230,7 @@ export default function App() {
                         className="px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/30 transition-all active:scale-95 flex items-center space-x-1.5 cursor-pointer"
                       >
                         <Play className="w-4 h-4 fill-current" />
-                        <span>Back to Focus</span>
+                        <span>Back to focus</span>
                       </button>
                     )}
 
@@ -1230,15 +1249,15 @@ export default function App() {
 
                 {/* ── BOTTOM STATS ROW (Always Visible) ── */}
                 <div className="w-full grid grid-cols-3 gap-3 mt-auto">
-                  <div className="glass-panel rounded-2xl p-4 text-center transition-all hover:border-[var(--accent)]/50">
-                    <div className="text-2xl font-black text-[var(--hydration)] font-mono">{stats.breaksCompleted}</div>
+                  <div className="glass-2 rounded-2xl p-4 text-center transition-all hover:border-[var(--accent)]/50">
+                    <div className="text-2xl font-bold text-[var(--info)] tabular-nums">{stats.breaksCompleted}</div>
                     <div className="text-xs text-[var(--text-muted)] font-medium mt-0.5">
                       Sessions today
                     </div>
                   </div>
 
-                  <div className="glass-panel rounded-2xl p-4 text-center transition-all hover:border-[var(--accent)]/50">
-                    <div className="text-2xl font-black text-[var(--accent)] font-mono">
+                  <div className="glass-2 rounded-2xl p-4 text-center transition-all hover:border-[var(--accent)]/50">
+                    <div className="text-2xl font-bold text-[var(--accent)] tabular-nums">
                       💧 {Math.round(stats.waterIntakeMl / 250)}/8
                     </div>
                     <div className="text-xs text-[var(--text-muted)] font-medium mt-0.5">
@@ -1246,8 +1265,8 @@ export default function App() {
                     </div>
                   </div>
 
-                  <div className="glass-panel rounded-2xl p-4 text-center transition-all hover:border-[var(--accent)]/50">
-                    <div className="text-2xl font-black text-[var(--warning)] font-mono">🔥 {stats.streakDays}</div>
+                  <div className="glass-2 rounded-2xl p-4 text-center transition-all hover:border-[var(--accent)]/50">
+                    <div className="text-2xl font-bold text-[var(--warning)] tabular-nums">🔥 {stats.streakDays}</div>
                     <div className="text-xs text-[var(--text-muted)] font-medium mt-0.5">
                       Day streak
                     </div>

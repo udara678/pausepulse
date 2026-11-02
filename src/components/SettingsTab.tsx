@@ -23,6 +23,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { Settings, AppTheme, SoundTone } from '../types';
+import { ToggleSwitch } from './common/ToggleSwitch';
 import { soundEngine } from '../utils/audio';
 import { BackgroundColorMixer, SUITABLE_COLOR_PRESETS, getOrbColorPreview } from './BackgroundColorMixer';
 
@@ -250,17 +251,16 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="flex items-center space-x-2.5">
             <Activity className="w-4 h-4 text-[var(--accent)]" />
             <div>
-              <div className="text-xs font-bold text-[var(--text)]">Reduce 3D Motion</div>
+              <div className="text-xs font-bold text-[var(--text)]">Reduce 3D motion</div>
               <div className="text-[10px] text-[var(--text-muted)]">
                 Stops background orb and particle floating for maximum battery life
               </div>
             </div>
           </div>
-          <input
-            type="checkbox"
+          <ToggleSwitch
             checked={settings.reduceMotion || false}
-            onChange={(e) => updateSetting('reduceMotion', e.target.checked)}
-            className="w-4 h-4 accent-[var(--accent)] rounded cursor-pointer"
+            onChange={(checked) => updateSetting('reduceMotion', checked)}
+            label="Reduce 3D motion"
           />
         </div>
       </div>
@@ -470,12 +470,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
             <div className="space-y-2.5">
               <div className="flex items-center justify-between p-2 rounded-xl glass-pill">
-                <span className="text-xs font-bold text-[var(--text)]">Sound Enabled</span>
-                <input
-                  type="checkbox"
+                <span className="text-xs font-bold text-[var(--text)]">Sound enabled</span>
+                <ToggleSwitch
                   checked={settings.soundEnabled}
-                  onChange={(e) => updateSetting('soundEnabled', e.target.checked)}
-                  className="w-4 h-4 accent-[var(--accent)] rounded cursor-pointer"
+                  onChange={(checked) => updateSetting('soundEnabled', checked)}
+                  label="Sound enabled"
                 />
               </div>
 
@@ -576,16 +575,15 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           {/* Strict Mode */}
           <div className="flex items-center justify-between p-3 rounded-2xl glass-pill border border-[var(--border)]">
             <div>
-              <div className="text-xs font-bold text-[var(--text)]">Anti-Cheat Strict Break Lock</div>
+              <div className="text-xs font-bold text-[var(--text)]">Anti-cheat strict break lock</div>
               <div className="text-[10px] text-[var(--text-muted)]">
                 Locks break window to prevent skipping rest periods
               </div>
             </div>
-            <input
-              type="checkbox"
+            <ToggleSwitch
               checked={settings.strictMode}
-              onChange={(e) => updateSetting('strictMode', e.target.checked)}
-              className="w-4 h-4 accent-rose-500 rounded cursor-pointer"
+              onChange={(checked) => updateSetting('strictMode', checked)}
+              label="Anti-cheat strict break lock"
             />
           </div>
 
@@ -602,6 +600,32 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               onChange={(e) => updateSetting('eapHelplineUrl', e.target.value)}
               className="w-full rounded-xl px-3 py-1.5 text-xs font-mono glass-panel border border-[var(--border)] text-[var(--text)] focus:outline-hidden focus:border-[var(--accent)]"
             />
+          </div>
+        </div>
+      </div>
+
+      {/* ── SECTION 6: ABOUT ── */}
+      <div className="surface-card p-5 rounded-3xl border border-[var(--border)] space-y-3">
+        <div className="flex items-center space-x-2.5">
+          <div className="w-7 h-7 rounded-xl bg-purple-500/15 text-[var(--accent)] flex items-center justify-center">
+            <Sparkles className="w-4 h-4" />
+          </div>
+          <div>
+            <h2 className="text-sm font-semibold text-[var(--text)]">About PausePulse</h2>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Application version and license information
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div className="p-3 rounded-2xl glass-pill flex items-center justify-between">
+            <span className="text-xs text-[var(--text-muted)]">Version</span>
+            <span className="text-xs font-semibold text-[var(--text)] tabular-nums">v2.1</span>
+          </div>
+          <div className="p-3 rounded-2xl glass-pill flex items-center justify-between">
+            <span className="text-xs text-[var(--text-muted)]">License</span>
+            <span className="text-xs font-semibold text-[var(--text)]">MIT License</span>
           </div>
         </div>
       </div>

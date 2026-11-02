@@ -1,52 +1,77 @@
 @import "tailwindcss";
 
 :root {
-  /* Dark Theme Design Tokens (Default) */
+  /* ── Core Typography ── */
+  font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+
+  /* ── Dark Theme Design Tokens (Default) ── */
   --bg: #090812;
-  --surface: rgba(22, 17, 43, 0.72);
-  --surface-2: rgba(35, 27, 65, 0.88);
+  --surface: rgba(18, 14, 34, 0.75);
+  --surface-2: rgba(26, 21, 48, 0.88);
+  --surface-solid: #130f24;
+  --surface-card: #151128;
   --text: #f8fafc;
   --text-muted: #94a3b8;
-  --border: rgba(168, 85, 247, 0.22);
-  --accent: #a855f7;
+  --border: rgba(255, 255, 255, 0.10);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+
+  /* Single Brand Accent (Purple/Fuchsia) */
+  --accent: #8b5cf6;
   --accent-contrast: #ffffff;
+  --accent-glow: rgba(139, 92, 246, 0.35);
+  --focus: #8b5cf6;
+
+  /* Semantic Colors (Pure Meaning Only) */
   --success: #10b981;
   --warning: #f59e0b;
   --danger: #ef4444;
-  --focus: #a855f7;
+  --info: #06b6d4;
   --break: #10b981;
   --lunch: #f59e0b;
   --hydration: #06b6d4;
-  --timer-start: #7e22ce;
-  --timer-mid: #a855f7;
-  --timer-end: #e879f9;
-  --accent-glow: rgba(168, 85, 247, 0.45);
-  --sky-gradient: radial-gradient(ellipse at 50% 20%, rgba(46, 16, 101, 0.45) 0%, rgba(9, 8, 18, 0.98) 75%);
+
+  /* Timer Arc */
+  --timer-start: #7c3aed;
+  --timer-mid: #8b5cf6;
+  --timer-end: #c084fc;
+
+  /* Ambient Dynamic Sky */
+  --sky-gradient: radial-gradient(ellipse at 50% 20%, rgba(46, 16, 101, 0.40) 0%, rgba(9, 8, 18, 0.98) 75%);
 }
 
 [data-theme="light"],
 .theme-light {
-  /* Light Theme Design Tokens — WCAG AA (>= 4.5:1 text contrast) */
-  --bg: #f5f3ff;
-  --surface: rgba(255, 255, 255, 0.88);
-  --surface-2: rgba(245, 243, 255, 0.96);
-  --text: #0f172a;           /* Slate-900: 19:1 contrast against white */
-  --text-muted: #334155;     /* Slate-700: > 7:1 contrast on light lavender, WCAG AAA compliant */
-  --border: rgba(147, 51, 234, 0.22);
-  --accent: #7c3aed;         /* Violet-700: 7.2:1 contrast against white */
+  /* ── Light Theme Design Tokens — WCAG AA/AAA compliant ── */
+  --text: #0f172a;           /* Slate-900: 19:1 contrast */
+  --text-muted: #475569;     /* Slate-600: > 5.5:1 contrast, WCAG AA pass */
+  --border: rgba(15, 23, 42, 0.10);
+  --border-subtle: rgba(15, 23, 42, 0.06);
+
+  /* Single Brand Accent */
+  --accent: #7c3aed;
   --accent-contrast: #ffffff;
-  --success: #047857;        /* Emerald-700: 4.8:1 contrast */
-  --warning: #b45309;        /* Amber-700: 4.9:1 contrast */
-  --danger: #b91c1c;         /* Red-700: 5.1:1 contrast */
-  --focus: #6d28d9;          /* Purple-700: 7.2:1 contrast */
-  --break: #047857;          /* Emerald-700 */
-  --lunch: #b45309;          /* Amber-700 */
-  --hydration: #0e7490;      /* Cyan-700 */
+  --accent-glow: rgba(124, 58, 237, 0.25);
+  --focus: #7c3aed;
+
+  /* Semantic Colors */
+  --success: #059669;
+  --warning: #d97706;
+  --danger: #dc2626;
+  --info: #0891b2;
+  --break: #059669;
+  --lunch: #d97706;
+  --hydration: #0891b2;
+
+  /* Fallback surfaces */
+  --bg: #f8fafc;
+  --surface: rgba(255, 255, 255, 0.78);
+  --surface-2: rgba(248, 250, 252, 0.92);
+  --surface-solid: #ffffff;
+  --surface-card: #ffffff;
   --timer-start: #6d28d9;
   --timer-mid: #7c3aed;
-  --timer-end: #c084fc;
-  --accent-glow: rgba(124, 58, 237, 0.35);
-  --sky-gradient: linear-gradient(180deg, #ede9fe 0%, #fae8ff 45%, #e0e7ff 100%);
+  --timer-end: #a855f7;
 }
 
 @layer base {
@@ -55,6 +80,14 @@
     -webkit-user-select: none;
     background-color: var(--bg);
     color: var(--text);
+    font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  /* Universal tabular numerals for all timers, badges, stats, and numbers */
+  .tabular-nums,
+  [data-tabular-nums="true"],
+  .font-mono {
+    font-variant-numeric: tabular-nums lining-nums;
   }
 }
 
@@ -66,27 +99,131 @@
   -webkit-app-region: no-drag;
 }
 
-/* Token-based Panel Glassmorphism */
+/* ══════════════════════════════════════════════════════════
+   3-TIER REUSABLE LIQUID GLASS SYSTEM & READING SURFACES
+   ══════════════════════════════════════════════════════════ */
+
+/* Micro-noise texture simulation via SVG pattern to eliminate color banding */
+.glass-noise {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Tier 1: Floating Shell Navigation (Sidebar, Header) */
+.glass-1 {
+  background: rgba(18, 14, 34, 0.65);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+    0 4px 20px -2px rgba(0, 0, 0, 0.30);
+}
+
+[data-theme="light"] .glass-1 {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(16px) saturate(160%);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.60);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.80),
+    0 4px 16px -2px rgba(0, 0, 0, 0.06);
+}
+
+/* Tier 2: Floating Action Panels (Timer Island, Controls, Popovers, Floating Bars) */
+.glass-2,
 .glass-panel {
-  background: var(--surface);
-  backdrop-filter: blur(18px) saturate(160%);
-  -webkit-backdrop-filter: blur(18px) saturate(160%);
-  border: 1px solid var(--border);
+  background: rgba(20, 16, 38, 0.68);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.25),
+    0 8px 32px -4px rgba(0, 0, 0, 0.40);
 }
 
+[data-theme="light"] .glass-2,
+[data-theme="light"] .glass-panel {
+  background: rgba(255, 255, 255, 0.75);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.65);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.90),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.04),
+    0 8px 28px -4px rgba(0, 0, 0, 0.07);
+}
+
+/* Tier 2 Sub-element: Glass Pills (Nested inside panels or floating pills) */
 .glass-pill {
-  background: var(--surface-2);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
+  background: rgba(255, 255, 255, 0.05);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+}
+
+[data-theme="light"] .glass-pill {
+  background: rgba(255, 255, 255, 0.60);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.70);
+}
+
+/* Tier 3: Modals & Dialogs (Maximum Elevation & Focus) */
+.glass-3,
+.glass-modal {
+  background: rgba(14, 11, 28, 0.88);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.30),
+    0 24px 64px -12px rgba(0, 0, 0, 0.65);
+}
+
+[data-theme="light"] .glass-3,
+[data-theme="light"] .glass-modal {
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(32px) saturate(190%);
+  -webkit-backdrop-filter: blur(32px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.80);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 1),
+    0 24px 60px -12px rgba(0, 0, 0, 0.12);
+}
+
+/* Reading Surface Cards (High legibility for Charts, Forms, Analytics, HR Tables) */
+.surface-card {
+  background: var(--surface-card);
   border: 1px solid var(--border);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+    0 4px 16px -2px rgba(0, 0, 0, 0.25);
 }
 
-.glow-indigo {
-  box-shadow: 0 0 40px -10px rgba(99, 102, 241, 0.35);
+[data-theme="light"] .surface-card {
+  background: #ffffff;
+  border: 1px solid rgba(15, 23, 42, 0.09);
+  box-shadow:
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
+    0 2px 10px -2px rgba(0, 0, 0, 0.04);
 }
 
-.glow-lavender {
-  box-shadow: 0 0 50px -5px rgba(192, 132, 252, 0.35);
+/* Accessibility: Reduced Transparency Fallback */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-1,
+  .glass-2,
+  .glass-3,
+  .glass-panel,
+  .glass-pill,
+  .glass-modal {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+    background: var(--surface-solid) !important;
+  }
 }
 
 /* Custom scrollbars */
@@ -97,11 +234,11 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #64748b;
+  background: #475569;
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #475569;
+  background: #64748b;
 }
 
 /* ThreeUI Energy Orb Shader Frame */
@@ -113,9 +250,18 @@
   overflow: hidden;
 }
 
-/* Light Mode Background: Soft daytime gradient sky with pastel lavender planet */
+/* Light Mode Background: Daytime ambient sky matching the chosen color */
 [data-theme="light"] .energy-orb {
   background: var(--sky-gradient) !important;
+}
+
+[data-theme="light"],
+[data-theme="light"] body,
+html[data-theme="light"],
+html[data-theme="light"] body {
+  background-color: var(--bg) !important;
+  background-image: var(--sky-gradient) !important;
+  background-attachment: fixed;
 }
 
 [data-theme="light"] .energy-orb .energy-orb__stars {
@@ -128,16 +274,10 @@
   mix-blend-mode: multiply;
 }
 
-/* WCAG AA High Contrast Elements for Light Mode */
+/* High contrast text helpers */
 [data-theme="light"] .text-slate-400 {
-  color: #334155 !important;
+  color: #475569 !important;
 }
-
 [data-theme="light"] .text-slate-500 {
   color: #334155 !important;
-}
-
-[data-theme="light"] .text-purple-300\/80,
-[data-theme="light"] .text-purple-200\/70 {
-  color: #1e1b4b !important;
 }

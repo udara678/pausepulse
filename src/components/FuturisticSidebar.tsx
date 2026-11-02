@@ -8,9 +8,10 @@ import {
   BarChart3,
   Trophy,
   Crown,
-  Sliders,
+  Settings as SettingsIcon,
   Zap,
   Sparkles,
+  Palette,
 } from 'lucide-react';
 import { UserPlan, PLAN_LIMITS, ActiveNavTab } from '../types';
 
@@ -23,6 +24,7 @@ interface FuturisticSidebarProps {
   points: number;
   levelInfo: { name: string; level: number; next: number; percent: number };
   levelUpToast: string | null;
+  isDark?: boolean;
 }
 
 export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
@@ -34,6 +36,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
   points,
   levelInfo,
   levelUpToast,
+  isDark = true,
 }) => {
   const tabs = [
     {
@@ -134,7 +137,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
     },
     {
       id: 'SETTINGS' as ActiveNavTab,
-      icon: Sliders,
+      icon: SettingsIcon,
       label: 'Settings',
       badge: undefined,
       color: '#a855f7', // Holographic Tech
@@ -146,20 +149,20 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
     },
     {
       id: 'BACKGROUND_COLOR' as ActiveNavTab,
-      icon: Sparkles,
+      icon: Palette,
       label: 'Background Orb',
       badge: 'Live',
-      color: '#10b981', // Bio-Luminescent Emerald
-      bgGradient: 'from-emerald-500/30 via-teal-500/20 to-cyan-900/40',
-      borderColor: 'border-emerald-400/50',
-      activeText: 'text-emerald-300',
-      glowShadow: '0 0 20px rgba(16, 185, 129, 0.6)',
+      color: 'var(--accent)',
+      bgGradient: 'from-[var(--accent)]/30 via-[var(--accent)]/15 to-transparent',
+      borderColor: 'border-[var(--accent)]/50',
+      activeText: 'text-[var(--accent)]',
+      glowShadow: '0 0 20px var(--accent-glow)',
       desc: 'Full 3D Orb & Color Mixer',
     },
   ];
 
   return (
-    <aside className="w-20 flex-shrink-0 flex flex-col justify-between py-3.5 px-2.5 border-r border-[var(--border)] glass-panel transition-colors z-40 select-none">
+    <aside className="w-20 flex-shrink-0 flex flex-col justify-between py-3.5 px-2.5 border-r border-[var(--border)] glass-1 transition-colors z-40 select-none">
       {/* ── Top Header Mini Indicator ── */}
       <div className="relative group/top flex justify-center mb-1">
         <div className="w-10 h-7 rounded-xl flex items-center justify-center glass-pill border border-white/10 cursor-default transition-all group-hover/top:border-[var(--accent)]/50">
@@ -192,7 +195,9 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                 className={`relative w-11 h-11 rounded-2xl flex items-center justify-center transition-all duration-300 cursor-pointer ${
                   isActive
                     ? `bg-gradient-to-br ${tab.bgGradient} ${tab.borderColor} border shadow-lg scale-105 ring-1 ring-white/20`
-                    : 'bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/20 hover:scale-105 text-[var(--text-muted)] hover:text-white'
+                    : isDark
+                      ? 'bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/20 hover:scale-105 text-slate-400 hover:text-white'
+                      : 'bg-black/[0.04] hover:bg-black/[0.08] border border-black/8 hover:border-black/20 hover:scale-105 text-slate-500 hover:text-slate-900'
                 }`}
                 style={{
                   boxShadow: isActive ? tab.glowShadow : undefined,
@@ -209,7 +214,11 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                 {/* Futuristic Icon Glyph */}
                 <Icon
                   className={`w-5 h-5 transition-transform duration-200 group-hover:scale-110 ${
-                    isActive ? tab.activeText : 'text-[var(--text-muted)] group-hover:text-white'
+                    isActive
+                      ? tab.activeText
+                      : isDark
+                        ? 'text-slate-400 group-hover:text-white'
+                        : 'text-slate-500 group-hover:text-slate-900'
                   }`}
                   style={{
                     filter: isActive ? `drop-shadow(0 0 8px ${tab.color})` : undefined,

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Sliders, Check, Music, Play, Sun, Moon, Utensils, Coffee, ShieldAlert, Activity } from 'lucide-react';
 import { Settings } from '../types';
 import { soundEngine } from '../utils/audio';
+import { ToggleSwitch } from './common/ToggleSwitch';
 
 interface SettingsModalProps {
   isOpen: boolean;
@@ -150,17 +151,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="flex items-center space-x-2">
               <Activity className="w-4 h-4 text-purple-400" />
               <div>
-                <div className="text-xs font-semibold">Reduce Motion</div>
+                <div className="text-xs font-semibold">Reduce motion</div>
                 <div className={`text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
                   Pause 3D planet and ambient motion
                 </div>
               </div>
             </div>
-            <input
-              type="checkbox"
+            <ToggleSwitch
               checked={localSettings.reduceMotion || false}
-              onChange={(e) => setLocalSettings({ ...localSettings, reduceMotion: e.target.checked })}
-              className="w-4 h-4 accent-purple-600 rounded cursor-pointer"
+              onChange={(checked) => setLocalSettings({ ...localSettings, reduceMotion: checked })}
+              label="Reduce motion"
             />
           </div>
 
@@ -382,17 +382,16 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <div className="flex items-center space-x-2.5">
               <ShieldAlert className="w-4 h-4 text-amber-500" />
               <div>
-                <div className="text-xs font-semibold">Strict Ergonomic Mode</div>
+                <div className="text-xs font-semibold">Strict ergonomic mode</div>
                 <div className={`text-[10px] ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>
                   Force break completion prompt
                 </div>
               </div>
             </div>
-            <input
-              type="checkbox"
+            <ToggleSwitch
               checked={localSettings.strictMode}
-              onChange={(e) => setLocalSettings({ ...localSettings, strictMode: e.target.checked })}
-              className="w-4 h-4 accent-amber-500 rounded cursor-pointer"
+              onChange={(checked) => setLocalSettings({ ...localSettings, strictMode: checked })}
+              label="Strict ergonomic mode"
             />
           </div>
 

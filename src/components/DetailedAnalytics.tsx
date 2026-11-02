@@ -335,7 +335,7 @@ const StackedBarChart: React.FC<{
                 }} />
               )}
             </div>
-            <span style={{ fontSize: '9px', fontWeight: '700', color: isSel ? '#818cf8' : '#475569', transition: 'color 0.2s' }}>{d.day}</span>
+            <span style={{ fontSize: '9px', fontWeight: '700', color: isSel ? '#818cf8' : (isDark ? '#94a3b8' : '#475569'), transition: 'color 0.2s' }}>{d.day}</span>
           </button>
         );
       })}
@@ -431,7 +431,7 @@ const HeatmapGrid: React.FC<{ data: number[][]; days: string[]; blocks: string[]
     <svg width="100%" viewBox={`0 0 ${W} ${H}`}>
       {blocks.map((b, bi) => (
         <text key={bi} x={labelW + bi * (cellW + gap) + cellW / 2} y={12}
-          textAnchor="middle" fill="#475569" fontSize="7.5" fontWeight="700">{b}</text>
+          textAnchor="middle" fill="#94a3b8" fontSize="7.5" fontWeight="700">{b}</text>
       ))}
       {data.map((row, di) =>
         row.map((val, bi) => {
@@ -455,7 +455,7 @@ const HeatmapGrid: React.FC<{ data: number[][]; days: string[]; blocks: string[]
       )}
       {days.map((d, di) => (
         <text key={di} x={labelW - 4} y={headerH + di * (cellH + gap) + cellH / 2 + 1}
-          textAnchor="end" dominantBaseline="middle" fill="#475569" fontSize="8" fontWeight="700">{d}</text>
+          textAnchor="end" dominantBaseline="middle" fill="#94a3b8" fontSize="8" fontWeight="700">{d}</text>
       ))}
     </svg>
   );
@@ -505,7 +505,7 @@ const MoodChart: React.FC<{ data: DailyRecord[] }> = ({ data }) => {
       {points.map((pt, i) => (
         <g key={i}>
           <circle cx={pt.x} cy={pt.y} r="4" fill={moodColors[data[i].mood]} stroke="rgba(0,0,0,0.5)" strokeWidth="1" />
-          <text x={pt.x} y={H - 3} textAnchor="middle" fontSize="8" fill="#475569" fontWeight="700">{data[i].day}</text>
+          <text x={pt.x} y={H - 3} textAnchor="middle" fontSize="8" fill={isDark ? '#94a3b8' : '#475569'} fontWeight="700">{data[i].day}</text>
         </g>
       ))}
     </svg>
@@ -598,11 +598,14 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
   const breakAdherence = useCountUp(92, 1300, 350);
 
   const card: React.CSSProperties = {
-    background: isDark ? 'rgba(15,23,42,0.8)' : 'rgba(255,255,255,0.95)',
-    border: isDark ? '1px solid rgba(99,102,241,0.2)' : '1px solid rgba(203,213,225,0.8)',
+    background: isDark ? 'rgba(21, 17, 40, 0.94)' : '#ffffff',
+    border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(15, 23, 42, 0.08)',
     borderRadius: '20px',
-    backdropFilter: 'blur(12px)',
+    boxShadow: isDark
+      ? 'inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 16px -2px rgba(0,0,0,0.30)'
+      : 'inset 0 1px 0 rgba(255,255,255,0.80), 0 2px 10px -2px rgba(0,0,0,0.04)',
     padding: '16px',
+    fontVariantNumeric: 'tabular-nums',
   };
 
   const sectionLabelStyle: React.CSSProperties = {
@@ -804,7 +807,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 {donutSegments.map(s => (
                   <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '9px', fontWeight: 700 }}>
                     <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: s.color, flexShrink: 0 }} />
-                    <span style={{ color: '#475569', flex: 1 }}>{s.label}</span>
+                    <span style={{ color: isDark ? '#cbd5e1' : '#475569', flex: 1 }}>{s.label}</span>
                     <span style={{ color: s.color }}>{s.value}%</span>
                   </div>
                 ))}
@@ -821,11 +824,11 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
               </div>
               <HeatmapGrid data={HEATMAP_DATA} days={WEEKLY_DATA.map(d => d.day)} blocks={HEATMAP_BLOCKS} />
               <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '8px', justifyContent: 'flex-end' }}>
-                <span style={{ fontSize: '8px', color: '#475569', fontWeight: 600 }}>Low</span>
+                <span style={{ fontSize: '8px', color: isDark ? '#94a3b8' : '#475569', fontWeight: 600 }}>Low</span>
                 {[0.06, 0.18, 0.38, 0.62, 1.0].map((v, i) => (
                   <span key={i} style={{ width: '12px', height: '10px', borderRadius: '2px', background: `rgba(99,102,241,${v})`, display: 'inline-block' }} />
                 ))}
-                <span style={{ fontSize: '8px', color: '#475569', fontWeight: 600 }}>High</span>
+                <span style={{ fontSize: '8px', color: isDark ? '#94a3b8' : '#475569', fontWeight: 600 }}>High</span>
               </div>
             </div>
             <MostHelpfulActivities isDark={isDark} cardStyle={card} sectionLabelStyle={sectionLabelStyle} />

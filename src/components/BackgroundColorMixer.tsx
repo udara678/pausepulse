@@ -171,24 +171,36 @@ export function getDynamicThemeTokens(hueDeg: number, saturation = 1.0, isDark =
       surface: `rgba(${Math.round(r * 0.08 + 10)}, ${Math.round(g * 0.08 + 8)}, ${Math.round(b * 0.08 + 22)}, 0.82)`,
       surface2: `rgba(${Math.round(r * 0.14 + 16)}, ${Math.round(g * 0.14 + 14)}, ${Math.round(b * 0.14 + 32)}, 0.92)`,
       skyGradient: `radial-gradient(ellipse at 50% 25%, rgba(${r}, ${g}, ${b}, 0.22) 0%, rgba(9, 8, 18, 0.98) 75%)`,
+      bg: '#090812',
     };
   } else {
-    // Light theme: tone down brightness slightly for comfortable high-contrast text and borders
+    // Light theme: dynamically derive a gentle daytime ambient tint from the chosen hue!
     const dr = Math.round(r * 0.85);
     const dg = Math.round(g * 0.85);
     const db = Math.round(b * 0.85);
+
+    // Dynamic background wash matching the active orb color (~8% tint into crisp white):
+    const bgR = Math.round(255 - (255 - r) * 0.08);
+    const bgG = Math.round(255 - (255 - g) * 0.08);
+    const bgB = Math.round(255 - (255 - b) * 0.08);
+    const bgWash = `rgb(${bgR}, ${bgG}, ${bgB})`;
+
+    // Vibrant daytime ambient sky gradient centered on the 3D Orb:
+    const skyGrad = `radial-gradient(ellipse at 50% 35%, rgba(${r}, ${g}, ${b}, 0.28) 0%, rgba(${r}, ${g}, ${b}, 0.12) 40%, rgba(${bgR}, ${bgG}, ${bgB}, 0.65) 70%, rgb(${bgR}, ${bgG}, ${bgB}) 100%)`;
+
     return {
       accent: `rgb(${dr}, ${dg}, ${db})`,
       accentContrast: '#ffffff',
-      accentGlow: `rgba(${dr}, ${dg}, ${db}, 0.4)`,
-      border: `rgba(${r}, ${g}, ${b}, 0.32)`,
+      accentGlow: `rgba(${dr}, ${dg}, ${db}, 0.40)`,
+      border: `rgba(${r}, ${g}, ${b}, 0.22)`,
       focus: `rgb(${dr}, ${dg}, ${db})`,
       timerStart: `rgb(${dr}, ${dg}, ${db})`,
       timerMid: `rgb(${r}, ${g}, ${b})`,
       timerEnd: `rgb(${rLighter}, ${gLighter}, ${bLighter})`,
-      surface: `rgba(255, 255, 255, 0.92)`,
-      surface2: `rgba(${Math.round(250 - (255 - r) * 0.06)}, ${Math.round(248 - (255 - g) * 0.06)}, ${Math.round(255 - (255 - b) * 0.06)}, 0.96)`,
-      skyGradient: `linear-gradient(180deg, rgba(${r}, ${g}, ${b}, 0.12) 0%, #fae8ff 45%, #e0e7ff 100%)`,
+      surface: `rgba(255, 255, 255, 0.90)`,
+      surface2: `rgba(${Math.round(255 - (255 - r) * 0.04)}, ${Math.round(255 - (255 - g) * 0.04)}, ${Math.round(255 - (255 - b) * 0.04)}, 0.96)`,
+      skyGradient: skyGrad,
+      bg: bgWash,
     };
   }
 }
