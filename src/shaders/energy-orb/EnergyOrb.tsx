@@ -184,8 +184,36 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
       starContext.globalCompositeOperation = "source-over";
     };
 
+    // 30fps cap: ~33.3ms per frame
+    const FRAME_INTERVAL = 1000 / 30;
+    let lastFrameTime = 0;
+
     const render = (now: number) => {
       frame = 0;
+      // Throttle to 30fps
+      if (now - lastFrameTime < FRAME_INTERVAL) {
+        if (visible && !document.hidden) frame = requestAnimationFrame(render);
+        return;
+      }
+      lastFrameTime = now;
+
+      // If prefers-reduced-motion, render once then stop
+      if (reducedMotion) {
+        const elapsed = (now - startedAt) * 0.001;
+        drawStars(elapsed);
+        const options = optionsRef.current;
+        gl.uniform1f(uniforms.time, 0);
+        gl.uniform1f(uniforms.smokeScale, Math.max(0.01, options.smokeScale));
+        gl.uniform1f(uniforms.smokeStrength, Math.max(0, options.smokeStrength));
+        gl.uniform1f(uniforms.smokeSpeed, 0);
+        gl.uniform1f(uniforms.hue, options.hue * Math.PI / 180);
+        gl.uniform1f(uniforms.saturation, Math.max(0, options.saturation));
+        gl.uniform1f(uniforms.glow, Math.max(0, options.glow));
+        gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.drawArrays(gl.TRIANGLES, 0, 3);
+        return; // Stop animation loop
+      }
+
       const options = optionsRef.current;
       const elapsed = (now - startedAt) * 0.001;
       drawStars(elapsed);

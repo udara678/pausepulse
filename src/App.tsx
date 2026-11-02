@@ -940,6 +940,85 @@ export default function App() {
   const isDark = settings.theme === 'dark';
   const isReducedMotion = settings.reduceMotion || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
+  // ── Phase 4: Per-page orb behavior ──────────────────────────
+  const orbPageStyle = React.useMemo(() => {
+    // Full: HOME, BREAKS, BREATHING, GAMES, MOOD, HYDRATION, BACKGROUND_COLOR
+    // Subtle: ANALYTICS (Insights), REWARDS, SETTINGS
+    // Dim: HR_PORTAL
+    const fullPages: ActiveNavTab[] = ['HOME', 'TIMER', 'BREAKS', 'BREATHING', 'GAMES', 'MOOD', 'HYDRATION', 'BACKGROUND_COLOR'];
+    const subtlePages: ActiveNavTab[] = ['ANALYTICS', 'REWARDS', 'SETTINGS'];
+    
+    if (fullPages.includes(activeTab)) {
+      return {
+        opacity: isDark ? 0.95 : 0.55,
+        blur: false,
+        filter: isDark ? 'brightness(1)' : 'brightness(1.3) saturate(0.7)',
+      };
+    }
+    if (subtlePages.includes(activeTab)) {
+      return {
+        opacity: isDark ? 0.3 : 0.2,
+        blur: true,
+        filter: isDark ? 'brightness(0.8) blur(12px)' : 'brightness(1.1) saturate(0.5) blur(12px)',
+      };
+    }
+    // HR_PORTAL - static and dim
+    return {
+      opacity: isDark ? 0.12 : 0.08,
+      blur: true,
+      filter: isDark ? 'brightness(0.5) blur(16px)' : 'brightness(0.8) saturate(0.3) blur(16px)',
+    };
+  }, [activeTab, isDark]);
+
+  // Break overdue detection: focus timer is idle AND total focus mins exceeded the break interval
+  const isBreakOverdue = React.useMemo(() => {
+    const focusTimer = timers.FOCUS;
+    return focusTimer.status === 'running' && focusTimer.remainingSec < focusTimer.durationSec * 0.05;
+  }, [timers.FOCUS.status, timers.FOCUS.remainingSec, timers.FOCUS.durationSec]);
+
+  // Breathing scale: maps breathPhase + breathSecs to a smooth 0.95-1.08 scale
+  const breathingScale = React.useMemo(() => {
+    if (!isBreathingActive || activeTab !== 'BREATHING') return 1.0;
+    const progress = (4 - breathSecs) / 4; // 0 to 1 within each phase
+    if (breathPhase === 'INHALE') return 0.95 + progress * 0.13; // 0.95 -> 1.08
+    if (breathPhase === 'HOLD') return 1.08;
+    return 1.08 - progress * 0.13; // 1.08 -> 0.95
+  }, [isBreathingActive, activeTab, breathPhase, breathSecs]);
+
+  const orbAnimProps = React.useMemo(() => {
+    const fullPages: ActiveNavTab[] = ['HOME', 'TIMER', 'BREAKS', 'BREATHING', 'GAMES', 'MOOD', 'HYDRATION', 'BACKGROUND_COLOR'];
+    const isFull = fullPages.includes(activeTab);
+    const isSubtle = ['ANALYTICS', 'REWARDS', 'SETTINGS'].includes(activeTab);
+
+    // Speed: full pages get normal speed, subtle pages slower, HR portal near-static
+    let speed = isFull ? 1.0 : isSubtle ? 0.35 : 0.1;
+    if (isBreathingActive && activeTab === 'BREATHING') speed = 1.4;
+    // Slow pulse during focus (running timer)
+    if (timers.FOCUS.status === 'running' && activeTab === 'HOME') {
+      speed = 0.6; // gentle slow pulse
+    }
+    if (isReducedMotion) speed = 0;
+
+    // Scale: breathing sync
+    const scale = breathingScale;
+
+    // Hue: slightly warmer when break overdue
+    let hue = orbConfig.hue;
+    if (isBreakOverdue) hue = orbConfig.hue + 15; // shift toward warmer
+
+    return {
+      speed,
+      scale,
+      smokeSpeed: isReducedMotion ? 0 : (isFull ? 1.0 : isSubtle ? 0.3 : 0.05),
+      hue,
+      saturation: orbConfig.saturation,
+      glow: orbConfig.glow * (isDark ? 1.0 : 0.7),
+      starSpeed: isReducedMotion ? 0 : (isFull ? 1.0 : isSubtle ? 0.2 : 0),
+      brightness: isDark ? 1.0 : 1.15,
+    };
+  }, [activeTab, isBreathingActive, breathingScale, isBreakOverdue, orbConfig, isDark, isReducedMotion, timers.FOCUS.status]);
+
+
   // License gate
   if (licenseStatus === 'gate') {
     return (
@@ -965,6 +1044,39 @@ export default function App() {
       }}
       className="relative w-full h-screen flex flex-col font-['Inter',sans-serif] overflow-hidden select-none bg-[var(--bg)] text-[var(--text)] transition-colors duration-300"
     >
+      {/* ═══════════════════════════════════════════════
+           GLOBAL ENERGY ORB (mounted once, never restarts)
+         ═══════════════════════════════════════════════ */}
+      <div
+        className={`fixed inset-0 pointer-events-none z-0 overflow-hidden transition-all duration-[600ms] ease-in-out ${
+          orbPageStyle.blur ? 'orb-blurred' : ''
+        }`}
+        style={{
+          opacity: orbPageStyle.opacity,
+          filter: orbPageStyle.filter,
+        }}
+        aria-hidden="true"
+      >
+        <div className="shader-frame absolute inset-0 overflow-hidden">
+          <GlobeCollection
+            variant="energy-orb"
+            speed={orbAnimProps.speed}
+            scale={orbAnimProps.scale}
+            smokeScale={1.00}
+            smokeStrength={1.00}
+            smokeSpeed={orbAnimProps.smokeSpeed}
+            hue={orbAnimProps.hue}
+            saturation={orbAnimProps.saturation}
+            glow={orbAnimProps.glow}
+            starDensity={1.00}
+            starSpeed={orbAnimProps.starSpeed}
+            starSize={1.00}
+            brightness={orbAnimProps.brightness}
+            opacity={1.00}
+          />
+        </div>
+      </div>
+
       {/* ═══════════════════════════════════════════════
            TOP TITLE BAR (Mac Traffic Lights + Mode Info Pill + Controls)
          ═══════════════════════════════════════════════ */}
@@ -1059,27 +1171,7 @@ export default function App() {
 
         {/* ── RIGHT MAIN VIEW ─────────────────────────── */}
         <main className="relative flex-1 min-h-0 flex flex-col overflow-y-auto p-6 transition-colors bg-transparent">
-          {/* ═══════════════════════════════════════════════
-               THREEUI ENERGY ORB 3D BACKGROUND (Centered inside main)
-             ═══════════════════════════════════════════════ */}
-          <div className="shader-frame absolute inset-0 pointer-events-none z-0 overflow-hidden">
-            <GlobeCollection
-              variant="energy-orb"
-              speed={isReducedMotion ? 0.00 : isBreathingActive ? 1.40 : 1.00}
-              scale={1.00}
-              smokeScale={1.00}
-              smokeStrength={1.00}
-              smokeSpeed={isReducedMotion ? 0.00 : 1.00}
-              hue={orbConfig.hue}
-              saturation={orbConfig.saturation}
-              glow={orbConfig.glow}
-              starDensity={1.00}
-              starSpeed={isReducedMotion ? 0.00 : 1.00}
-              starSize={1.00}
-              brightness={isDark ? 1.00 : 0.85}
-              opacity={isDark ? 0.95 : 0.65}
-            />
-          </div>
+
 
           <TabErrorBoundary key={activeTab} onReset={() => setActiveTab('TIMER')}>
             {/* TAB 1: HOME (Centered max-w-[720px]) */}

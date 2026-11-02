@@ -281,3 +281,14 @@ html[data-theme="light"] body {
 [data-theme="light"] .text-slate-500 {
   color: #334155 !important;
 }
+
+
+/* ── Phase 4: Global orb per-page transitions ─── */
+/* Reduced motion: disable all orb transitions and animations */
+@media (prefers-reduced-motion: reduce) {
+  .shader-frame,
+  .shader-frame * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
