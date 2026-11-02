@@ -229,7 +229,27 @@ const BREAK_ACTIVITIES = [
 
 export default function App() {
   const appRootRef = useRef<HTMLDivElement>(null);
-  const [activeTab, setActiveTab] = useState<ActiveNavTab>('TIMER');
+  const [activeTabState, setActiveTabState] = useState<ActiveNavTab>('TIMER');
+  const [activeBreakActivity, setActiveBreakActivity] = useState<string | null>(null);
+
+  // Redirection resolver: redirects legacy routes to new Phase 2 structure
+  const resolveTab = (tab: ActiveNavTab): ActiveNavTab => {
+    if (tab === 'HOME') return 'TIMER';
+    if (tab === 'ACHIEVEMENTS') return 'REWARDS';
+    return tab;
+  };
+
+  const setActiveTab = (tab: ActiveNavTab) => {
+    const resolved = resolveTab(tab);
+    if (resolved === 'BREAKS') {
+      setActiveBreakActivity(null);
+    }
+    setActiveTabState(resolved);
+  };
+
+  const activeTab = activeTabState;
+  const handleNavTab = setActiveTab;
+
   const [isSidebarExpanded, setIsSidebarExpanded] = useState<boolean>(() => {
     try {
       const stored = localStorage.getItem('pausepulse_sidebar_expanded');
@@ -247,23 +267,6 @@ export default function App() {
       } catch {}
       return next;
     });
-  };
-
-  const [activeBreakActivity, setActiveBreakActivity] = useState<string | null>(null);
-
-  const handleNavTab = (tab: ActiveNavTab) => {
-    if (tab === 'HOME') {
-      setActiveTab('TIMER');
-    } else if (tab === 'REWARDS') {
-      setActiveTab('REWARDS');
-    } else if (tab === 'ACHIEVEMENTS') {
-      setActiveTab('REWARDS');
-    } else if (tab === 'BREAKS') {
-      setActiveBreakActivity(null);
-      setActiveTab('BREAKS');
-    } else {
-      setActiveTab(tab);
-    }
   };
 
   const [licenseStatus, setLicenseStatus] = useState<'checking' | 'unlocked' | 'gate'>('checking');
@@ -890,6 +893,7 @@ export default function App() {
   };
 
   // Level info based on tier gating
+  // TODO Phase 7: unify level scale with GamificationPoints.tsx (App.tsx uses 500/1500/3000 thresholds; GamificationPoints uses 200/500/1000)
   const getLevelInfo = (pts: number) => {
     if (pts < 500) return { name: 'Health Novice', level: 1, next: 500, percent: Math.round((pts / 500) * 100) };
     if (pts < 1500) return { name: 'Pacing Pro', level: 2, next: 1500, percent: Math.round((pts / 1500) * 100) };
@@ -981,31 +985,29 @@ export default function App() {
 
         {/* Right: Plan Badge Pill + Action Controls */}
         <div className="flex items-center space-x-2 titlebar-nodrag">
-          {/* Plan Badge Pill */}
-          <button
-            type="button"
-            onClick={() => openUpgradeModal()}
-            className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-              userPlan === 'team'
-                ? 'bg-amber-500/15 border-amber-500/40 text-amber-500 hover:bg-amber-500/25'
-                : userPlan === 'pro'
-                ? 'bg-[var(--accent)]/15 border-[var(--border)] text-[var(--accent)] hover:bg-[var(--accent)]/25'
-                : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/25'
-            }`}
-            title="Click to view plan features or simulate tiers"
-          >
-            {userPlan === 'team' ? (
-              <Crown className="w-3.5 h-3.5 fill-amber-500 text-amber-500" />
-            ) : userPlan === 'pro' ? (
-              <Zap className="w-3.5 h-3.5 fill-indigo-400 text-indigo-400" />
-            ) : (
-              <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-            )}
-            <span className="uppercase text-[10px] tracking-wider">
-              {userPlan === 'team' ? 'Team Plan' : userPlan === 'pro' ? 'Pro Monthly' : 'Free Trial'}
-            </span>
-            <ArrowUpRight className="w-3 h-3 opacity-60" />
-          </button>
+          {/* Plan Badge Pill - hidden for team or enterprise users */}
+          {userPlan !== 'team' && (
+            <button
+              type="button"
+              onClick={() => openUpgradeModal()}
+              className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+                userPlan === 'pro'
+                  ? 'bg-[var(--accent)]/15 border-[var(--border)] text-[var(--accent)] hover:bg-[var(--accent)]/25'
+                  : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/25'
+              }`}
+              title="Click to view plan features or simulate tiers"
+            >
+              {userPlan === 'pro' ? (
+                <Zap className="w-3.5 h-3.5 fill-indigo-400 text-indigo-400" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
+              )}
+              <span className="uppercase text-[10px] tracking-wider">
+                {userPlan === 'pro' ? 'Pro Monthly' : 'Free Trial'}
+              </span>
+              <ArrowUpRight className="w-3 h-3 opacity-60" />
+            </button>
+          )}
 
           {/* Test Sound Alert */}
           <button
@@ -1015,26 +1017,6 @@ export default function App() {
             title="Test Alert Chime"
           >
             <Bell className="w-3.5 h-3.5" />
-          </button>
-
-          {/* Ambient Orb Color Indicator */}
-          <button
-            type="button"
-            onClick={() => setActiveTab('BACKGROUND_COLOR')}
-            className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
-            title={`Orb Color: ${Math.round(orbConfig.hue)}° (Click to open Full Background View)`}
-          >
-            <Palette className="w-3.5 h-3.5" style={{ color: getOrbColorPreview(orbConfig.hue, orbConfig.saturation) }} />
-          </button>
-
-          {/* Theme Toggle */}
-          <button
-            type="button"
-            onClick={handleToggleTheme}
-            className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--warning)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
-            title="Toggle Dark / Light Theme"
-          >
-            {isDark ? <Sun className="w-3.5 h-3.5 text-amber-400" /> : <Moon className="w-3.5 h-3.5 text-[var(--accent)]" />}
           </button>
         </div>
       </header>
