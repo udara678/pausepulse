@@ -1105,17 +1105,19 @@ export default function App() {
          ═══════════════════════════════════════════════ */}
       <header className="titlebar-drag relative z-20 h-14 flex-shrink-0 flex items-center justify-between px-4 border-b border-[var(--border)] glass-1 transition-colors">
         {/* Left: Application Logo (High-visibility, large, glowing) */}
-        <div
-          className="flex items-center space-x-3 titlebar-nodrag cursor-pointer select-none group py-0.5 px-2 rounded-xl transition-all duration-200 hover:bg-[var(--surface-2)]/60"
+        <button
+          type="button"
+          className="flex items-center space-x-3 titlebar-nodrag cursor-pointer select-none group py-0.5 px-2 rounded-xl transition-all duration-200 hover:bg-[var(--surface-2)]/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
           onClick={() => setActiveTab('TIMER')}
           title="PausePulse - Click to return to Focus Timer"
+          aria-label="PausePulse Home"
         >
           <img
             src={isDark ? '/logo.png' : '/logo-light-mode.png'}
             alt="PausePulse"
             className="h-9 w-auto object-contain transition-all duration-200 group-hover:scale-105 drop-shadow-[0_0_12px_rgba(99,102,241,0.35)]"
           />
-        </div>
+        </button>
 
         {/* Center: Live Running Timer Pill */}
         <div className="titlebar-drag hidden md:flex items-center">
@@ -1663,7 +1665,7 @@ export default function App() {
                       </div>
                       <h3 className="text-xs font-bold text-[var(--text)]">Guided Breathing</h3>
                       <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-snug">
-                        3-Phase 4-4-4 pacing for rapid vagal brake downregulation.
+                        Equal 4-second inhale, hold, and exhale to calm your nervous system.
                       </p>
                     </button>
 

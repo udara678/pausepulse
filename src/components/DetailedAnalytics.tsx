@@ -768,7 +768,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
           )}
 
           {/* 1. 4 KPI CARDS: Deep work, breaks x/y, water vs goal, streak */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '12px' }}>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
             {[
               {
                 icon: <Clock size={14} color="#6366f1" />,
@@ -817,7 +817,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
           </div>
 
           {/* 2. FOCUS VS BREAK BAR CHART & 3. MOOD TREND (Equal card heights) */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px', marginBottom: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px', marginBottom: '12px' }}>
             {/* Focus vs Break Bar Chart */}
             <div style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '230px' }}>
               <div>
@@ -872,7 +872,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
           </div>
 
           {/* 4. BEST FOCUS TIME CARD & 5. MOST COMPLETED ACTIVITIES (Equal card heights) */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
             {/* Best Focus Time */}
             <div style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '230px' }}>
               <div>
