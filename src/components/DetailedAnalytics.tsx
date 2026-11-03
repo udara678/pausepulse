@@ -1,14 +1,32 @@
 import React, { useState, useEffect } from 'react';
 import {
   Clock, Lock, Sparkles, Calendar, Droplets,
-  ShieldCheck, Target, Sun, Moon, Sunrise
+  ShieldCheck, Target, Sun, Moon, Sunrise,
+  Coffee, Flame
 } from 'lucide-react';
-import { AppTheme, UserPlan } from '../types';
+import { AppTheme, UserPlan, UserStats } from '../types';
 
-interface DetailedAnalyticsProps {
+export interface DetailedAnalyticsProps {
   theme: AppTheme;
   userPlan: UserPlan;
   onUpgradeClick: () => void;
+  stats?: UserStats;
+}
+
+function formatTimeRange(startHour: number, endHour: number): string {
+  try {
+    const d1 = new Date();
+    d1.setHours(startHour, 0, 0, 0);
+    const d2 = new Date();
+    d2.setHours(endHour, 0, 0, 0);
+    const formatter = new Intl.DateTimeFormat(undefined, {
+      hour: 'numeric',
+      minute: '2-digit',
+    });
+    return `${formatter.format(d1)} – ${formatter.format(d2)}`;
+  } catch {
+    return `${startHour}:00 – ${endHour}:00`;
+  }
 }
 
 interface DailyRecord {
@@ -545,7 +563,7 @@ const MostHelpfulActivities: React.FC<{
       { title: 'Desk Stretch',      count: 9 },
       { title: 'Grounding 5-4-3-2-1', count: 7 },
       { title: 'Brain Dump',        count: 5 },
-      { title: 'Eye Rest 20-20-20', count: 4 },
+      { title: 'Eye Rest (20-20-20)', count: 4 },
     ]);
   }, []);
 
@@ -553,15 +571,25 @@ const MostHelpfulActivities: React.FC<{
   const actColors = ['#6366f1', '#22d3ee', '#10b981', '#f59e0b', '#a78bfa'];
 
   return (
-    <div style={{ ...cardStyle }}>
-      <div style={{ marginBottom: '10px' }}>
-        <div style={sectionLabelStyle}>Activity Impact</div>
-        <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <Sparkles size={12} color="#6366f1" /> Most Completed Activities
+    <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%' }}>
+      <div>
+        <div style={{ marginBottom: '10px' }}>
+          <div style={sectionLabelStyle}>Activity Impact</div>
+          <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
+            <Sparkles size={12} color="#6366f1" /> Most Completed Activities
+          </div>
         </div>
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        {activities.map((act, i) => {
+        {activities.length === 0 ? (
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 0', textAlign: 'center' }}>
+            <Sparkles size={20} color="#6366f1" style={{ opacity: 0.5, marginBottom: '6px' }} />
+            <div style={{ fontSize: '11px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>No activities logged yet</div>
+            <div style={{ fontSize: '10px', color: '#64748b', marginTop: '2px', maxWidth: '200px' }}>
+              Complete micro-break routines in the Breaks hub to see your favorites here.
+            </div>
+          </div>
+        ) : (
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+            {activities.map((act, i) => {
           const pct = Math.round((act.count / maxCount) * 100);
           return (
             <div key={act.title}>
@@ -580,13 +608,18 @@ const MostHelpfulActivities: React.FC<{
             </div>
           );
         })}
+          </div>
+        )}
+      </div>
+      <div style={{ fontSize: '10px', color: '#475569', marginTop: '10px', fontWeight: 600 }}>
+        Total micro-breaks completed: <span style={{ color: '#10b981' }}>{activities.reduce((s, a) => s + a.count, 0)} sessions</span>
       </div>
     </div>
   );
 };
 
 // ─── MAIN COMPONENT ───────────────────────
-export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, userPlan, onUpgradeClick }) => {
+export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, userPlan, onUpgradeClick, stats }) => {
   const isDark = theme === 'dark';
   const isLocked = userPlan === 'trial';
   const [selectedDay, setSelectedDay] = useState<DailyRecord>(WEEKLY_DATA[4]);

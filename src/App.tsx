@@ -1872,6 +1872,7 @@ export default function App() {
                 theme={effectiveTheme}
                 userPlan={userPlan}
                 onUpgradeClick={() => openUpgradeModal('7-Day Personal Analytics')}
+                stats={stats}
               />
             </div>
           )}
