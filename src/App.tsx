@@ -916,7 +916,7 @@ export default function App() {
   };
 
   // Level info based on tier gating
-  // TODO Phase 7: unify level scale with GamificationPoints.tsx (App.tsx uses 500/1500/3000 thresholds; GamificationPoints uses 200/500/1000)
+  // Unified Level Scale: 500 / 1500 / 3000 thresholds matching GamificationPoints.tsx
   const getLevelInfo = (pts: number) => {
     if (pts < 500) return { name: 'Health Novice', level: 1, next: 500, percent: Math.round((pts / 500) * 100) };
     if (pts < 1500) return { name: 'Pacing Pro', level: 2, next: 1500, percent: Math.round((pts / 1500) * 100) };
@@ -1418,7 +1418,10 @@ export default function App() {
                   {/* Water with +1 glass button */}
                   <div className="glass-2 p-3 rounded-2xl border border-[var(--border)] flex flex-col justify-between items-center text-center">
                     <div className="text-sm font-bold tabular-nums text-[var(--text)]">
-                      💧 {stats.waterIntakeMl} <span className="text-[10px] text-[var(--text-muted)] font-normal">/ {stats.waterTargetMl}ml</span>
+                      💧 {Math.floor(stats.waterIntakeMl / 250)}/{Math.round(stats.waterTargetMl / 250)}{' '}
+                      <span className="text-[10px] text-[var(--text-muted)] font-normal">
+                        glasses ({stats.waterIntakeMl}ml)
+                      </span>
                     </div>
                     <button
                       type="button"

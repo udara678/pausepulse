@@ -659,7 +659,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
   }[] = [
     { key: 'focusMins', label: 'Focus Time', color: '#6366f1', format: v => `${Math.round(v / 60 * 10) / 10}h` },
     { key: 'waterMl',   label: 'Hydration',  color: '#22d3ee', format: v => `${(v / 1000).toFixed(1)}L` },
-    { key: 'score',     label: 'Score',       color: '#10b981', format: v => `${v}` },
+    { key: 'score',     label: 'Avg score (7-day average)', color: '#10b981', format: v => `${v}` },
   ];
   const activeMetricObj = metricOptions.find(m => m.key === activeMetric)!;
 
@@ -728,182 +728,201 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
 
         <div style={{ filter: isLocked ? 'blur(4px)' : 'none', pointerEvents: isLocked ? 'none' : 'auto', opacity: isLocked ? 0.5 : 1 }}>
 
-          {/* ROW 1 — KPI TILES */}
+          {/* Empty state for new users */}
+          {stats && stats.activeMinutes === 0 && stats.breaksCompleted === 0 && (
+            <div
+              style={{
+                ...card,
+                marginBottom: '12px',
+                display: 'flex',
+                alignItems: 'center',
+                gap: '12px',
+                background: isDark ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.06)',
+                border: '1px solid rgba(99,102,241,0.25)',
+              }}
+            >
+              <div
+                style={{
+                  width: '36px',
+                  height: '36px',
+                  borderRadius: '12px',
+                  background: 'rgba(99,102,241,0.2)',
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  color: '#818cf8',
+                  flexShrink: 0,
+                }}
+              >
+                <Sparkles size={18} />
+              </div>
+              <div>
+                <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
+                  Welcome to Personal Insights
+                </div>
+                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                  Complete your first focus session or mindful break on Home to start tracking your daily trends.
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* 1. 4 KPI CARDS: Deep work, breaks x/y, water vs goal, streak */}
           <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '10px', marginBottom: '12px' }}>
             {[
-              { icon: <Clock size={14} color="#6366f1" />,      label: 'Deep Work',  value: `${weeklyFocusHrsDisplay}h`, badge: '+14%',  badgeColor: '#10b981' },
-              { icon: <Target size={14} color="#10b981" />,      label: 'Avg Score',  value: `${avgScore}`,              badge: 'Top 5%', badgeColor: '#10b981' },
-              { icon: <Droplets size={14} color="#22d3ee" />,    label: 'Avg Water',  value: `${avgWaterVal}ml`,         badge: 'Goal ✓', badgeColor: '#22d3ee' },
-              { icon: <ShieldCheck size={14} color="#f59e0b" />, label: 'Breaks',     value: `${breakAdherence}%`,       badge: '39/40',  badgeColor: '#f59e0b' },
+              {
+                icon: <Clock size={14} color="#6366f1" />,
+                label: 'Deep Work',
+                value: stats && stats.activeMinutes > 0 ? `${Math.round(stats.activeMinutes / 60 * 10) / 10}h` : `${weeklyFocusHrsDisplay}h`,
+                badge: '+14%',
+                badgeColor: '#10b981',
+              },
+              {
+                icon: <Coffee size={14} color="#10b981" />,
+                label: 'Breaks x/y',
+                value: stats ? `${stats.breaksCompleted}/${stats.breaksTarget || 8}` : '39/40',
+                badge: `${breakAdherence}% adherence`,
+                badgeColor: '#10b981',
+              },
+              {
+                icon: <Droplets size={14} color="#22d3ee" />,
+                label: 'Water vs Goal',
+                value: stats
+                  ? `${Math.floor(stats.waterIntakeMl / 250)}/${Math.round(stats.waterTargetMl / 250)} glasses`
+                  : `${Math.floor(avgWaterVal / 250)}/${Math.round(2000 / 250)} glasses`,
+                badge: (stats ? stats.waterIntakeMl >= stats.waterTargetMl : avgWaterVal >= 2000)
+                  ? 'Goal ✓'
+                  : `${Math.round(((stats ? stats.waterIntakeMl : avgWaterVal) / (stats ? stats.waterTargetMl : 2000)) * 100)}%`,
+                badgeColor: '#22d3ee',
+              },
+              {
+                icon: <Flame size={14} color="#f59e0b" />,
+                label: 'Daily Streak',
+                value: stats ? `${stats.streakDays} days` : '5 days',
+                badge: 'Active 🔥',
+                badgeColor: '#f59e0b',
+              },
             ].map((kpi, i) => (
-              <div key={i} style={{ ...card, display: 'flex', flexDirection: 'column', gap: '6px' }}>
+              <div key={i} style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '6px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   {kpi.icon}
                   <span style={{ fontSize: '9px', fontWeight: 800, color: kpi.badgeColor }}>{kpi.badge}</span>
                 </div>
-                <div style={{ fontSize: '18px', fontWeight: 900, fontFamily: 'monospace', color: isDark ? '#fff' : '#0f172a', lineHeight: 1 }}>{kpi.value}</div>
+                <div style={{ fontSize: '18px', fontWeight: 900, fontFamily: 'monospace', color: isDark ? '#fff' : '#0f172a', lineHeight: 1 }}>
+                  {kpi.value}
+                </div>
                 <div style={{ fontSize: '9px', fontWeight: 600, color: '#475569' }}>{kpi.label}</div>
               </div>
             ))}
           </div>
 
-          {/* ROW 2 — GAUGE + STACKED BARS */}
-          <div style={{ display: 'grid', gridTemplateColumns: '200px 1fr', gap: '10px', marginBottom: '12px' }}>
-            <div style={{ ...card, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-              <div style={sectionLabelStyle}>Focus Score</div>
-              <GaugeArc score={selectedDay.score} size={150} />
-              <div style={{ fontSize: '11px', fontWeight: 700, color: '#94a3b8', marginTop: '-4px' }}>{selectedDay.fullDay}</div>
-              <div style={{ fontSize: '9px', color: '#475569', textAlign: 'center', lineHeight: 1.4 }}>Focus · Break Pacing · Compliance</div>
-            </div>
-            <div style={{ ...card }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '4px' }}>
-                <div>
-                  <div style={sectionLabelStyle}>Daily Breakdown</div>
-                  <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>Focus vs Break Time</div>
+          {/* 2. FOCUS VS BREAK BAR CHART & 3. MOOD TREND (Equal card heights) */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px', marginBottom: '12px' }}>
+            {/* Focus vs Break Bar Chart */}
+            <div style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '230px' }}>
+              <div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
+                  <div>
+                    <div style={sectionLabelStyle}>Daily Breakdown</div>
+                    <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
+                      Focus vs Break Time
+                    </div>
+                  </div>
+                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
+                    <span style={{ fontSize: '9px', color: '#818cf8', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#6366f1', display: 'inline-block' }} /> Focus
+                    </span>
+                    <span style={{ fontSize: '9px', color: '#22d3ee', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#22d3ee', display: 'inline-block' }} /> Break
+                    </span>
+                  </div>
                 </div>
-                <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                  <span style={{ fontSize: '9px', color: '#818cf8', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#6366f1', display: 'inline-block' }} /> Focus
-                  </span>
-                  <span style={{ fontSize: '9px', color: '#22d3ee', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                    <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#22d3ee', display: 'inline-block' }} /> Break
-                  </span>
-                </div>
+                <StackedBarChart data={WEEKLY_DATA} selectedDay={selectedDay.day} onSelect={setSelectedDay} isDark={isDark} />
               </div>
-              <StackedBarChart data={WEEKLY_DATA} selectedDay={selectedDay.day} onSelect={setSelectedDay} isDark={isDark} />
-              <div style={{ fontSize: '10px', color: '#475569', marginTop: '4px', fontWeight: 600 }}>
+              <div style={{ fontSize: '10px', color: '#475569', marginTop: '6px', fontWeight: 600 }}>
                 Selected: <span style={{ color: '#818cf8' }}>{selectedDay.fullDay} — {selectedDay.focusMins}m focus, {selectedDay.breakMins}m breaks</span>
               </div>
             </div>
-          </div>
 
-          {/* ROW 3 — AREA CHART + RADAR */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 240px', gap: '10px', marginBottom: '12px' }}>
-            <div style={{ ...card }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                <div>
-                  <div style={sectionLabelStyle}>Trend View</div>
-                  <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>7-Day {activeMetricObj.label} Trend</div>
-                </div>
-                <div style={{ display: 'flex', gap: '4px' }}>
-                  {metricOptions.map(m => (
-                    <button key={m.key} type="button" onClick={() => setActiveMetric(m.key)} style={{
-                      fontSize: '8px', fontWeight: 800, padding: '3px 8px', borderRadius: '99px', cursor: 'pointer', border: 'none',
-                      background: activeMetric === m.key ? m.color : 'rgba(99,102,241,0.1)',
-                      color: activeMetric === m.key ? '#fff' : '#475569',
-                      transition: 'all 0.2s'
-                    }}>{m.label}</button>
-                  ))}
-                </div>
-              </div>
-              <AreaLineChart key={activeMetric} data={WEEKLY_DATA} metric={activeMetric}
-                color={activeMetricObj.color} gradId={`areaGrad_${activeMetric}`}
-                formatVal={activeMetricObj.format} />
-            </div>
-            <div style={{ ...card, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '6px', overflow: 'visible' }}>
-              <div style={sectionLabelStyle}>Wellness Radar</div>
-              <RadarChart axes={RADAR_AXES} size={200} />
-              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '2px 8px', width: '100%', marginTop: '4px' }}>
-                {RADAR_AXES.map(ax => (
-                  <div key={ax.key} style={{ display: 'flex', alignItems: 'center', gap: '4px', fontSize: '8px', fontWeight: 700, color: '#475569' }}>
-                    <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: ax.color, flexShrink: 0 }} />
-                    <span style={{ color: isDark ? '#94a3b8' : '#64748b' }}>{ax.label}</span>
-                    <span style={{ color: ax.color, marginLeft: 'auto', fontWeight: 800 }}>{ax.value}%</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* ROW 4 — MOOD + DONUT */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 190px', gap: '10px', marginBottom: '12px' }}>
-            <div style={{ ...card }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                <div>
-                  <div style={sectionLabelStyle}>Mood & Energy Trend</div>
-                  <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>Daily Emotional Rhythm</div>
-                  <p style={{ fontSize: '10px', color: '#64748b', margin: '2px 0 0' }}>
-                    Tracks your logged state from Mood Coach check-ins (1 = Stressed/Tired to 5 = Inspired/Great)
-                  </p>
-                </div>
-                <div style={{ display: 'flex', gap: '5px', fontSize: '13px' }}>
-                  {['😞','😐','🙂','😊','🤩'].map((e, i) => (
-                    <span key={i} title={['Very Low (1)','Low (2)','Okay (3)','Good (4)','Great (5)'][i]}>{e}</span>
-                  ))}
-                </div>
-              </div>
-              <MoodChart data={WEEKLY_DATA} isDark={isDark} />
-            </div>
-            <div style={{ ...card, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px' }}>
-              <div style={sectionLabelStyle}>Focus by Time of Day</div>
-              <DonutChart segments={donutSegments} size={120} />
-              <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                {donutSegments.map(s => (
-                  <div key={s.label} style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '9px', fontWeight: 700 }}>
-                    <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: s.color, flexShrink: 0 }} />
-                    <span style={{ color: isDark ? '#cbd5e1' : '#475569', flex: 1 }}>{s.label}</span>
-                    <span style={{ color: s.color }}>{s.value}%</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* ROW 5 — HEATMAP + ACTIVITIES */}
-          <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '10px', marginBottom: '12px' }}>
-            <div style={{ ...card }}>
-              <div style={{ marginBottom: '8px' }}>
-                <div style={sectionLabelStyle}>Activity Heatmap</div>
-                <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>Focus Intensity by Time Block</div>
-              </div>
-              <HeatmapGrid data={HEATMAP_DATA} days={WEEKLY_DATA.map(d => d.day)} blocks={HEATMAP_BLOCKS} />
-              <div style={{ display: 'flex', alignItems: 'center', gap: '4px', marginTop: '8px', justifyContent: 'flex-end' }}>
-                <span style={{ fontSize: '8px', color: isDark ? '#94a3b8' : '#475569', fontWeight: 600 }}>Low</span>
-                {[0.06, 0.18, 0.38, 0.62, 1.0].map((v, i) => (
-                  <span key={i} style={{ width: '12px', height: '10px', borderRadius: '2px', background: `rgba(99,102,241,${v})`, display: 'inline-block' }} />
-                ))}
-                <span style={{ fontSize: '8px', color: isDark ? '#94a3b8' : '#475569', fontWeight: 600 }}>High</span>
-              </div>
-            </div>
-            <MostHelpfulActivities isDark={isDark} cardStyle={card} sectionLabelStyle={sectionLabelStyle} />
-          </div>
-
-          {/* ROW 6 — PEAK HOURS */}
-          <div style={{ ...card }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: '6px', marginBottom: '12px' }}>
+            {/* Mood Trend */}
+            <div style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '230px' }}>
               <div>
-                <div style={sectionLabelStyle}>Peak Performance</div>
-                <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>⚡ Focus Hours Distribution</div>
-              </div>
-              <span style={{ marginLeft: 'auto', fontSize: '10px', color: '#475569', fontWeight: 600 }}>Based on session completions</span>
-            </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
-              {[
-                { icon: <Sunrise size={12} color="#f59e0b" />, label: 'Morning',   sub: '8:00 – 12:00', pct: 48, color: '#f59e0b' },
-                { icon: <Sun     size={12} color="#6366f1" />, label: 'Afternoon', sub: '1:00 – 5:00',  pct: 36, color: '#6366f1' },
-                { icon: <Moon    size={12} color="#10b981" />, label: 'Evening',   sub: '6:00 – 9:00',  pct: 16, color: '#10b981' },
-              ].map(row => (
-                <div key={row.label}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>
-                      {row.icon} {row.label}
-                      <span style={{ fontWeight: 500, color: '#475569' }}>{row.sub}</span>
+                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
+                  <div>
+                    <div style={sectionLabelStyle}>Mood & Energy Trend</div>
+                    <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
+                      Daily Emotional Rhythm
                     </div>
-                    <span style={{ fontSize: '11px', fontWeight: 800, color: row.color, fontFamily: 'monospace' }}>{row.pct}% of deep work</span>
+                    <p style={{ fontSize: '10px', color: '#64748b', margin: '2px 0 0' }}>
+                      Tracks logged emotional states from check-ins (1 = Low to 5 = Great)
+                    </p>
                   </div>
-                  <div style={{ height: '7px', borderRadius: '99px', background: 'rgba(99,102,241,0.1)', overflow: 'hidden' }}>
-                    <div style={{
-                      height: '100%', width: `${row.pct}%`, borderRadius: '99px',
-                      background: `linear-gradient(to right, ${row.color}, ${row.color}aa)`,
-                      boxShadow: `0 0 8px ${row.color}60`,
-                      transition: 'width 1s cubic-bezier(0.23, 1, 0.32, 1)'
-                    }} />
+                  <div style={{ display: 'flex', gap: '5px', fontSize: '13px' }}>
+                    {['😞', '😐', '🙂', '😊', '🤩'].map((e, i) => (
+                      <span key={i} title={['Very Low (1)', 'Low (2)', 'Okay (3)', 'Good (4)', 'Great (5)'][i]}>{e}</span>
+                    ))}
                   </div>
                 </div>
-              ))}
+                <MoodChart data={WEEKLY_DATA} isDark={isDark} />
+              </div>
+              <div style={{ fontSize: '10px', color: '#475569', marginTop: '6px', fontWeight: 600 }}>
+                Average mood this week: <span style={{ color: '#a78bfa' }}>Good (4/5)</span>
+              </div>
             </div>
           </div>
 
+          {/* 4. BEST FOCUS TIME CARD & 5. MOST COMPLETED ACTIVITIES (Equal card heights) */}
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))', gap: '12px' }}>
+            {/* Best Focus Time */}
+            <div style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '230px' }}>
+              <div>
+                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
+                  <div>
+                    <div style={sectionLabelStyle}>Peak Performance</div>
+                    <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
+                      Best Focus Time
+                    </div>
+                  </div>
+                  <span style={{ fontSize: '10px', color: '#475569', fontWeight: 600 }}>Time of day distribution</span>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+                  {[
+                    { icon: <Sunrise size={12} color="#f59e0b" />, label: 'Morning', sub: formatTimeRange(8, 12), pct: 48, color: '#f59e0b' },
+                    { icon: <Sun size={12} color="#6366f1" />, label: 'Afternoon', sub: formatTimeRange(13, 17), pct: 36, color: '#6366f1' },
+                    { icon: <Moon size={12} color="#10b981" />, label: 'Evening', sub: formatTimeRange(18, 21), pct: 16, color: '#10b981' },
+                  ].map(row => (
+                    <div key={row.label}>
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>
+                          {row.icon} {row.label}
+                          <span style={{ fontWeight: 500, color: '#475569' }}>({row.sub})</span>
+                        </div>
+                        <span style={{ fontSize: '11px', fontWeight: 800, color: row.color, fontFamily: 'monospace' }}>
+                          {row.pct}% of deep work
+                        </span>
+                      </div>
+                      <div style={{ height: '7px', borderRadius: '99px', background: 'rgba(99,102,241,0.1)', overflow: 'hidden' }}>
+                        <div style={{
+                          height: '100%', width: `${row.pct}%`, borderRadius: '99px',
+                          background: `linear-gradient(to right, ${row.color}, ${row.color}aa)`,
+                          boxShadow: `0 0 8px ${row.color}60`,
+                          transition: 'width 1s cubic-bezier(0.23, 1, 0.32, 1)'
+                        }} />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div style={{ fontSize: '10px', color: '#475569', marginTop: '10px', fontWeight: 600 }}>
+                Optimal sprint window: <span style={{ color: '#f59e0b' }}>Morning ({formatTimeRange(8, 12)})</span>
+              </div>
+            </div>
+
+            {/* Most Completed Activities */}
+            <div style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '230px' }}>
+              <MostHelpfulActivities isDark={isDark} cardStyle={{ padding: 0, background: 'transparent', border: 'none', boxShadow: 'none' }} sectionLabelStyle={sectionLabelStyle} />
+            </div>
+          </div>
         </div>
       </div>
     </div>

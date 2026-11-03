@@ -17,11 +17,11 @@ export const GamificationPoints: React.FC<GamificationPointsProps> = ({
 }) => {
   const isDark = theme === 'dark';
 
-  // TODO Phase 7: unify level scale with getLevelInfo() in App.tsx
+  // Unified Level Scale (500 / 1500 / 3000 thresholds matching App.tsx)
   const getLevel = (pts: number) => {
-    if (pts < 200) return { name: 'Health Novice', level: 1, color: isDark ? 'text-slate-400' : 'text-slate-600' };
-    if (pts < 500) return { name: 'Pacing Pro', level: 2, color: 'text-cyan-500' };
-    if (pts < 1000) return { name: 'Ergo Master', level: 3, color: 'text-emerald-500' };
+    if (pts < 500) return { name: 'Health Novice', level: 1, color: isDark ? 'text-slate-400' : 'text-slate-600' };
+    if (pts < 1500) return { name: 'Pacing Pro', level: 2, color: 'text-cyan-500' };
+    if (pts < 3000) return { name: 'Pro Master', level: 3, color: 'text-emerald-500' };
     return { name: 'Wellness Legend', level: 4, color: 'text-amber-500' };
   };
 
