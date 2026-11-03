@@ -54,7 +54,7 @@ import { SettingsModal } from './components/SettingsModal';
 import { FocusCheckpointModal } from './components/FocusCheckpointModal';
 import { HydrationCard } from './components/HydrationCard';
 import { GamificationPoints } from './components/GamificationPoints';
-import { AdminDashboard } from './components/AdminDashboard';
+import { AdminDashboard, getRewardIcon } from './components/AdminDashboard';
 import { LicenseGate } from './components/LicenseGate';
 import { UpgradeModal } from './components/UpgradeModal';
 import { DetailedAnalytics } from './components/DetailedAnalytics';
@@ -1922,11 +1922,16 @@ export default function App() {
                         }`}
                       >
                         <div className="flex items-start justify-between gap-2 mb-2">
-                          <div>
-                            <span className="text-[10px] font-bold px-2 py-0.5 rounded-md font-mono uppercase bg-[var(--surface-2)] text-[var(--text-muted)] border border-[var(--border)]">
-                              {reward.type}
-                            </span>
-                            <h4 className="text-xs font-bold text-[var(--text)] mt-1.5">{reward.title}</h4>
+                          <div className="flex items-center gap-2.5">
+                            <div className="w-8 h-8 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center shrink-0">
+                              {getRewardIcon(reward.type, reward.title)}
+                            </div>
+                            <div>
+                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md font-mono uppercase bg-[var(--surface-2)] text-[var(--text-muted)] border border-[var(--border)]">
+                                {reward.type}
+                              </span>
+                              <h4 className="text-xs font-bold text-[var(--text)] mt-1">{reward.title}</h4>
+                            </div>
                           </div>
                           <span className={`text-[11px] font-mono font-bold shrink-0 ${isUnlocked ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>
                             {reward.pointsRequired.toLocaleString()} pts
@@ -1955,7 +1960,7 @@ export default function App() {
 
           {/* TAB 8: CORPORATE HR DASHBOARD & PORTAL */}
           {activeTab === 'HR_PORTAL' && (
-            <div className="relative z-10 space-y-4">
+            <div className="relative z-10 w-full max-w-2xl mx-auto space-y-5">
               <AdminDashboard
                 theme={effectiveTheme}
                 userPlan={userPlan}
