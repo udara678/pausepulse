@@ -260,7 +260,6 @@ export default function App() {
   const resolveTab = (tab: ActiveNavTab): ActiveNavTab => {
     if (tab === 'ACHIEVEMENTS') return 'REWARDS';
     if (tab === 'TIMER') return 'HOME';
-    if (tab === 'BACKGROUND_COLOR') return 'SETTINGS';
     return tab;
   };
 
@@ -2024,6 +2023,7 @@ export default function App() {
               onSaveSettings={handleSaveSettings}
               onOrbConfigChange={handleOrbConfigChange}
               onOrbReset={handleOrbReset}
+              onOpenOrbMixer={() => setActiveTab('BACKGROUND_COLOR')}
             />
           )}
 
@@ -2035,10 +2035,10 @@ export default function App() {
                 <div>
                   <h1 className="text-lg font-black tracking-tight text-[var(--text)] flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-[var(--accent)]" />
-                    <span>Background Orb & Color Mixer</span>
+                    <span>3D Energy Orb Color Mixer</span>
                   </h1>
                   <p className="text-xs text-[var(--text-muted)]">
-                    Adjust the glowing 3D energy orb in full view with instant visual feedback
+                    Tune ambient hue, glow intensity, and saturation live with instant 3D feedback
                   </p>
                 </div>
                 <button
@@ -2051,12 +2051,8 @@ export default function App() {
                 </button>
               </div>
 
-              {/* The center is completely unobstructed so the 3D Orb is 100% visible */}
-              <div className="flex-1 w-full min-h-[340px] flex items-center justify-center pointer-events-none">
-                <div className="text-center opacity-0 hover:opacity-100 transition-opacity p-2 rounded-full glass-pill text-[10px] text-[var(--text-muted)] font-mono">
-                  3D Bio-Luminescent Energy Orb
-                </div>
-              </div>
+              {/* The center is completely unobstructed so the 3D Orb is 100% visible with zero text */}
+              <div className="flex-1 w-full min-h-[340px] pointer-events-none" />
 
               {/* Floating Bottom Ambient Color Mixer Bar */}
               <div className="w-full mt-auto">

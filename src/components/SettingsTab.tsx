@@ -34,6 +34,7 @@ interface SettingsTabProps {
   onSaveSettings: (newSettings: Settings) => void;
   onOrbConfigChange: (updates: { hue?: number; saturation?: number; glow?: number }) => void;
   onOrbReset: () => void;
+  onOpenOrbMixer?: () => void;
 }
 
 export const SettingsTab: React.FC<SettingsTabProps> = ({
@@ -42,6 +43,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   onSaveSettings,
   onOrbConfigChange,
   onOrbReset,
+  onOpenOrbMixer,
 }) => {
   const isSystemDark = typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
   const effectiveTheme: AppTheme = settings.theme === 'system'
@@ -543,13 +545,23 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
         {/* 3D Background Orb Color Mixer (Lives only in Appearance) */}
         <div className="p-4 rounded-2xl glass-pill border border-[var(--border)] space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between gap-2">
             <div>
               <div className="text-xs font-bold text-[var(--text)]">3D Energy Orb Color Mixer</div>
               <div className="text-[10px] text-[var(--text-muted)]">
                 Tune the ambient hue, glow intensity, and saturation
               </div>
             </div>
+            {onOpenOrbMixer && (
+              <button
+                type="button"
+                onClick={onOpenOrbMixer}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/10 transition-colors cursor-pointer shrink-0"
+              >
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Adjust in Full View ↗</span>
+              </button>
+            )}
           </div>
           <BackgroundColorMixer
             hue={orbConfig.hue}

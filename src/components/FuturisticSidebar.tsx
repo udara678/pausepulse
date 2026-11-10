@@ -1,4 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { Palette } from 'lucide-react';
 import {
   House,
   Coffee,
@@ -80,6 +81,12 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
       label: 'Breaks',
       icon: Coffee,
       isActive: ['BREAKS', 'MOOD', 'BREATHING', 'GAMES'].includes(activeTab),
+    },
+    {
+      id: 'BACKGROUND_COLOR' as ActiveNavTab,
+      label: 'Orb Mixer',
+      icon: (props: any) => <Palette size={props.size || 20} className={props.className} />,
+      isActive: activeTab === 'BACKGROUND_COLOR',
     },
     {
       id: 'ANALYTICS' as ActiveNavTab,
