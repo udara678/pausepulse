@@ -17,6 +17,8 @@ import {
   Sliders,
   Sun,
   Moon,
+  Volume2,
+  VolumeX,
   Bell,
   Play,
   Pause,
@@ -892,8 +894,17 @@ export default function App() {
   };
 
   const handleToggleTheme = () => {
-    const nextTheme: AppTheme = settings.theme === 'dark' ? 'light' : 'dark';
+    const nextTheme: AppTheme = isDark ? 'light' : 'dark';
     const updated = { ...settings, theme: nextTheme };
+    setSettings(updated);
+    try {
+      localStorage.setItem('pausepulse_settings', JSON.stringify(updated));
+    } catch {}
+  };
+
+  const handleToggleSilentMode = () => {
+    const nextSoundEnabled = !settings.soundEnabled;
+    const updated = { ...settings, soundEnabled: nextSoundEnabled };
     setSettings(updated);
     try {
       localStorage.setItem('pausepulse_settings', JSON.stringify(updated));
@@ -1170,14 +1181,38 @@ export default function App() {
             </button>
           )}
 
-          {/* Test Sound Alert */}
+          {/* Light / Dark Mode Toggle Button */}
           <button
             type="button"
-            onClick={handleTriggerTestAlert}
-            className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
-            title="Test Alert Chime"
+            onClick={handleToggleTheme}
+            className="p-1.5 rounded-lg border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
+            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
-            <Bell className="w-3.5 h-3.5" />
+            {isDark ? (
+              <Sun className="w-3.5 h-3.5 text-amber-400" />
+            ) : (
+              <Moon className="w-3.5 h-3.5 text-[var(--accent)]" />
+            )}
+          </button>
+
+          {/* Silent Mode Toggle Button (Sound On / Silent Mode On) */}
+          <button
+            type="button"
+            onClick={handleToggleSilentMode}
+            className={`p-1.5 rounded-lg border transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
+              !settings.soundEnabled
+                ? 'border-rose-500/40 bg-rose-500/15 text-rose-500 hover:bg-rose-500/25'
+                : 'border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'
+            }`}
+            title={settings.soundEnabled ? 'Sound is Enabled — Click for Silent Mode' : 'Silent Mode is Active (Muted) — Click to enable sound'}
+            aria-label={settings.soundEnabled ? 'Mute audio' : 'Unmute audio'}
+          >
+            {settings.soundEnabled ? (
+              <Volume2 className="w-3.5 h-3.5" />
+            ) : (
+              <VolumeX className="w-3.5 h-3.5 text-rose-500" />
+            )}
           </button>
         </div>
       </header>
