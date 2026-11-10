@@ -421,7 +421,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 <button
                   type="button"
                   onClick={() => fileInputRef.current?.click()}
-                  className="w-full py-2 px-3 rounded-xl border border-dashed border-[var(--border)] hover:border-[var(--accent)] bg-[var(--surface-2)]/60 hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all"
+                  className="w-full py-2.5 px-3 rounded-xl border border-dashed border-[var(--border)] hover:border-[var(--accent)] bg-[var(--surface-2)]/70 hover:bg-[var(--surface-2)] text-[var(--text)] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs"
                 >
                   <Upload className="w-3.5 h-3.5 text-[var(--accent)]" />
                   <span>Upload Alert Audio from Device</span>
@@ -480,12 +480,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             onClick={() => updateSetting('theme', 'dark')}
             className={`p-3 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
               settings.theme === 'dark'
-                ? 'bg-slate-950/80 border-[var(--accent)] ring-1 ring-[var(--accent)] shadow-md'
-                : 'glass-pill hover:bg-[var(--surface-2)]'
+                ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/40 bg-[var(--accent)]/15 shadow-sm'
+                : 'glass-pill hover:bg-[var(--surface-2)] border-[var(--border)]'
             }`}
           >
             <div className="flex items-center space-x-2.5">
-              <div className="w-7 h-7 rounded-xl bg-purple-900/40 border border-purple-500/30 flex items-center justify-center text-purple-300 shrink-0">
+              <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-300 shrink-0">
                 <Moon className="w-3.5 h-3.5" />
               </div>
               <div>
@@ -502,12 +502,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             onClick={() => updateSetting('theme', 'light')}
             className={`p-3 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
               settings.theme === 'light'
-                ? 'bg-white border-purple-500 ring-1 ring-purple-500 shadow-md text-slate-900'
-                : 'glass-pill hover:bg-[var(--surface-2)]'
+                ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/40 bg-[var(--accent)]/15 shadow-sm'
+                : 'glass-pill hover:bg-[var(--surface-2)] border-[var(--border)]'
             }`}
           >
             <div className="flex items-center space-x-2.5">
-              <div className="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-500 shrink-0">
+              <div className="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
                 <Sun className="w-3.5 h-3.5" />
               </div>
               <div>
@@ -524,12 +524,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             onClick={() => updateSetting('theme', 'system')}
             className={`p-3 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
               settings.theme === 'system'
-                ? 'bg-[var(--surface-2)] border-[var(--accent)] ring-1 ring-[var(--accent)] shadow-md'
-                : 'glass-pill hover:bg-[var(--surface-2)]'
+                ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/40 bg-[var(--accent)]/15 shadow-sm'
+                : 'glass-pill hover:bg-[var(--surface-2)] border-[var(--border)]'
             }`}
           >
             <div className="flex items-center space-x-2.5">
-              <div className="w-7 h-7 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-400 shrink-0">
+              <div className="w-7 h-7 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0">
                 <Laptop className="w-3.5 h-3.5" />
               </div>
               <div>

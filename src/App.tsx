@@ -452,13 +452,34 @@ export default function App() {
     setStats((prev) => ({ ...prev, waterTargetMl: settings.waterTargetMl }));
   }, [settings.waterTargetMl]);
 
-  // Synchronize dynamic app theme colors to match the 3D Animation Orb color
+  // System theme preference detection
+  const [systemIsDark, setSystemIsDark] = useState<boolean>(() => {
+    return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+
   useEffect(() => {
-    const isDarkTheme = settings.theme === 'dark';
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e: MediaQueryListEvent) => setSystemIsDark(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  const effectiveTheme: 'dark' | 'light' = settings.theme === 'system'
+    ? (systemIsDark ? 'dark' : 'light')
+    : (settings.theme === 'light' ? 'light' : 'dark');
+  const isDark = effectiveTheme === 'dark';
+
+  // Synchronize dynamic app theme colors to match the 3D Animation Orb color & resolved theme
+  useEffect(() => {
+    const isDarkTheme = isDark;
     const tokens = getDynamicThemeTokens(orbConfig.hue, orbConfig.saturation, isDarkTheme);
     const root = document.documentElement;
 
-    root.setAttribute('data-theme', settings.theme);
+    // Set the resolved effective theme ('dark' | 'light') on documentElement so all CSS selectors work!
+    root.setAttribute('data-theme', effectiveTheme);
+    root.classList.remove('theme-dark', 'theme-light', 'dark', 'light');
+    root.classList.add(`theme-${effectiveTheme}`, effectiveTheme);
 
     const tokenEntries: [string, string][] = [
       ['--accent', tokens.accent],
@@ -472,6 +493,10 @@ export default function App() {
       ['--surface', tokens.surface],
       ['--surface-2', tokens.surface2],
       ['--sky-gradient', tokens.skyGradient],
+      ['--text', isDarkTheme ? '#f8fafc' : '#0f172a'],
+      ['--text-muted', isDarkTheme ? '#94a3b8' : '#475569'],
+      ['--surface-card', isDarkTheme ? '#151128' : '#ffffff'],
+      ['--surface-solid', isDarkTheme ? '#130f24' : '#ffffff'],
     ];
     if (tokens.bg) {
       tokenEntries.push(['--bg', tokens.bg]);
@@ -483,7 +508,7 @@ export default function App() {
         appRootRef.current.style.setProperty(prop, val);
       }
     });
-  }, [orbConfig.hue, orbConfig.saturation, settings.theme]);
+  }, [orbConfig.hue, orbConfig.saturation, effectiveTheme, isDark]);
 
   // Live timer tick: computes remaining time from Date.now() and endTimestamp
   useEffect(() => {
@@ -945,22 +970,6 @@ export default function App() {
   const circumference = 2 * Math.PI * circleRadius;
   const strokeDashoffset = circumference - (circumference * currentRemaining) / Math.max(currentDuration, 1);
 
-  const [systemIsDark, setSystemIsDark] = useState<boolean>(() => {
-    return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  });
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = (e: MediaQueryListEvent) => setSystemIsDark(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
-  }, []);
-
-  const effectiveTheme: 'dark' | 'light' = settings.theme === 'system'
-    ? (systemIsDark ? 'dark' : 'light')
-    : (settings.theme === 'light' ? 'light' : 'dark');
-  const isDark = effectiveTheme === 'dark';
   const isReducedMotion = settings.reduceMotion || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
   // ── Phase 4: Per-page orb behavior ──────────────────────────
@@ -1071,7 +1080,7 @@ export default function App() {
            GLOBAL ENERGY ORB (mounted once, never restarts)
          ═══════════════════════════════════════════════ */}
       <div
-        className={`fixed inset-0 pointer-events-none z-0 overflow-hidden transition-all duration-[600ms] ease-in-out ${
+        className={`fixed top-14 bottom-0 left-16 right-0 pointer-events-none z-0 overflow-hidden transition-all duration-[600ms] ease-in-out ${
           orbPageStyle.blur ? 'orb-blurred' : ''
         }`}
         style={{
@@ -1280,8 +1289,8 @@ export default function App() {
                   </div>
                 )}
 
-                {/* 2. Center Countdown Timer: Over orb with draining progress ring, no dark box behind numbers */}
-                <div className="flex flex-col items-center justify-center py-4">
+                {/* 2. Center Countdown Timer: Over orb with draining progress ring, unobstructed */}
+                <div className="flex flex-col items-center justify-center min-h-[380px] sm:min-h-[420px] py-6">
                   <div className="relative inline-flex items-center justify-center">
                     <svg width="220" height="220" viewBox="0 0 160 160" className="transform -rotate-90">
                       {/* Background track */}
@@ -1325,7 +1334,7 @@ export default function App() {
                   </div>
 
                   {/* Timer Action Controls: Start/Pause/Resume + Reset */}
-                  <div className="flex items-center gap-2.5 flex-wrap justify-center mt-5">
+                  <div className="flex items-center gap-2.5 flex-wrap justify-center mt-6">
                     {/* Start / Resume */}
                     {timers[displayedMode].status !== 'running' && (
                       <button
@@ -1403,22 +1412,22 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 3. Compact Stats Row */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                {/* 3. Compact Stats Row: Positioned cleanly below the glowing orb */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 pb-6">
                   {/* Focus Time */}
-                  <div className="glass-2 p-3 rounded-2xl border border-[var(--border)] text-center">
+                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] text-center shadow-md">
                     <div className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.activeMinutes}m</div>
                     <div className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">Focus time</div>
                   </div>
 
                   {/* Breaks */}
-                  <div className="glass-2 p-3 rounded-2xl border border-[var(--border)] text-center">
+                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] text-center shadow-md">
                     <div className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.breaksCompleted}</div>
                     <div className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">Breaks done</div>
                   </div>
 
                   {/* Water with +1 glass button */}
-                  <div className="glass-2 p-3 rounded-2xl border border-[var(--border)] flex flex-col justify-between items-center text-center">
+                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col justify-between items-center text-center shadow-md">
                     <div className="text-sm font-bold tabular-nums text-[var(--text)]">
                       💧 {Math.floor(stats.waterIntakeMl / 250)}/{Math.round(stats.waterTargetMl / 250)}{' '}
                       <span className="text-[10px] text-[var(--text-muted)] font-normal">
@@ -1428,151 +1437,18 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => handleAddWater(250)}
-                      className="mt-1 px-2.5 py-0.5 rounded-lg bg-[var(--accent)]/15 text-[var(--accent)] hover:bg-[var(--accent)]/25 text-[10px] font-bold transition-colors cursor-pointer"
+                      className="mt-1.5 px-3 py-1 rounded-lg bg-[var(--accent)]/15 text-[var(--accent)] hover:bg-[var(--accent)]/25 text-[10px] font-bold transition-colors cursor-pointer"
                     >
                       +1 glass
                     </button>
                   </div>
 
                   {/* Streak */}
-                  <div className="glass-2 p-3 rounded-2xl border border-[var(--border)] text-center">
+                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] text-center shadow-md">
                     <div className="text-xl font-bold tabular-nums text-amber-400">🔥 {stats.streakDays}d</div>
                     <div className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">Day streak</div>
                   </div>
                 </div>
-
-                {/* 4. 5-Face Mood Check-in */}
-                <div className="glass-2 p-4 rounded-2xl border border-[var(--border)] space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div>
-                      <h3 className="text-xs font-bold text-[var(--text)]">How are you feeling right now?</h3>
-                      <p className="text-[11px] text-[var(--text-muted)]">Tap to log your mood and get an instant activity match.</p>
-                    </div>
-                    {selectedHomeMood && (
-                      <span className="text-[10px] font-bold font-mono px-2 py-0.5 rounded-md bg-[var(--success)]/15 text-[var(--success)]">
-                        Logged ✓ (+10 pts)
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-5 gap-1.5 sm:gap-2">
-                    {MOOD_CHECKIN_OPTIONS.map((mood) => {
-                      const isSelected = selectedHomeMood === mood.id;
-                      return (
-                        <button
-                          key={mood.id}
-                          type="button"
-                          onClick={() => {
-                            setSelectedHomeMood(mood.id);
-                            try {
-                              localStorage.setItem('pausepulse_home_mood', mood.id);
-                            } catch {}
-                            handleLogActivity({
-                              moodId: mood.id,
-                              activityId: mood.activityId,
-                              activityTitle: `Mood Check-in: ${mood.label}`,
-                              timestamp: Date.now(),
-                            });
-                            handleClaimBonus(10, `Mood Check-in: ${mood.label}`, 'mood');
-                          }}
-                          className={`flex flex-col items-center justify-center p-2 rounded-xl transition-all cursor-pointer border ${
-                            isSelected
-                              ? 'bg-[var(--accent)]/20 border-[var(--accent)] shadow-sm scale-105'
-                              : 'border-transparent hover:bg-[var(--surface-2)]/60'
-                          }`}
-                        >
-                          {(() => {
-                            const IconComp = mood.icon;
-                            return (
-                              <div className="w-8 h-8 rounded-xl bg-[var(--surface-2)] flex items-center justify-center mb-1 group-hover:scale-105 transition-transform">
-                                <IconComp size={22} weight={isSelected ? 'fill' : 'regular'} className={isSelected ? 'text-[var(--accent)]' : 'text-[var(--text)]'} />
-                              </div>
-                            );
-                          })()}
-                          <span className="text-[10px] font-bold text-[var(--text)] truncate w-full text-center">
-                            {mood.label}
-                          </span>
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Suggested Activity after check-in */}
-                  {selectedHomeMood && (() => {
-                    const matched = MOOD_CHECKIN_OPTIONS.find((m) => m.id === selectedHomeMood);
-                    if (!matched) return null;
-                    return (
-                      <div className="pt-2 border-t border-[var(--border)] flex items-center justify-between gap-2">
-                        <span className="text-xs text-[var(--text-muted)]">
-                          Suggested routine: <strong className="text-[var(--text)]">{matched.suggestedActivity}</strong>
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            if (matched.activityId === 'focus') {
-                              setDisplayedMode('FOCUS');
-                              handleStartTimer('FOCUS');
-                            } else if (matched.activityId === 'breath') {
-                              setActiveTab('BREATHING');
-                            } else {
-                              setActiveBreakActivity(matched.activityId);
-                              setActiveTab('BREAKS');
-                            }
-                          }}
-                          className="px-3 py-1 rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer shrink-0"
-                        >
-                          Start activity →
-                        </button>
-                      </div>
-                    );
-                  })()}
-                </div>
-
-                {/* 5. Suggestion Card using simple rules from existing data */}
-                {(() => {
-                  const suggestion = stats.waterIntakeMl < stats.waterTargetMl * 0.5
-                    ? {
-                        title: 'Hydration Target',
-                        desc: `You've logged ${stats.waterIntakeMl}ml of your ${stats.waterTargetMl}ml daily goal. Drinking a glass now protects against afternoon cognitive dip.`,
-                        actionLabel: 'Drink +250ml',
-                        action: () => handleAddWater(250),
-                      }
-                    : stats.breaksCompleted < 2 && stats.activeMinutes > 40
-                    ? {
-                        title: 'Micro-Break Pacing',
-                        desc: "You've completed over 40 focus minutes without a micro-break. A quick 60-second eye rest refreshes your working memory.",
-                        actionLabel: 'Take Eye Rest',
-                        action: () => {
-                          setActiveBreakActivity('eye-rest');
-                          setActiveTab('BREAKS');
-                        },
-                      }
-                    : {
-                        title: 'Focus Rhythm On Track',
-                        desc: `You're on a ${stats.streakDays}-day streak with ${stats.breaksCompleted} breaks completed today. Keep this steady pace!`,
-                        actionLabel: 'View Rewards',
-                        action: () => setActiveTab('REWARDS'),
-                      };
-
-                  return (
-                    <div className="glass-2 p-4 rounded-2xl border border-[var(--border)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                      <div>
-                        <div className="flex items-center gap-1.5 text-xs font-bold text-[var(--accent)]">
-                          <Sparkles className="w-3.5 h-3.5" />
-                          <span>Smart Pacing Suggestion: {suggestion.title}</span>
-                        </div>
-                        <p className="text-xs text-[var(--text-muted)] mt-1">{suggestion.desc}</p>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={suggestion.action}
-                        className="self-start sm:self-auto px-4 py-2 rounded-xl bg-[var(--surface-2)] hover:bg-[var(--surface-3)] border border-[var(--border)] text-xs font-bold text-[var(--text)] transition-colors cursor-pointer shrink-0"
-                      >
-                        {suggestion.actionLabel}
-                      </button>
-                    </div>
-                  );
-                })()}
               </div>
             )}
 

@@ -98,12 +98,13 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
   const isSettingsActive = activeTab === 'SETTINGS';
 
   return (
-    <aside
-      className={`relative z-20 flex flex-col justify-between h-full glass-1 border-r border-[var(--border)] transition-[width] duration-200 ease-in-out select-none ${
-        isExpanded ? 'w-[220px]' : 'w-16'
-      }`}
-      aria-label="Sidebar Navigation"
-    >
+    <div className="relative w-16 h-full flex-shrink-0 z-30">
+      <aside
+        className={`absolute top-0 left-0 bottom-0 z-30 flex flex-col justify-between h-full glass-1 bg-[var(--surface-solid)]/90 backdrop-blur-xl border-r border-[var(--border)] transition-[width] duration-200 ease-in-out select-none ${
+          isExpanded ? 'w-[220px] shadow-2xl' : 'w-16 shadow-none'
+        }`}
+        aria-label="Sidebar Navigation"
+      >
       {/* ── Top Section: Collapse Toggle & Main Navigation ── */}
       <div className="flex flex-col flex-1 p-2 space-y-1">
         {/* Toggle Collapse Button */}
@@ -117,7 +118,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
             type="button"
             onClick={onToggleExpanded}
             aria-label={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
-            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--accent)]/10 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none transition-colors cursor-pointer"
             title={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
           >
             {isExpanded ? <CaretLeft size={16} weight="bold" /> : <CaretRight size={16} weight="bold" />}
@@ -137,8 +138,8 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                   aria-current={item.isActive ? 'page' : undefined}
                   className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none ${
                     item.isActive
-                      ? 'bg-[var(--accent)]/15 text-[var(--accent)]'
-                      : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60'
+                      ? 'bg-[var(--accent)]/15 text-[var(--accent)] font-bold'
+                      : 'text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--accent)]/10'
                   } ${!isExpanded ? 'justify-center px-0' : ''}`}
                 >
                   <Icon
@@ -172,8 +173,8 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
             aria-current={isSettingsActive ? 'page' : undefined}
             className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none ${
               isSettingsActive
-                ? 'bg-[var(--accent)]/15 text-[var(--accent)]'
-                : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60'
+                ? 'bg-[var(--accent)]/15 text-[var(--accent)] font-bold'
+                : 'text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--accent)]/10'
             } ${!isExpanded ? 'justify-center px-0' : ''}`}
           >
             <Gear
@@ -199,11 +200,11 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
             aria-haspopup="menu"
             aria-expanded={isProfileOpen}
             aria-label="User Profile & Settings"
-            className={`w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-[var(--surface-2)]/60 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none transition-colors cursor-pointer ${
+            className={`w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-[var(--accent)]/10 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none transition-colors cursor-pointer group ${
               !isExpanded ? 'justify-center' : ''
             }`}
           >
-            <div className="shrink-0 text-[var(--text-muted)] hover:text-[var(--text)]">
+            <div className="shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">
               <UserCircle size={28} weight="regular" />
             </div>
             {isExpanded && (
@@ -290,5 +291,6 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
         </div>
       )}
     </aside>
+  </div>
   );
 };

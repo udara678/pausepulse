@@ -771,21 +771,21 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
             {[
               {
-                icon: <Clock size={14} color="#6366f1" />,
+                icon: <Clock size={14} color={isDark ? '#818cf8' : '#4f46e5'} />,
                 label: 'Deep Work',
                 value: stats && stats.activeMinutes > 0 ? `${Math.round(stats.activeMinutes / 60 * 10) / 10}h` : `${weeklyFocusHrsDisplay}h`,
                 badge: '+14%',
-                badgeColor: '#10b981',
+                badgeColor: isDark ? '#10b981' : '#059669',
               },
               {
-                icon: <Coffee size={14} color="#10b981" />,
+                icon: <Coffee size={14} color={isDark ? '#10b981' : '#059669'} />,
                 label: 'Breaks x/y',
                 value: stats ? `${stats.breaksCompleted}/${stats.breaksTarget || 8}` : '39/40',
                 badge: `${breakAdherence}% adherence`,
-                badgeColor: '#10b981',
+                badgeColor: isDark ? '#10b981' : '#059669',
               },
               {
-                icon: <Droplets size={14} color="#22d3ee" />,
+                icon: <Droplets size={14} color={isDark ? '#22d3ee' : '#0891b2'} />,
                 label: 'Water vs Goal',
                 value: stats
                   ? `${Math.floor(stats.waterIntakeMl / 250)}/${Math.round(stats.waterTargetMl / 250)} glasses`
@@ -793,14 +793,14 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 badge: (stats ? stats.waterIntakeMl >= stats.waterTargetMl : avgWaterVal >= 2000)
                   ? 'Goal ✓'
                   : `${Math.round(((stats ? stats.waterIntakeMl : avgWaterVal) / (stats ? stats.waterTargetMl : 2000)) * 100)}%`,
-                badgeColor: '#22d3ee',
+                badgeColor: isDark ? '#22d3ee' : '#0891b2',
               },
               {
-                icon: <Flame size={14} color="#f59e0b" />,
+                icon: <Flame size={14} color={isDark ? '#f59e0b' : '#d97706'} />,
                 label: 'Daily Streak',
                 value: stats ? `${stats.streakDays} days` : '5 days',
                 badge: 'Active 🔥',
-                badgeColor: '#f59e0b',
+                badgeColor: isDark ? '#f59e0b' : '#d97706',
               },
             ].map((kpi, i) => (
               <div key={i} style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '6px' }}>
@@ -811,7 +811,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 <div style={{ fontSize: '18px', fontWeight: 900, fontFamily: 'monospace', color: isDark ? '#fff' : '#0f172a', lineHeight: 1 }}>
                   {kpi.value}
                 </div>
-                <div style={{ fontSize: '9px', fontWeight: 600, color: '#475569' }}>{kpi.label}</div>
+                <div style={{ fontSize: '9px', fontWeight: 600, color: isDark ? '#94a3b8' : '#475569' }}>{kpi.label}</div>
               </div>
             ))}
           </div>
@@ -829,18 +829,18 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                     </div>
                   </div>
                   <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <span style={{ fontSize: '9px', color: '#818cf8', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                    <span style={{ fontSize: '9px', color: isDark ? '#818cf8' : '#4f46e5', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
                       <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#6366f1', display: 'inline-block' }} /> Focus
                     </span>
-                    <span style={{ fontSize: '9px', color: '#22d3ee', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#22d3ee', display: 'inline-block' }} /> Break
+                    <span style={{ fontSize: '9px', color: isDark ? '#22d3ee' : '#0891b2', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
+                      <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: isDark ? '#22d3ee' : '#0891b2', display: 'inline-block' }} /> Break
                     </span>
                   </div>
                 </div>
                 <StackedBarChart data={WEEKLY_DATA} selectedDay={selectedDay.day} onSelect={setSelectedDay} isDark={isDark} />
               </div>
-              <div style={{ fontSize: '10px', color: '#475569', marginTop: '6px', fontWeight: 600 }}>
-                Selected: <span style={{ color: '#818cf8' }}>{selectedDay.fullDay} — {selectedDay.focusMins}m focus, {selectedDay.breakMins}m breaks</span>
+              <div style={{ fontSize: '10px', color: isDark ? '#94a3b8' : '#475569', marginTop: '6px', fontWeight: 600 }}>
+                Selected: <span style={{ color: isDark ? '#818cf8' : '#4f46e5' }}>{selectedDay.fullDay} — {selectedDay.focusMins}m focus, {selectedDay.breakMins}m breaks</span>
               </div>
             </div>
 
@@ -887,9 +887,9 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {[
-                    { icon: <Sunrise size={12} color="#f59e0b" />, label: 'Morning', sub: formatTimeRange(8, 12), pct: 48, color: '#f59e0b' },
-                    { icon: <Sun size={12} color="#6366f1" />, label: 'Afternoon', sub: formatTimeRange(13, 17), pct: 36, color: '#6366f1' },
-                    { icon: <Moon size={12} color="#10b981" />, label: 'Evening', sub: formatTimeRange(18, 21), pct: 16, color: '#10b981' },
+                    { icon: <Sunrise size={12} color={isDark ? '#f59e0b' : '#d97706'} />, label: 'Morning', sub: formatTimeRange(8, 12), pct: 48, color: isDark ? '#f59e0b' : '#d97706' },
+                    { icon: <Sun size={12} color={isDark ? '#818cf8' : '#4f46e5'} />, label: 'Afternoon', sub: formatTimeRange(13, 17), pct: 36, color: isDark ? '#818cf8' : '#4f46e5' },
+                    { icon: <Moon size={12} color={isDark ? '#10b981' : '#059669'} />, label: 'Evening', sub: formatTimeRange(18, 21), pct: 16, color: isDark ? '#10b981' : '#059669' },
                   ].map(row => (
                     <div key={row.label}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>

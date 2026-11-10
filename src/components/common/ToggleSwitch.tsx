@@ -36,7 +36,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       } ${
         checked
           ? 'bg-[var(--accent)]'
-          : 'bg-white/10 dark:bg-white/10 border border-white/10 hover:bg-white/15'
+          : 'bg-slate-300 dark:bg-white/10 border border-slate-400/40 dark:border-white/10 hover:bg-slate-400/50 dark:hover:bg-white/15'
       }`}
       style={{
         boxShadow: checked ? 'inset 0 1px 1px rgba(0,0,0,0.15)' : 'none',
@@ -44,7 +44,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none inline-block rounded-full bg-white shadow-md transform transition-transform duration-200 ease-in-out ${thumbSize} ${
+        className={`pointer-events-none inline-block rounded-full bg-white shadow-md border border-slate-300/60 dark:border-transparent transform transition-transform duration-200 ease-in-out ${thumbSize} ${
           checked ? `${translateClass} translate-x-1` : 'translate-x-0.5'
         }`}
       />

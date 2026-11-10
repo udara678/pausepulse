@@ -6,14 +6,14 @@
   "author": "PausePulse Team",
   "license": "MIT",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "build:electron": "node ./node_modules/typescript/lib/tsc.js -p tsconfig.electron.json",
     "build:ui": "vite build",
     "build:server": "node ./node_modules/typescript/lib/tsc.js -p server/tsconfig.json",
     "build": "npm run build:electron && npm run build:ui && npm run build:server",
     "dist": "npm run build && electron-builder",
     "server": "npx tsx server/src/index.ts",
-    "electron:dev": "concurrently \"vite\" \"node ./node_modules/typescript/lib/tsc.js -p tsconfig.electron.json --watch\" \"npx wait-on http://localhost:5173 && electron .\"",
+    "electron:dev": "concurrently \"vite --host\" \"node ./node_modules/typescript/lib/tsc.js -p tsconfig.electron.json --watch\" \"npx wait-on http://127.0.0.1:5173 && electron .\"",
     "typecheck": "node ./node_modules/typescript/lib/tsc.js --noEmit -p tsconfig.json && node ./node_modules/typescript/lib/tsc.js --noEmit -p tsconfig.electron.json"
   },
   "build": {

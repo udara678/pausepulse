@@ -170,6 +170,10 @@ export function getDynamicThemeTokens(hueDeg: number, saturation = 1.0, isDark =
       timerEnd: `rgb(${rLighter}, ${gLighter}, ${bLighter})`,
       surface: `rgba(${Math.round(r * 0.08 + 10)}, ${Math.round(g * 0.08 + 8)}, ${Math.round(b * 0.08 + 22)}, 0.82)`,
       surface2: `rgba(${Math.round(r * 0.14 + 16)}, ${Math.round(g * 0.14 + 14)}, ${Math.round(b * 0.14 + 32)}, 0.92)`,
+      surfaceSolid: '#130f24',
+      surfaceCard: '#151128',
+      text: '#f8fafc',
+      textMuted: '#94a3b8',
       skyGradient: `radial-gradient(ellipse at 50% 25%, rgba(${r}, ${g}, ${b}, 0.22) 0%, rgba(9, 8, 18, 0.98) 75%)`,
       bg: '#090812',
     };
@@ -199,6 +203,10 @@ export function getDynamicThemeTokens(hueDeg: number, saturation = 1.0, isDark =
       timerEnd: `rgb(${rLighter}, ${gLighter}, ${bLighter})`,
       surface: `rgba(255, 255, 255, 0.90)`,
       surface2: `rgba(${Math.round(255 - (255 - r) * 0.04)}, ${Math.round(255 - (255 - g) * 0.04)}, ${Math.round(255 - (255 - b) * 0.04)}, 0.96)`,
+      surfaceSolid: '#ffffff',
+      surfaceCard: '#ffffff',
+      text: '#0f172a',
+      textMuted: '#475569',
       skyGradient: skyGrad,
       bg: bgWash,
     };
