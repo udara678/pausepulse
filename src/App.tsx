@@ -1681,86 +1681,8 @@ export default function App() {
                       </div>
                     </div>
 
-                    {/* CENTER: 3D Orb Display Area with Minimal Center HUD */}
-                    <div className="flex-1 min-h-[360px] sm:min-h-[440px] flex flex-col items-center justify-center text-center px-4 relative pointer-events-none">
-                      {/* The 3D Energy Orb shines through here completely unobstructed! */}
-                      {timers.BREAK.status === 'running' ? (
-                        <div className="flex flex-col items-center justify-center pointer-events-auto">
-                          <div className="relative inline-flex items-center justify-center">
-                            <svg width="200" height="200" viewBox="0 0 160 160" className="transform -rotate-90">
-                              <circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255, 255, 255, 0.08)" strokeWidth="6" />
-                              <circle
-                                cx="80"
-                                cy="80"
-                                r="70"
-                                fill="none"
-                                stroke="var(--accent)"
-                                strokeWidth="6"
-                                strokeDasharray={439.8}
-                                strokeDashoffset={
-                                  439.8 *
-                                  (1 -
-                                    Math.max(
-                                      0,
-                                      (timers.BREAK.durationSec - timers.BREAK.remainingSec) / (timers.BREAK.durationSec || 1)
-                                    ))
-                                }
-                                strokeLinecap="round"
-                                className="transition-all duration-1000 ease-linear"
-                              />
-                            </svg>
-                            <div className="absolute inset-0 flex flex-col items-center justify-center text-center select-none">
-                              <span className="text-3xl font-black font-mono tracking-tight text-[var(--text)]">
-                                {formatTime(timers.BREAK.remainingSec)}
-                              </span>
-                              <span className="text-[10px] text-[var(--text-muted)] font-bold uppercase tracking-wider mt-0.5">
-                                Rest Break Active
-                              </span>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-2 mt-4">
-                            <button
-                              type="button"
-                              onClick={() => handlePauseTimer('BREAK')}
-                              className="px-4 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
-                            >
-                              <Pause className="w-3.5 h-3.5" />
-                              <span>Pause</span>
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleResetTimer('BREAK')}
-                              className="px-3 py-2 rounded-xl glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
-                            >
-                              <RotateCcw className="w-3 h-3" />
-                              <span>Reset</span>
-                            </button>
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="flex flex-col items-center justify-center select-none pointer-events-auto max-w-xs">
-                          <div className="w-20 h-20 rounded-full border border-white/10 glass-1 flex flex-col items-center justify-center shadow-lg shadow-purple-500/10 backdrop-blur-xs mb-3 group hover:scale-105 transition-transform">
-                            <Coffee className="w-7 h-7 text-[var(--accent)]" />
-                          </div>
-                          <h3 className="text-sm font-black text-[var(--text)] tracking-tight">Recovery Zone</h3>
-                          <p className="text-[11px] text-[var(--text-muted)] mt-1 max-w-[220px]">
-                            Take a calm breath and pick an activity from the side wings to rejuvenate.
-                          </p>
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setDisplayedMode('BREAK');
-                              handleStartTimer('BREAK');
-                            }}
-                            className="mt-4 px-4 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-md shadow-purple-500/25 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
-                          >
-                            <Play className="w-3.5 h-3.5" />
-                            <span>Start 5m Rest Break</span>
-                          </button>
-                        </div>
-                      )}
-                    </div>
+                    {/* CENTER: Pure unobstructed space displaying 3D Energy Orb animation without text overlays */}
+                    <div className="hidden lg:block flex-1 min-h-[360px] sm:min-h-[440px] pointer-events-none" />
 
                     {/* RIGHT WING: Mental & Focus Reset */}
                     <div className="w-full lg:w-[320px] xl:w-[360px] shrink-0 space-y-2">
@@ -1808,117 +1730,154 @@ export default function App() {
 
           {/* TAB 3: UPGRADED MOOD COACH */}
           {activeTab === 'MOOD' && (
-            <MoodCoach
-              key={sessionEpoch}
-              theme={effectiveTheme}
-              userPlan={userPlan}
-              soundEnabled={settings.soundEnabled}
-              onClaimPoints={(pts, label) => handleClaimBonus(pts, label, 'mood')}
-              onLogActivity={handleLogActivity}
-              onNavigateTo={(tab, action) => {
-                setActiveTab(tab as any);
-                if (tab === 'TIMER' && action === 'start_focus') {
-                  handleStartTimer('FOCUS');
-                }
-              }}
-              onAddWater={handleAddWater}
-              eapHelplineUrl={settings.eapHelplineUrl}
-              onOpenUpgrade={openUpgradeModal}
-            />
+            <div className="relative z-10 w-full max-w-4xl mx-auto space-y-4">
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('BREAKS')}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Breaks Hub</span>
+                </button>
+                <span className="text-xs font-bold text-[var(--accent)] font-mono">+10 pts reward</span>
+              </div>
+              <MoodCoach
+                key={sessionEpoch}
+                theme={effectiveTheme}
+                userPlan={userPlan}
+                soundEnabled={settings.soundEnabled}
+                onClaimPoints={(pts, label) => handleClaimBonus(pts, label, 'mood')}
+                onLogActivity={handleLogActivity}
+                onNavigateTo={(tab, action) => {
+                  setActiveTab(tab as any);
+                  if (tab === 'TIMER' && action === 'start_focus') {
+                    handleStartTimer('FOCUS');
+                  }
+                }}
+                onAddWater={handleAddWater}
+                eapHelplineUrl={settings.eapHelplineUrl}
+                onOpenUpgrade={openUpgradeModal}
+              />
+            </div>
           )}
 
           {/* TAB 4: BREATHING EXERCISE (3-Phase: Inhale -> Hold -> Exhale) */}
           {activeTab === 'BREATHING' && (
-            <div className="relative z-10 max-w-md mx-auto text-center space-y-6 py-6 glass-panel p-6 rounded-3xl">
-              <div>
-                <h2 className="text-lg font-black tracking-tight text-[var(--text)]">3-Phase Guided Breathing</h2>
-                <p className="text-xs text-[var(--text-muted)]">4s Inhale ➔ 4s Hold ➔ 4s Exhale (12s per cycle)</p>
+            <div className="relative z-10 max-w-md mx-auto space-y-4 py-2">
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('BREAKS')}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Breaks Hub</span>
+                </button>
+                <span className="text-xs font-bold text-[var(--accent)] font-mono">+30 pts reward</span>
               </div>
+              <div className="text-center space-y-6 glass-panel p-6 rounded-3xl">
+                <div>
+                  <h2 className="text-lg font-black tracking-tight text-[var(--text)]">3-Phase Guided Breathing</h2>
+                  <p className="text-xs text-[var(--text-muted)]">4s Inhale ➔ 4s Hold ➔ 4s Exhale (12s per cycle)</p>
+                </div>
 
-              {/* 3 Step Indicator Pills */}
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'INHALE', label: '1. Inhale (4s)', color: 'border-cyan-500 text-cyan-400 bg-cyan-500/20' },
-                  { id: 'HOLD', label: '2. Hold (4s)', color: 'border-indigo-500 text-indigo-400 bg-indigo-500/20' },
-                  { id: 'EXHALE', label: '3. Exhale (4s)', color: 'border-emerald-500 text-emerald-400 bg-emerald-500/20' },
-                ].map((s) => (
+                {/* 3 Step Indicator Pills */}
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'INHALE', label: '1. Inhale (4s)', color: 'border-cyan-500 text-cyan-400 bg-cyan-500/20' },
+                    { id: 'HOLD', label: '2. Hold (4s)', color: 'border-indigo-500 text-indigo-400 bg-indigo-500/20' },
+                    { id: 'EXHALE', label: '3. Exhale (4s)', color: 'border-emerald-500 text-emerald-400 bg-emerald-500/20' },
+                  ].map((s) => (
+                    <div
+                      key={s.id}
+                      className={`py-2 rounded-xl border text-xs font-bold transition-all ${
+                        breathPhase === s.id ? `${s.color} shadow-lg scale-105 font-black` : 'border-[var(--border)] text-[var(--text-muted)] glass-pill'
+                      }`}
+                    >
+                      {s.label}
+                    </div>
+                  ))}
+                </div>
+
+                {/* Animated Breathing Circle */}
+                <div className="relative w-44 h-44 mx-auto flex items-center justify-center">
                   <div
-                    key={s.id}
-                    className={`py-2 rounded-xl border text-xs font-bold transition-all ${
-                      breathPhase === s.id ? `${s.color} shadow-lg scale-105 font-black` : 'border-[var(--border)] text-[var(--text-muted)] glass-pill'
+                    className={`absolute inset-0 rounded-full border-4 transition-all ease-in-out ${
+                      breathPhase === 'INHALE'
+                        ? 'scale-125 bg-cyan-500/20 border-cyan-400 shadow-2xl shadow-cyan-500/50 duration-[4000ms]'
+                        : breathPhase === 'HOLD'
+                        ? 'scale-125 bg-indigo-500/25 border-indigo-400 shadow-2xl shadow-indigo-500/50 duration-[1000ms]'
+                        : 'scale-70 bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/30 duration-[4000ms]'
                     }`}
-                  >
-                    {s.label}
-                  </div>
-                ))}
-              </div>
-
-              {/* Animated Breathing Circle */}
-              <div className="relative w-44 h-44 mx-auto flex items-center justify-center">
-                <div
-                  className={`absolute inset-0 rounded-full border-4 transition-all ease-in-out ${
-                    breathPhase === 'INHALE'
-                      ? 'scale-125 bg-cyan-500/20 border-cyan-400 shadow-2xl shadow-cyan-500/50 duration-[4000ms]'
-                      : breathPhase === 'HOLD'
-                      ? 'scale-125 bg-indigo-500/25 border-indigo-400 shadow-2xl shadow-indigo-500/50 duration-[1000ms]'
-                      : 'scale-70 bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/30 duration-[4000ms]'
-                  }`}
-                />
-                <div className="text-center z-10">
-                  <span className="text-5xl font-black font-mono text-[var(--text)]">{breathSecs}</span>
-                  <div className="text-[10px] text-[var(--text-muted)] font-bold uppercase mt-1">
-                    Cycle #{breathCycles + 1}
+                  />
+                  <div className="text-center z-10">
+                    <span className="text-5xl font-black font-mono text-[var(--text)]">{breathSecs}</span>
+                    <div className="text-[10px] text-[var(--text-muted)] font-bold uppercase mt-1">
+                      Cycle #{breathCycles + 1}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              {/* Controls */}
-              <div className="flex items-center justify-center space-x-3">
-                <button
-                  type="button"
-                  onClick={() => setIsBreathingActive(!isBreathingActive)}
-                  className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/30 transition-all cursor-pointer flex items-center space-x-1.5"
-                >
-                  {isBreathingActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
-                  <span>{isBreathingActive ? 'Pause Breathing' : 'Start Guided Breathing'}</span>
-                </button>
+                {/* Controls */}
+                <div className="flex items-center justify-center space-x-3">
+                  <button
+                    type="button"
+                    onClick={() => setIsBreathingActive(!isBreathingActive)}
+                    className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/30 transition-all cursor-pointer flex items-center space-x-1.5"
+                  >
+                    {isBreathingActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                    <span>{isBreathingActive ? 'Pause Breathing' : 'Start Guided Breathing'}</span>
+                  </button>
 
-                <button
-                  type="button"
-                  onClick={() => {
-                    setIsBreathingActive(false);
-                    setBreathPhase('INHALE');
-                    setBreathSecs(4);
-                    setBreathCycles(0);
-                  }}
-                  className="px-4 py-2.5 rounded-xl text-xs font-bold border border-[var(--border)] glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] transition-all cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5 inline mr-1" />
-                  Reset
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setIsBreathingActive(false);
+                      setBreathPhase('INHALE');
+                      setBreathSecs(4);
+                      setBreathCycles(0);
+                    }}
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold border border-[var(--border)] glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] transition-all cursor-pointer"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5 inline mr-1" />
+                    Reset
+                  </button>
 
-                <button
-                  type="button"
-                  disabled={breathCycles < 1 || breathSessionClaimed}
-                  onClick={() => handleClaimBonus(30, '3-Phase Breathing', 'breath')}
-                  className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
-                    breathSessionClaimed
-                      ? 'glass-pill text-[var(--success)] border border-[var(--success)]/40 cursor-not-allowed'
-                      : breathCycles >= 1
-                      ? 'bg-[var(--success)] hover:opacity-90 text-white shadow-md shadow-emerald-500/30 cursor-pointer animate-pulse'
-                      : 'glass-pill text-[var(--text-muted)] cursor-not-allowed opacity-60'
-                  }`}
-                >
-                  <Sparkles className="w-3.5 h-3.5 inline mr-1" />
-                  <span>{breathSessionClaimed ? 'Claimed ✓' : 'Claim +30 Pts'}</span>
-                </button>
+                  <button
+                    type="button"
+                    disabled={breathCycles < 1 || breathSessionClaimed}
+                    onClick={() => handleClaimBonus(30, '3-Phase Breathing', 'breath')}
+                    className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                      breathSessionClaimed
+                        ? 'glass-pill text-[var(--success)] border border-[var(--success)]/40 cursor-not-allowed'
+                        : breathCycles >= 1
+                        ? 'bg-[var(--success)] hover:opacity-90 text-white shadow-md shadow-emerald-500/30 cursor-pointer animate-pulse'
+                        : 'glass-pill text-[var(--text-muted)] cursor-not-allowed opacity-60'
+                    }`}
+                  >
+                    <Sparkles className="w-3.5 h-3.5 inline mr-1" />
+                    <span>{breathSessionClaimed ? 'Claimed ✓' : 'Claim +30 Pts'}</span>
+                  </button>
+                </div>
               </div>
             </div>
           )}
 
           {/* TAB 5: STRESS BUSTER MINI GAME (With Pro Plan Gating) */}
           {activeTab === 'GAMES' && (
-            <div className="relative z-10 max-w-md mx-auto space-y-4 py-4 text-center">
+            <div className="relative z-10 max-w-md mx-auto space-y-4 py-2 text-center">
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('BREAKS')}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Breaks Hub</span>
+                </button>
+                <span className="text-xs font-bold text-[var(--accent)] font-mono">+20-30 pts reward</span>
+              </div>
               {!PLAN_LIMITS[userPlan].bubbleGame ? (
                 <div className="p-8 rounded-3xl border border-[var(--border)] glass-panel text-center space-y-4">
                   <div className="w-14 h-14 rounded-2xl bg-[var(--accent)]/20 border border-[var(--border)] flex items-center justify-center mx-auto text-[var(--accent)]">
