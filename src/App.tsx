@@ -66,8 +66,10 @@ import { CompletedActivityLog } from './types';
 import { BackgroundColorMixer, getOrbColorPreview, getDynamicThemeTokens } from './components/BackgroundColorMixer';
 import { SettingsTab } from './components/SettingsTab';
 import { FuturisticSidebar } from './components/FuturisticSidebar';
+import { CalendarTab } from './components/CalendarTab';
 import { GlobeCollection } from '@designcodeio/threeui';
 import '@designcodeio/threeui/style.css';
+import { CalendarTab } from './components/CalendarTab';
 
 const TRIAL_STARTED_KEY = 'pausepulse_trial_started';
 const LICENSE_KEY_STORE = 'pausepulse_license';
@@ -988,7 +990,7 @@ export default function App() {
     // Subtle: ANALYTICS (Insights), REWARDS, SETTINGS
     // Dim: HR_PORTAL
     const fullPages: ActiveNavTab[] = ['HOME', 'TIMER', 'BREAKS', 'BREATHING', 'GAMES', 'MOOD', 'HYDRATION', 'BACKGROUND_COLOR'];
-    const subtlePages: ActiveNavTab[] = ['ANALYTICS', 'REWARDS', 'SETTINGS'];
+    const subtlePages: ActiveNavTab[] = ['ANALYTICS', 'REWARDS', 'SETTINGS', 'CALENDAR'];
     
     if (fullPages.includes(activeTab)) {
       return {
@@ -1030,7 +1032,7 @@ export default function App() {
   const orbAnimProps = React.useMemo(() => {
     const fullPages: ActiveNavTab[] = ['HOME', 'TIMER', 'BREAKS', 'BREATHING', 'GAMES', 'MOOD', 'HYDRATION', 'BACKGROUND_COLOR'];
     const isFull = fullPages.includes(activeTab);
-    const isSubtle = ['ANALYTICS', 'REWARDS', 'SETTINGS'].includes(activeTab);
+    const isSubtle = ['ANALYTICS', 'REWARDS', 'SETTINGS', 'CALENDAR'].includes(activeTab);
 
     // Speed: full pages get normal speed, subtle pages slower, HR portal near-static
     let speed = isFull ? 1.0 : isSubtle ? 0.35 : 0.1;
@@ -2025,6 +2027,12 @@ export default function App() {
               onOrbReset={handleOrbReset}
               onOpenOrbMixer={() => setActiveTab('BACKGROUND_COLOR')}
             />
+          )}
+
+          {/* TAB 10: BACKGROUND ORB & LIVE FULL-VIEW COLOR MIXER */}
+          {/* TAB 11: CALENDAR & NOTES */}
+          {activeTab === 'CALENDAR' && (
+            <CalendarTab theme={effectiveTheme} />
           )}
 
           {/* TAB 10: BACKGROUND ORB & LIVE FULL-VIEW COLOR MIXER */}

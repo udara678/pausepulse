@@ -79,7 +79,8 @@ export type ActiveNavTab =
   | 'ACHIEVEMENTS'
   | 'HR_PORTAL'
   | 'SETTINGS'
-  | 'BACKGROUND_COLOR';
+  | 'BACKGROUND_COLOR'
+  | 'CALENDAR';
 
 export interface Settings {
   hydrationIntervalMins: number;

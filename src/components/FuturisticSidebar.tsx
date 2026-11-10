@@ -1,5 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Palette } from 'lucide-react';
+import { Palette, CalendarDays } from 'lucide-react';
 import {
   House,
   Coffee,
@@ -81,6 +81,12 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
       label: 'Breaks',
       icon: Coffee,
       isActive: ['BREAKS', 'MOOD', 'BREATHING', 'GAMES'].includes(activeTab),
+    },
+    {
+      id: 'CALENDAR' as ActiveNavTab,
+      label: 'Calendar',
+      icon: (props: any) => <CalendarDays size={props.size || 20} className={props.className} />,
+      isActive: activeTab === 'CALENDAR',
     },
     {
       id: 'BACKGROUND_COLOR' as ActiveNavTab,
