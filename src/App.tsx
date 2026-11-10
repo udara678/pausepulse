@@ -1501,14 +1501,14 @@ export default function App() {
 
           {/* TAB: BREAKS HUB */}
           {activeTab === 'BREAKS' && (
-            <div className="relative z-10 max-w-3xl mx-auto space-y-6">
+            <div className="relative z-10 w-full max-w-[1440px] mx-auto space-y-4">
               {activeBreakActivity ? (
                 (() => {
                   const currentAct = BREAK_ACTIVITIES.find((a) => a.id === activeBreakActivity);
                   if (!currentAct) return null;
                   const Component = currentAct.component;
                   return (
-                    <div className="space-y-4">
+                    <div className="space-y-4 max-w-2xl mx-auto">
                       <div className="flex items-center justify-between">
                         <button
                           type="button"
@@ -1538,96 +1538,267 @@ export default function App() {
                   );
                 })()
               ) : (
-                <div className="space-y-6">
+                <div className="space-y-4">
                   {/* Header */}
-                  <div>
-                    <h2 className="text-xl font-black tracking-tight text-[var(--text)] flex items-center gap-2">
-                      <Coffee className="w-5 h-5 text-[var(--accent)]" />
-                      <span>Breaks & Micro-Recovery Hub</span>
-                    </h2>
-                    <p className="text-xs text-[var(--text-muted)] mt-1">
-                      Targeted routines to reset nervous system tone, relax visual focus, and restore dopamine levels.
-                    </p>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1 border-b border-[var(--border)]/40">
+                    <div>
+                      <h2 className="text-lg sm:text-xl font-black tracking-tight text-[var(--text)] flex items-center gap-2">
+                        <Coffee className="w-5 h-5 text-[var(--accent)]" />
+                        <span>Breaks & Micro-Recovery Hub</span>
+                      </h2>
+                      <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                        Targeted routines to reset nervous system tone, relax visual focus, and restore dopamine levels.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl glass-2 border border-[var(--border)] text-[var(--accent)]">
+                        13 recovery modes
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Section A: 3 Core Guided Break Modules */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('MOOD')}
-                      className="text-left p-4 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 transition-all cursor-pointer group"
-                    >
-                      <div className="w-9 h-9 rounded-xl bg-pink-500/15 border border-pink-500/30 text-pink-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                        <Smile className="w-5 h-5" />
-                      </div>
-                      <h3 className="text-xs font-bold text-[var(--text)]">Mood Check-in</h3>
-                      <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-snug">
-                        Diagnose fatigue state for automated activity matching.
-                      </p>
-                    </button>
+                  {/* 3-Column Flanking Layout:
+                      Left Wing (blank area): Core Guided Hubs + Physical Ergonomic routines
+                      Center (orb area): 100% unobstructed view of 3D Energy Orb with lightweight recovery HUD
+                      Right Wing (blank area): Mental & Focus recovery routines
+                  */}
+                  <div className="flex flex-col lg:flex-row items-stretch lg:items-start justify-between gap-4 lg:gap-6">
+                    {/* LEFT WING: Core Guided Hubs + Physical routines */}
+                    <div className="w-full lg:w-[320px] xl:w-[360px] shrink-0 space-y-4">
+                      {/* Section 1: Core Guided Hubs */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between px-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                            <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            <span>Guided Break Hubs</span>
+                          </span>
+                          <span className="text-[10px] text-[var(--text-muted)] font-mono">3 modes</span>
+                        </div>
 
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('BREATHING')}
-                      className="text-left p-4 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 transition-all cursor-pointer group"
-                    >
-                      <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                        <Heart className="w-5 h-5" />
-                      </div>
-                      <h3 className="text-xs font-bold text-[var(--text)]">Guided Breathing</h3>
-                      <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-snug">
-                        Equal 4-second inhale, hold, and exhale to calm your nervous system.
-                      </p>
-                    </button>
+                        <div className="space-y-2">
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('MOOD')}
+                            className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-pink-500/60 hover:bg-pink-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
+                          >
+                            <div className="w-9 h-9 rounded-xl bg-pink-500/15 border border-pink-500/30 text-pink-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                              <Smile className="w-4 h-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-1">
+                                <h3 className="text-xs font-bold text-[var(--text)]">Mood Check-in</h3>
+                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-pink-500/15 text-pink-400 shrink-0">
+                                  +10 pts
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
+                                Diagnose fatigue state for automated activity matching.
+                              </p>
+                            </div>
+                          </button>
 
-                    <button
-                      type="button"
-                      onClick={() => setActiveTab('GAMES')}
-                      className="text-left p-4 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 transition-all cursor-pointer group"
-                    >
-                      <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center mb-3 group-hover:scale-105 transition-transform">
-                        <Gamepad2 className="w-5 h-5" />
-                      </div>
-                      <h3 className="text-xs font-bold text-[var(--text)]">Unwind Mini-Game</h3>
-                      <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-snug">
-                        Kinetic bubble pop stress dissipation and reward streak.
-                      </p>
-                    </button>
-                  </div>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('BREATHING')}
+                            className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-cyan-500/60 hover:bg-cyan-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
+                          >
+                            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                              <Heart className="w-4 h-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-1">
+                                <h3 className="text-xs font-bold text-[var(--text)]">Guided Breathing</h3>
+                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-400 shrink-0">
+                                  +30 pts
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
+                                Equal 4-second inhale, hold, and exhale to calm your nervous system.
+                              </p>
+                            </div>
+                          </button>
 
-                  {/* Section B: 10 Micro-Break Activities */}
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                        Quick Desk Activities (+25 pts each)
-                      </h3>
-                      <span className="text-[10px] text-[var(--text-muted)] font-mono">10 micro-routines</span>
+                          <button
+                            type="button"
+                            onClick={() => setActiveTab('GAMES')}
+                            className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-amber-500/60 hover:bg-amber-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
+                          >
+                            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                              <Gamepad2 className="w-4 h-4" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-1">
+                                <h3 className="text-xs font-bold text-[var(--text)]">Unwind Mini-Game</h3>
+                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400 shrink-0">
+                                  +20 pts
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
+                                Kinetic bubble pop stress dissipation and reward streak.
+                              </p>
+                            </div>
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Section 2: Physical & Ergonomic Routines */}
+                      <div className="space-y-2">
+                        <div className="flex items-center justify-between px-1">
+                          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                            <Zap className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            <span>Physical & Ergonomic</span>
+                          </span>
+                          <span className="text-[10px] text-[var(--text-muted)] font-mono">4 routines</span>
+                        </div>
+
+                        <div className="space-y-2">
+                          {BREAK_ACTIVITIES.filter((a) =>
+                            ['desk-stretch', 'eye-rest', 'energizer', 'walk-timer'].includes(a.id)
+                          ).map((act) => (
+                            <button
+                              key={act.id}
+                              type="button"
+                              onClick={() => setActiveBreakActivity(act.id)}
+                              className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-2.5 group"
+                            >
+                              <span className="text-lg shrink-0 p-1.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] group-hover:scale-110 transition-transform">
+                                {act.icon}
+                              </span>
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-1">
+                                  <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
+                                  <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
+                                    +25 pts
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
+                                  {act.desc}
+                                </p>
+                              </div>
+                            </button>
+                          ))}
+                        </div>
+                      </div>
                     </div>
 
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {BREAK_ACTIVITIES.map((act) => (
-                        <button
-                          key={act.id}
-                          type="button"
-                          onClick={() => setActiveBreakActivity(act.id)}
-                          className="text-left p-3.5 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-3 group"
-                        >
-                          <span className="text-xl shrink-0 p-1 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] group-hover:scale-110 transition-transform">
-                            {act.icon}
-                          </span>
-                          <div className="flex-1 min-w-0">
-                            <div className="flex items-center justify-between gap-1">
-                              <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
-                              <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
-                                +25 pts
+                    {/* CENTER: 3D Orb Display Area with Minimal Center HUD */}
+                    <div className="flex-1 min-h-[360px] sm:min-h-[440px] flex flex-col items-center justify-center text-center px-4 relative pointer-events-none">
+                      {/* The 3D Energy Orb shines through here completely unobstructed! */}
+                      {timers.BREAK.status === 'running' ? (
+                        <div className="flex flex-col items-center justify-center pointer-events-auto">
+                          <div className="relative inline-flex items-center justify-center">
+                            <svg width="200" height="200" viewBox="0 0 160 160" className="transform -rotate-90">
+                              <circle cx="80" cy="80" r="70" fill="none" stroke="rgba(255, 255, 255, 0.08)" strokeWidth="6" />
+                              <circle
+                                cx="80"
+                                cy="80"
+                                r="70"
+                                fill="none"
+                                stroke="var(--accent)"
+                                strokeWidth="6"
+                                strokeDasharray={439.8}
+                                strokeDashoffset={
+                                  439.8 *
+                                  (1 -
+                                    Math.max(
+                                      0,
+                                      (timers.BREAK.durationSec - timers.BREAK.remainingSec) / (timers.BREAK.durationSec || 1)
+                                    ))
+                                }
+                                strokeLinecap="round"
+                                className="transition-all duration-1000 ease-linear"
+                              />
+                            </svg>
+                            <div className="absolute inset-0 flex flex-col items-center justify-center text-center select-none">
+                              <span className="text-3xl font-black font-mono tracking-tight text-[var(--text)]">
+                                {formatTime(timers.BREAK.remainingSec)}
+                              </span>
+                              <span className="text-[10px] text-[var(--text-muted)] font-bold uppercase tracking-wider mt-0.5">
+                                Rest Break Active
                               </span>
                             </div>
-                            <p className="text-[11px] text-[var(--text-muted)] mt-1 leading-snug line-clamp-2">
-                              {act.desc}
-                            </p>
                           </div>
-                        </button>
-                      ))}
+
+                          <div className="flex items-center gap-2 mt-4">
+                            <button
+                              type="button"
+                              onClick={() => handlePauseTimer('BREAK')}
+                              className="px-4 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5"
+                            >
+                              <Pause className="w-3.5 h-3.5" />
+                              <span>Pause</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleResetTimer('BREAK')}
+                              className="px-3 py-2 rounded-xl glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] text-xs font-bold transition-all cursor-pointer flex items-center gap-1"
+                            >
+                              <RotateCcw className="w-3 h-3" />
+                              <span>Reset</span>
+                            </button>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="flex flex-col items-center justify-center select-none pointer-events-auto max-w-xs">
+                          <div className="w-20 h-20 rounded-full border border-white/10 glass-1 flex flex-col items-center justify-center shadow-lg shadow-purple-500/10 backdrop-blur-xs mb-3 group hover:scale-105 transition-transform">
+                            <Coffee className="w-7 h-7 text-[var(--accent)]" />
+                          </div>
+                          <h3 className="text-sm font-black text-[var(--text)] tracking-tight">Recovery Zone</h3>
+                          <p className="text-[11px] text-[var(--text-muted)] mt-1 max-w-[220px]">
+                            Take a calm breath and pick an activity from the side wings to rejuvenate.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setDisplayedMode('BREAK');
+                              handleStartTimer('BREAK');
+                            }}
+                            className="mt-4 px-4 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-md shadow-purple-500/25 transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
+                          >
+                            <Play className="w-3.5 h-3.5" />
+                            <span>Start 5m Rest Break</span>
+                          </button>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* RIGHT WING: Mental & Focus Reset */}
+                    <div className="w-full lg:w-[320px] xl:w-[360px] shrink-0 space-y-2">
+                      <div className="flex items-center justify-between px-1">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                          <Target className="w-3.5 h-3.5 text-[var(--accent)]" />
+                          <span>Mental & Focus Reset</span>
+                        </span>
+                        <span className="text-[10px] text-[var(--text-muted)] font-mono">6 routines</span>
+                      </div>
+
+                      <div className="space-y-2">
+                        {BREAK_ACTIVITIES.filter((a) =>
+                          ['grounding', 'long-exhale', 'brain-dump', 'gratitude-note', 'task-triage', 'kudos-note'].includes(a.id)
+                        ).map((act) => (
+                          <button
+                            key={act.id}
+                            type="button"
+                            onClick={() => setActiveBreakActivity(act.id)}
+                            className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-2.5 group"
+                          >
+                            <span className="text-lg shrink-0 p-1.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] group-hover:scale-110 transition-transform">
+                              {act.icon}
+                            </span>
+                            <div className="flex-1 min-w-0">
+                              <div className="flex items-center justify-between gap-1">
+                                <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
+                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
+                                  +25 pts
+                                </span>
+                              </div>
+                              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
+                                {act.desc}
+                              </p>
+                            </div>
+                          </button>
+                        ))}
+                      </div>
                     </div>
                   </div>
                 </div>
