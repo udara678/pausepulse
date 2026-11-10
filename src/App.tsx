@@ -69,7 +69,6 @@ import { FuturisticSidebar } from './components/FuturisticSidebar';
 import { CalendarTab } from './components/CalendarTab';
 import { GlobeCollection } from '@designcodeio/threeui';
 import '@designcodeio/threeui/style.css';
-import { CalendarTab } from './components/CalendarTab';
 
 const TRIAL_STARTED_KEY = 'pausepulse_trial_started';
 const LICENSE_KEY_STORE = 'pausepulse_license';
