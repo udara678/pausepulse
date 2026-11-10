@@ -9,8 +9,6 @@ import {
   CaretLeft,
   CaretRight,
   UserCircle,
-  SunHorizon,
-  Moon,
   Crown,
 } from '@phosphor-icons/react';
 import { UserPlan, ActiveNavTab } from '../types';
@@ -255,9 +253,9 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                 </p>
               </div>
 
-              <div className="border-t border-[var(--border)] pt-2 space-y-1">
-                {/* HR Portal Option (HR Admin Only) */}
-                {isHRAdmin && (
+              {/* HR Portal Option (HR Admin Only) */}
+              {isHRAdmin && (
+                <div className="border-t border-[var(--border)] pt-2 space-y-1">
                   <button
                     type="button"
                     role="menuitem"
@@ -270,28 +268,8 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                     <Crown size={16} weight="bold" className="text-amber-500 shrink-0" />
                     <span>HR Portal</span>
                   </button>
-                )}
-
-                {/* Theme Toggle Option */}
-                <button
-                  type="button"
-                  role="menuitem"
-                  onClick={() => {
-                    onToggleTheme();
-                    setIsProfileOpen(false);
-                  }}
-                  className="w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer text-left"
-                >
-                  <span className="flex items-center gap-2">
-                    {isDark ? (
-                      <SunHorizon size={16} weight="bold" className="text-amber-400 shrink-0" />
-                    ) : (
-                      <Moon size={16} weight="bold" className="text-[var(--accent)] shrink-0" />
-                    )}
-                    <span>{isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}</span>
-                  </span>
-                </button>
-              </div>
+                </div>
+              )}
             </div>
           )}
         </div>

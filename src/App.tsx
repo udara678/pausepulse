@@ -467,6 +467,44 @@ export default function App() {
     return () => mq.removeEventListener('change', handler);
   }, []);
 
+  // Live current time state to ensure greetings and time-sensitive texts auto-update
+  const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setCurrentTime(new Date());
+    }, 15000);
+    return () => clearInterval(timer);
+  }, []);
+
+  const getGreetingInfo = (date: Date) => {
+    const hour = date.getHours();
+    if (hour >= 5 && hour < 12) {
+      return {
+        title: 'Good morning',
+        subtitle: 'Pacing deep focus sessions with mindful recovery breaks.',
+      };
+    }
+    if (hour >= 12 && hour < 17) {
+      return {
+        title: 'Good afternoon',
+        subtitle: 'Keep your momentum steady with mindful recovery breaks.',
+      };
+    }
+    if (hour >= 17 && hour < 22) {
+      return {
+        title: 'Good evening',
+        subtitle: 'Wrapping up your workday with calm focus and healthy breaks.',
+      };
+    }
+    return {
+      title: 'Good night',
+      subtitle: 'Late night session. Remember to take gentle rest breaks.',
+    };
+  };
+
+  const currentGreeting = getGreetingInfo(currentTime);
+
   const effectiveTheme: 'dark' | 'light' = settings.theme === 'system'
     ? (systemIsDark ? 'dark' : 'light')
     : (settings.theme === 'light' ? 'light' : 'dark');
@@ -1250,14 +1288,10 @@ export default function App() {
                 <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
                   <div>
                     <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--text)]">
-                      {new Date().getHours() < 12
-                        ? 'Good morning'
-                        : new Date().getHours() < 17
-                        ? 'Good afternoon'
-                        : 'Good evening'}
+                      {currentGreeting.title}
                     </h1>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                      Pacing deep focus sessions with mindful recovery breaks.
+                      {currentGreeting.subtitle}
                     </p>
                   </div>
 
