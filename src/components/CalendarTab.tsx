@@ -35,6 +35,33 @@ const NOTE_COLORS: { id: NoteColor; label: string; bg: string; border: string; t
 ];
 
 const STORAGE_KEY = 'pausepulse_calendar_notes';
+const CLOCK_OFFSET_KEY = 'pausepulse_calendar_clock_offset_ms';
+
+function loadClockOffset(): number | null {
+  try {
+    const raw = localStorage.getItem(CLOCK_OFFSET_KEY);
+    if (raw === null) return null;
+    const parsed = Number(raw);
+    return Number.isFinite(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveClockOffset(offsetMs: number | null) {
+  try {
+    if (offsetMs === null) {
+      localStorage.removeItem(CLOCK_OFFSET_KEY);
+    } else {
+      localStorage.setItem(CLOCK_OFFSET_KEY, String(offsetMs));
+    }
+  } catch {}
+}
+
+function toDatetimeLocalValue(d: Date): string {
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+}
 
 function loadNotes(): Record<string, DayNote[]> {
   try {
@@ -83,49 +110,70 @@ interface CalendarTabProps {
 }
 
 export const CalendarTab: React.FC<CalendarTabProps> = () => {
-  // ── Live clock ──────────────────────────────────────────────────────────────
-  const [now, setNow] = useState<Date>(() => new Date());
+  // ── Live clock with persistent, still-ticking manual offset override ────────
+  const [manualOffsetMs, setManualOffsetMs] = useState<number | null>(() => loadClockOffset());
+  const isManualMode = manualOffsetMs !== null;
+  const [now, setNow] = useState<Date>(() => {
+    const off = loadClockOffset();
+    return off !== null ? new Date(Date.now() + off) : new Date();
+  });
 
-  // Manual override
-  const [isManualMode, setIsManualMode] = useState(false);
-  const [manualInput, setManualInput] = useState('');
+  const [manualInput, setManualInput] = useState<string>(() => {
+    const off = loadClockOffset();
+    return off !== null ? toDatetimeLocalValue(new Date(Date.now() + off)) : '';
+  });
   const [manualError, setManualError] = useState('');
 
+  // Always tick every second — in auto mode uses system clock; in manual mode ticks from manual offset
   useEffect(() => {
-    if (isManualMode) return; // Don't tick when user is manually overriding
-    const id = setInterval(() => setNow(new Date()), 1000);
+    const tick = () => {
+      setNow(manualOffsetMs !== null ? new Date(Date.now() + manualOffsetMs) : new Date());
+    };
+    tick();
+    const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [isManualMode]);
+  }, [manualOffsetMs]);
+
+  // ── Calendar navigation & full selected date (prevents invalid dates like Feb 31) ─
+  const [viewYear, setViewYear] = useState(now.getFullYear());
+  const [viewMonth, setViewMonth] = useState(now.getMonth());
+  const [selectedDate, setSelectedDate] = useState<{ year: number; month: number; day: number }>({
+    year: now.getFullYear(),
+    month: now.getMonth(),
+    day: now.getDate(),
+  });
 
   const handleManualSet = () => {
-    const parsed = new Date(manualInput);
-    if (isNaN(parsed.getTime())) {
-      setManualError('Invalid date/time format. Use: YYYY-MM-DDTHH:MM');
+    if (!manualInput) {
+      setManualError('Please choose a date and time first.');
       return;
     }
+    const parsed = new Date(manualInput);
+    if (isNaN(parsed.getTime())) {
+      setManualError('Invalid date/time format.');
+      return;
+    }
+    const offset = parsed.getTime() - Date.now();
+    setManualOffsetMs(offset);
+    saveClockOffset(offset);
     setNow(parsed);
-    setIsManualMode(true);
+    setViewYear(parsed.getFullYear());
+    setViewMonth(parsed.getMonth());
+    setSelectedDate({ year: parsed.getFullYear(), month: parsed.getMonth(), day: parsed.getDate() });
     setManualError('');
   };
 
   const handleResumeAuto = () => {
-    setIsManualMode(false);
-    setNow(new Date());
+    const realNow = new Date();
+    setManualOffsetMs(null);
+    saveClockOffset(null);
+    setNow(realNow);
+    setViewYear(realNow.getFullYear());
+    setViewMonth(realNow.getMonth());
+    setSelectedDate({ year: realNow.getFullYear(), month: realNow.getMonth(), day: realNow.getDate() });
     setManualInput('');
     setManualError('');
   };
-
-  // ── Calendar navigation ──────────────────────────────────────────────────────
-  const [viewYear, setViewYear] = useState(now.getFullYear());
-  const [viewMonth, setViewMonth] = useState(now.getMonth());
-
-  // Keep view in sync with clock when auto mode
-  useEffect(() => {
-    if (!isManualMode) {
-      setViewYear(now.getFullYear());
-      setViewMonth(now.getMonth());
-    }
-  }, [now.getMonth(), now.getFullYear(), isManualMode]);
 
   const prevMonth = () => {
     if (viewMonth === 0) { setViewMonth(11); setViewYear(y => y - 1); }
@@ -138,15 +186,12 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
   const goToday = () => {
     setViewYear(now.getFullYear());
     setViewMonth(now.getMonth());
-    setSelectedDay(now.getDate());
+    setSelectedDate({ year: now.getFullYear(), month: now.getMonth(), day: now.getDate() });
   };
 
   // ── Calendar grid ───────────────────────────────────────────────────────────
   const firstDayOfWeek = new Date(viewYear, viewMonth, 1).getDay();
   const daysInMonth = new Date(viewYear, viewMonth + 1, 0).getDate();
-
-  // ── Selected day ────────────────────────────────────────────────────────────
-  const [selectedDay, setSelectedDay] = useState<number>(now.getDate());
 
   // ── Notes ───────────────────────────────────────────────────────────────────
   const [allNotes, setAllNotes] = useState<Record<string, DayNote[]>>(loadNotes);
@@ -156,7 +201,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
     saveNotes(updated);
   }, []);
 
-  const selectedKey = dateKey(viewYear, viewMonth, selectedDay);
+  const selectedKey = dateKey(selectedDate.year, selectedDate.month, selectedDate.day);
   const selectedNotes = allNotes[selectedKey] || [];
 
   // ── New note form ────────────────────────────────────────────────────────────
@@ -341,7 +386,10 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
 
             {/* Actual days */}
             {Array.from({ length: daysInMonth }, (_, i) => i + 1).map(day => {
-              const isSelected = day === selectedDay;
+              const isSelected =
+                day === selectedDate.day &&
+                viewMonth === selectedDate.month &&
+                viewYear === selectedDate.year;
               const isTodayDay = isToday(day);
               const hasNotes = daysWithNotes.has(day);
 
@@ -349,7 +397,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                 <button
                   key={day}
                   type="button"
-                  onClick={() => setSelectedDay(day)}
+                  onClick={() => setSelectedDate({ year: viewYear, month: viewMonth, day })}
                   className={`relative flex flex-col items-center justify-center h-9 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     isSelected
                       ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-md scale-105'
@@ -394,7 +442,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                 </div>
                 <div className="min-w-0">
                   <div className="text-sm font-black text-[var(--text)] truncate">
-                    {MONTH_NAMES[viewMonth]} {selectedDay}, {viewYear}
+                    {MONTH_NAMES[selectedDate.month]} {selectedDate.day}, {selectedDate.year}
                   </div>
                   <div className="text-[10px] text-[var(--text-muted)]">
                     {selectedNotes.length === 0
@@ -426,7 +474,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                   placeholder="Write your note here…"
                   rows={3}
                   className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] text-xs font-medium placeholder:text-[var(--text-muted)] focus:outline-none focus:border-[var(--accent)] resize-none transition-colors"
-                  onKeyDown={e => { if (e.key === 'Enter' && e.ctrlKey) handleAddNote(); }}
+                  onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) handleAddNote(); }}
                 />
 
                 {/* Color picker */}
@@ -499,6 +547,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                         <textarea
                           value={editText}
                           onChange={e => setEditText(e.target.value)}
+                          onKeyDown={e => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) saveEdit(); }}
                           rows={3}
                           autoFocus
                           className="w-full px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] text-xs font-medium focus:outline-none focus:border-[var(--accent)] resize-none transition-colors"

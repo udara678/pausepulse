@@ -1,5 +1,5 @@
-import React, { useState, useEffect } from 'react';
-import { Zap, CheckCircle2, RotateCw, MoveUp, RefreshCw, Wind } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import { CheckCircle2, RotateCw, MoveUp, RefreshCw, Wind, Play, Pause, RotateCcw } from 'lucide-react';
 import { AppTheme } from '../../types';
 
 interface EnergizerProps {
@@ -33,29 +33,32 @@ const STEPS = [
 export const Energizer: React.FC<EnergizerProps> = ({ onComplete }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [stepSeconds, setStepSeconds] = useState(15);
+  const [isRunning, setIsRunning] = useState(true);
   const [isCompleted, setIsCompleted] = useState(false);
   const [claimed, setClaimed] = useState(false);
 
+  const stateRef = useRef({ currentStep, stepSeconds });
+  stateRef.current = { currentStep, stepSeconds };
+
   useEffect(() => {
-    if (isCompleted) return;
+    if (!isRunning || isCompleted) return;
 
     const interval = setInterval(() => {
-      setStepSeconds((prev) => {
-        if (prev > 1) return prev - 1;
-
-        // Move to next step or finish
-        if (currentStep < STEPS.length - 1) {
-          setCurrentStep((s) => s + 1);
-          return 15;
-        } else {
-          setIsCompleted(true);
-          return 0;
-        }
-      });
+      const { currentStep: stepIdx, stepSeconds: secs } = stateRef.current;
+      if (secs > 1) {
+        setStepSeconds(secs - 1);
+      } else if (stepIdx < STEPS.length - 1) {
+        setCurrentStep(stepIdx + 1);
+        setStepSeconds(15);
+      } else {
+        setStepSeconds(0);
+        setIsCompleted(true);
+        setIsRunning(false);
+      }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [currentStep, isCompleted]);
+  }, [isRunning, isCompleted]);
 
   const handleClaim = () => {
     if (claimed) return;
@@ -146,6 +149,30 @@ export const Energizer: React.FC<EnergizerProps> = ({ onComplete }) => {
         <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed px-2">
           {step.desc}
         </p>
+      </div>
+
+      <div className="flex items-center justify-center gap-2 pt-1">
+        <button
+          type="button"
+          onClick={() => setIsRunning((r) => !r)}
+          className="px-4 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-2)] transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+          <span>{isRunning ? 'Pause' : 'Resume'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setCurrentStep(0);
+            setStepSeconds(15);
+            setIsCompleted(false);
+            setIsRunning(true);
+          }}
+          className="px-3.5 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Reset</span>
+        </button>
       </div>
     </div>
   );

@@ -250,7 +250,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                   />
                 </div>
                 <p className="text-[10px] text-[var(--text-muted)] font-mono">
-                  {Math.round(levelInfo.percent)}% to next level
+                  {levelInfo.level >= 4 ? 'Max Level Reached 🏆' : `${Math.round(levelInfo.percent)}% to next level`}
                 </p>
               </div>
 

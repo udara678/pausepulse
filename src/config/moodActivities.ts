@@ -37,8 +37,8 @@ export const ACTIVITIES_MAP: Record<string, MoodActivityConfig> = {
   'grounding-54321': {
     id: 'grounding-54321',
     title: 'Grounding 5-4-3-2-1',
-    durationLabel: '2 mins',
-    durationSec: 120,
+    durationLabel: '2.5 mins',
+    durationSec: 150,
     reason: 'Steadies racing thoughts by anchoring your attention in what you see, hear, and feel.',
     actionType: 'component',
     componentKey: 'grounding',
@@ -134,8 +134,8 @@ export const ACTIVITIES_MAP: Record<string, MoodActivityConfig> = {
   'long-exhale-breathing': {
     id: 'long-exhale-breathing',
     title: 'Long-Exhale Breathing',
-    durationLabel: '1 min',
-    durationSec: 60,
+    durationLabel: '40s',
+    durationSec: 40,
     reason: 'Extending the exhale (4s in, 6s out) calms your nervous system and eases frustration.',
     actionType: 'component',
     componentKey: 'long-exhale',

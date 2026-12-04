@@ -15,6 +15,7 @@ import React, {
   useCallback,
 } from 'react';
 import { Sparkles, RotateCcw } from 'lucide-react';
+import { soundEngine } from '../utils/audio';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -223,6 +224,7 @@ export interface BubblePopGameProps {
 
 export const BubblePopGame: React.FC<BubblePopGameProps> = ({
   theme,
+  soundEnabled = true,
   gameSessionClaimed,
   onClaimPoints,
   onResetGame,
@@ -262,6 +264,9 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
 
     // Canvas FX — no React state involved
     emitBurst(cx, cy, bubble.color);
+    if (soundEnabled) {
+      soundEngine.playWaterSplash();
+    }
 
     // Respawn after pop animation finishes
     setTimeout(() => {
@@ -273,7 +278,7 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
         ),
       );
     }, POP_ANIM_MS);
-  }, [comboCount, emitBurst, onScoreChange]);
+  }, [comboCount, emitBurst, onScoreChange, soundEnabled]);
 
   const handleReset = () => {
     setBubbles(spawnBubbles());

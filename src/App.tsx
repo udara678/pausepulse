@@ -76,6 +76,85 @@ const TRIAL_STARTED_KEY = 'pausepulse_trial_started';
 const LICENSE_KEY_STORE = 'pausepulse_license';
 const USER_PLAN_STORE = 'pausepulse_user_plan';
 const TIMERS_STORAGE_KEY = 'pausepulse_independent_timers_v1';
+const STATS_STORAGE_KEY = 'pausepulse_stats_v1';
+const DAILY_HISTORY_KEY = 'pausepulse_daily_history_v1';
+
+function getLocalDateStr(d: Date = new Date()): string {
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+function diffCalendarDays(prevStr: string, currStr: string): number {
+  const [py, pm, pd] = prevStr.split('-').map(Number);
+  const [cy, cm, cd] = currStr.split('-').map(Number);
+  if (!py || !cy) return 0;
+  const a = Date.UTC(py, pm - 1, pd);
+  const b = Date.UTC(cy, cm - 1, cd);
+  return Math.round((b - a) / (1000 * 60 * 60 * 24));
+}
+
+function applyDailyRollover(prev: UserStats, waterTargetMl: number, todayStr: string = getLocalDateStr()): UserStats {
+  if (prev.lastActiveDate === todayStr) {
+    return { ...prev, waterTargetMl };
+  }
+  const gap = prev.lastActiveDate ? diffCalendarDays(prev.lastActiveDate, todayStr) : 0;
+  // Reset daily counters at midnight; preserve lifetime points; reset streak only if >1 day missed
+  const nextStreak = gap > 1 ? 0 : prev.streakDays;
+  return {
+    ...prev,
+    waterIntakeMl: 0,
+    waterTargetMl,
+    breaksCompleted: 0,
+    activeMinutes: 0,
+    streakDays: nextStreak,
+    lastActiveDate: todayStr,
+  };
+}
+
+function touchActivityStreak(prev: UserStats, todayStr: string = getLocalDateStr()): Partial<UserStats> {
+  if (prev.lastActivityLoggedDate === todayStr) return {};
+  const gap = prev.lastActivityLoggedDate ? diffCalendarDays(prev.lastActivityLoggedDate, todayStr) : 0;
+  const nextStreak = gap === 1 ? prev.streakDays + 1 : Math.max(1, gap === 0 ? prev.streakDays : 1);
+  return {
+    streakDays: nextStreak,
+    lastActivityLoggedDate: todayStr,
+    lastActiveDate: todayStr,
+  };
+}
+
+interface DailyHistoryEntry {
+  date: string;
+  focusMins: number;
+  breaksCompleted: number;
+  waterMl: number;
+}
+
+function updateDailyHistory(delta: Partial<Omit<DailyHistoryEntry, 'date'>>) {
+  try {
+    const today = getLocalDateStr();
+    const raw = localStorage.getItem(DAILY_HISTORY_KEY);
+    const list: DailyHistoryEntry[] = raw ? JSON.parse(raw) : [];
+    const idx = list.findIndex((e) => e.date === today);
+    if (idx >= 0) {
+      list[idx] = {
+        date: today,
+        focusMins: list[idx].focusMins + (delta.focusMins || 0),
+        breaksCompleted: list[idx].breaksCompleted + (delta.breaksCompleted || 0),
+        waterMl: list[idx].waterMl + (delta.waterMl || 0),
+      };
+    } else {
+      list.push({
+        date: today,
+        focusMins: delta.focusMins || 0,
+        breaksCompleted: delta.breaksCompleted || 0,
+        waterMl: delta.waterMl || 0,
+      });
+    }
+    localStorage.setItem(DAILY_HISTORY_KEY, JSON.stringify(list.slice(-14)));
+  } catch {}
+}
 
 const DEFAULT_SETTINGS: Settings = {
   hydrationIntervalMins: 60,
@@ -95,7 +174,7 @@ const DEFAULT_SETTINGS: Settings = {
   orbGlow: 1.0,
 };
 
-function getInitialTimers(settings: Settings): AllTimersState {
+function getInitialTimers(settings: Settings): { timers: AllTimersState; expiredModes: TimerMode[] } {
   const defaults: AllTimersState = {
     FOCUS: {
       durationSec: settings.breakIntervalMins * 60,
@@ -116,6 +195,7 @@ function getInitialTimers(settings: Settings): AllTimersState {
       status: 'idle',
     },
   };
+  const expiredModes: TimerMode[] = [];
 
   try {
     const saved = localStorage.getItem(TIMERS_STORAGE_KEY);
@@ -124,6 +204,7 @@ function getInitialTimers(settings: Settings): AllTimersState {
       const now = Date.now();
       (['FOCUS', 'BREAK', 'LUNCH'] as TimerMode[]).forEach((m) => {
         if (parsed[m]) {
+          const dur = parsed[m].durationSec || defaults[m].durationSec;
           let rem = parsed[m].remainingSec;
           let stat = parsed[m].status;
           let endT = parsed[m].endTimestamp;
@@ -133,16 +214,18 @@ function getInitialTimers(settings: Settings): AllTimersState {
             if (diff > 0) {
               rem = diff;
             } else {
-              rem = 0;
+              // Timer completed while app/tab was closed: reset cleanly and queue completion reward
+              expiredModes.push(m);
+              rem = dur;
               stat = 'idle';
               endT = null;
             }
           }
 
           defaults[m] = {
-            durationSec: parsed[m].durationSec || defaults[m].durationSec,
+            durationSec: dur,
             endTimestamp: endT ?? null,
-            remainingSec: typeof rem === 'number' ? rem : defaults[m].durationSec,
+            remainingSec: typeof rem === 'number' && rem > 0 ? rem : dur,
             status: stat || 'idle',
           };
         }
@@ -152,7 +235,7 @@ function getInitialTimers(settings: Settings): AllTimersState {
     console.error('Failed to parse saved timers:', e);
   }
 
-  return defaults;
+  return { timers: defaults, expiredModes };
 }
 
 interface TabErrorBoundaryProps {
@@ -226,17 +309,35 @@ const MOOD_DATA: MoodOption[] = [
   { id: 'bored', emoji: '😴', label: 'Bored / Lethargic', desc: 'Low motivation', recommended: 'Quick Stress Buster Bubble mini-game', durationSecs: 30, proOnly: true },
 ];
 
+const DEFAULT_COMPANY_REWARDS = [
+  { id: 'rew_1', title: '$20 Coffee Voucher', pointsRequired: 1000, type: 'VOUCHER' },
+  { id: 'rew_2', title: 'Half-Day Wellness Leave', pointsRequired: 2500, type: 'PERK' },
+  { id: 'rew_3', title: 'Ergonomic Desk Accessories', pointsRequired: 3500, type: 'HARDWARE' },
+  { id: 'rew_4', title: '$50 Wellness Stipend', pointsRequired: 5000, type: 'VOUCHER' },
+];
+
+interface RedeemedRewardRecord {
+  id: string;
+  rewardId: string;
+  title: string;
+  pointsSpent: number;
+  code: string;
+  redeemedAt: string;
+}
+
+const REDEEMED_REWARDS_KEY = 'pausepulse_redeemed_rewards_v1';
+
 const BREAK_ACTIVITIES = [
-  { id: 'desk-stretch', title: 'Desk Stretch', desc: '60s guided neck, shoulder & wrist mobility stretches', icon: '🧘', component: DeskStretch },
-  { id: 'eye-rest', title: 'Eye Rest (20-20-20)', desc: '20s countdown looking at a distant object to relieve eye strain', icon: '👁️', component: EyeRest },
-  { id: 'grounding', title: '5-4-3-2-1 Grounding', desc: 'Sensory mindfulness exercise to quickly reduce mental overwhelm', icon: '🌿', component: Grounding54321 },
-  { id: 'long-exhale', title: 'Long-Exhale Breathing', desc: '4-second inhale with extended 6-second exhale to calm your nervous system', icon: '🌬️', component: LongExhaleBreathe },
-  { id: 'energizer', title: 'Desk Energizer', desc: 'Quick physical movements to stretch out and boost circulation', icon: '⚡', component: Energizer },
-  { id: 'brain-dump', title: '2-Min Brain Dump', desc: 'Clear mental clutter by quickly writing down distracting thoughts', icon: '📝', component: BrainDump },
-  { id: 'gratitude-note', title: 'Gratitude Reflection', desc: 'Note three positive moments to brighten your mood', icon: '💖', component: GratitudeNote },
-  { id: 'task-triage', title: '3-Task Triage', desc: 'Pick your single top priority to clear mental confusion', icon: '🎯', component: TaskTriage },
+  { id: 'desk-stretch', title: 'Desk Stretch', desc: '2-min guided neck, shoulder & wrist mobility stretches', icon: '🧘', component: DeskStretch },
+  { id: 'eye-rest', title: 'Eye Rest 20-20-20', desc: '20s countdown looking at a distant object to relieve eye strain', icon: '👁️', component: EyeRest },
+  { id: 'grounding', title: 'Grounding 5-4-3-2-1', desc: '2.5-min sensory mindfulness exercise to reduce mental overwhelm', icon: '🌿', component: Grounding54321 },
+  { id: 'long-exhale', title: 'Long-Exhale Breathing', desc: '40s (4 cycles) 4s inhale + 6s extended exhale to calm nerves', icon: '🌬️', component: LongExhaleBreathe },
+  { id: 'energizer', title: 'Energizer', desc: '60s quick physical movements to stretch out and boost circulation', icon: '⚡', component: Energizer },
+  { id: 'brain-dump', title: 'Brain Dump', desc: '2-min private writing pad to clear distracting thoughts', icon: '📝', component: BrainDump },
+  { id: 'gratitude-note', title: 'Gratitude Note', desc: 'Note three positive moments to brighten your mood', icon: '💖', component: GratitudeNote },
+  { id: 'task-triage', title: 'Task Triage', desc: 'Pick your single top priority to clear mental confusion', icon: '🎯', component: TaskTriage },
   { id: 'kudos-note', title: 'Kudos Note', desc: 'Send a quick recognition note to a teammate to foster connection', icon: '💌', component: KudosNote },
-  { id: 'walk-timer', title: '3-Min Step Walk', desc: 'Brief indoor pacing or stairs routine with posture tips', icon: '🚶', component: WalkTimer },
+  { id: 'walk-timer', title: 'Walk Timer', desc: '3-min indoor pacing or stairs routine with posture tips', icon: '🚶', component: WalkTimer },
 ];
 
 const MOOD_CHECKIN_OPTIONS = [
@@ -298,33 +399,76 @@ export default function App() {
 
   const [licenseStatus, setLicenseStatus] = useState<'checking' | 'unlocked' | 'gate'>('checking');
 
-  const companyRewards = (() => {
+  const [companyRewards, setCompanyRewards] = useState(() => {
     try {
       const cached = localStorage.getItem('pausepulse_hr_rewards_cache');
       if (cached) return JSON.parse(cached);
     } catch {}
-    return [
-      { id: 'rew_1', title: '$20 Coffee Voucher', pointsRequired: 1000, type: 'VOUCHER' },
-      { id: 'rew_2', title: 'Half-Day Wellness Leave', pointsRequired: 2500, type: 'PERK' },
-      { id: 'rew_3', title: 'Ergonomic Desk Accessories', pointsRequired: 3500, type: 'HARDWARE' },
-      { id: 'rew_4', title: '$50 Wellness Stipend', pointsRequired: 5000, type: 'VOUCHER' },
-    ];
-  })();
+    return DEFAULT_COMPANY_REWARDS;
+  });
 
-  // Plan State (Trial, Pro, or Team)
+  // Sync company rewards when navigating to REWARDS tab (in case HR Portal edited them)
+  useEffect(() => {
+    if (activeTab === 'REWARDS') {
+      try {
+        const cached = localStorage.getItem('pausepulse_hr_rewards_cache');
+        if (cached) setCompanyRewards(JSON.parse(cached));
+      } catch {}
+    }
+  }, [activeTab]);
+
+  const [redeemedRewards, setRedeemedRewards] = useState<RedeemedRewardRecord[]>(() => {
+    try {
+      const raw = localStorage.getItem(REDEEMED_REWARDS_KEY);
+      return raw ? JSON.parse(raw) : [];
+    } catch {
+      return [];
+    }
+  });
+
+  const handleRedeemReward = (reward: { id: string; title: string; pointsRequired: number }) => {
+    if (stats.points < reward.pointsRequired) return;
+    const code = `PP-${Math.random().toString(36).substring(2, 6).toUpperCase()}-${Date.now().toString().slice(-4)}`;
+    const record: RedeemedRewardRecord = {
+      id: `red_${Date.now()}`,
+      rewardId: reward.id,
+      title: reward.title,
+      pointsSpent: reward.pointsRequired,
+      code,
+      redeemedAt: new Date().toISOString(),
+    };
+    setStats((prev) => ({ ...prev, points: Math.max(0, prev.points - reward.pointsRequired) }));
+    setRedeemedRewards((prev) => {
+      const next = [record, ...prev].slice(0, 20);
+      try {
+        localStorage.setItem(REDEEMED_REWARDS_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    showToastMessage(`Redeemed "${reward.title}"! Code: ${code} 🎉`, 5000);
+  };
+
+  // Track claimed break activity IDs within the current focus/break epoch to prevent infinite farming
+  const [claimedActivityIds, setClaimedActivityIds] = useState<string[]>([]);
+
+  // Plan State (Trial, Pro, or Team) with safe validation
   const [userPlan, setUserPlan] = useState<UserPlan>(() => {
-    return (localStorage.getItem(USER_PLAN_STORE) as UserPlan) || 'trial';
+    try {
+      const stored = localStorage.getItem(USER_PLAN_STORE);
+      if (stored === 'trial' || stored === 'pro' || stored === 'team') return stored;
+    } catch {}
+    return 'trial';
   });
 
   // Upgrade Modal State
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState<boolean>(false);
   const [upgradeTargetFeature, setUpgradeTargetFeature] = useState<string | undefined>(undefined);
 
-  // Settings
+  // Settings (merged with DEFAULT_SETTINGS so newly added fields are never undefined)
   const [settings, setSettings] = useState<Settings>(() => {
     try {
       const saved = localStorage.getItem('pausepulse_settings');
-      return saved ? JSON.parse(saved) : DEFAULT_SETTINGS;
+      return saved ? { ...DEFAULT_SETTINGS, ...JSON.parse(saved) } : DEFAULT_SETTINGS;
     } catch {
       return DEFAULT_SETTINGS;
     }
@@ -365,10 +509,46 @@ export default function App() {
   const [isCheckpointOpen, setIsCheckpointOpen] = useState<boolean>(false);
   const [showWelcomeBackBanner, setShowWelcomeBackBanner] = useState<boolean>(false);
   const [levelUpToast, setLevelUpToast] = useState<string | null>(null);
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  // Stats
+  const showToastMessage = (msg: string, durationMs = 3500) => {
+    setLevelUpToast(msg);
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = setTimeout(() => setLevelUpToast(null), durationMs);
+  };
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  // Persisted Stats with daily midnight rollover & lifetime points
   const [stats, setStats] = useState<UserStats>(() => {
+    const todayStr = getLocalDateStr();
     const cachedNote = localStorage.getItem('pausepulse_checkpoint_note') || undefined;
+    try {
+      const saved = localStorage.getItem(STATS_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as UserStats;
+        return applyDailyRollover(
+          {
+            points: typeof parsed.points === 'number' ? parsed.points : 0,
+            streakDays: typeof parsed.streakDays === 'number' ? parsed.streakDays : 0,
+            waterIntakeMl: typeof parsed.waterIntakeMl === 'number' ? parsed.waterIntakeMl : 0,
+            waterTargetMl: settings.waterTargetMl,
+            breaksCompleted: typeof parsed.breaksCompleted === 'number' ? parsed.breaksCompleted : 0,
+            breaksTarget: parsed.breaksTarget || 8,
+            activeMinutes: typeof parsed.activeMinutes === 'number' ? parsed.activeMinutes : 0,
+            lastCheckpointNote: parsed.lastCheckpointNote || cachedNote,
+            lastActiveDate: parsed.lastActiveDate || todayStr,
+            lastActivityLoggedDate: parsed.lastActivityLoggedDate,
+          },
+          settings.waterTargetMl,
+          todayStr
+        );
+      }
+    } catch {}
     return {
       points: 2340,
       streakDays: 12,
@@ -378,14 +558,33 @@ export default function App() {
       breaksTarget: 8,
       activeMinutes: 185,
       lastCheckpointNote: cachedNote,
+      lastActiveDate: todayStr,
+      lastActivityLoggedDate: todayStr,
     };
   });
 
+  // Persist stats to localStorage whenever they change
+  useEffect(() => {
+    try {
+      localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(stats));
+    } catch {}
+  }, [stats]);
+
   // Independent timers state for each mode: { durationSec, endTimestamp, remainingSec, status }
-  const [timers, setTimers] = useState<AllTimersState>(() => getInitialTimers(settings));
-  const [displayedMode, setDisplayedMode] = useState<TimerMode>('FOCUS');
+  const initialTimersBundle = useRef<{ timers: AllTimersState; expiredModes: TimerMode[] } | null>(null);
+  if (!initialTimersBundle.current) {
+    initialTimersBundle.current = getInitialTimers(settings);
+  }
+  const [timers, setTimers] = useState<AllTimersState>(() => initialTimersBundle.current!.timers);
+  const [displayedMode, setDisplayedMode] = useState<TimerMode>(() => {
+    const running = (['FOCUS', 'BREAK', 'LUNCH'] as TimerMode[]).find(
+      (m) => initialTimersBundle.current!.timers[m].status === 'running'
+    );
+    return running || 'FOCUS';
+  });
   const [breakCompleted, setBreakCompleted] = useState<boolean>(false);
   const [breakClaimed, setBreakClaimed] = useState<boolean>(false);
+  const [checkpointClaimed, setCheckpointClaimed] = useState<boolean>(false);
   const [confirmSwitch, setConfirmSwitch] = useState<{
     currentMode: TimerMode;
     newMode: TimerMode;
@@ -421,8 +620,7 @@ export default function App() {
     } catch {
       // Ignore
     }
-    setLevelUpToast(`Switched active plan to: ${newPlan.toUpperCase()}! 🚀`);
-    setTimeout(() => setLevelUpToast(null), 3000);
+    showToastMessage(`Switched active plan to: ${newPlan.toUpperCase()}! 🚀`, 3000);
   };
 
   const openUpgradeModal = (feature?: string) => {
@@ -469,12 +667,15 @@ export default function App() {
     return () => mq.removeEventListener('change', handler);
   }, []);
 
-  // Live current time state to ensure greetings and time-sensitive texts auto-update
+  // Live current time state + automatic midnight daily stats rollover
   const [currentTime, setCurrentTime] = useState<Date>(() => new Date());
 
   useEffect(() => {
     const timer = setInterval(() => {
-      setCurrentTime(new Date());
+      const now = new Date();
+      setCurrentTime(now);
+      const todayStr = getLocalDateStr(now);
+      setStats((prev) => (prev.lastActiveDate !== todayStr ? applyDailyRollover(prev, prev.waterTargetMl, todayStr) : prev));
     }, 15000);
     return () => clearInterval(timer);
   }, []);
@@ -552,72 +753,56 @@ export default function App() {
     });
   }, [orbConfig.hue, orbConfig.saturation, effectiveTheme, isDark]);
 
-  // Live timer tick: computes remaining time from Date.now() and endTimestamp
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const runningMode = (['FOCUS', 'BREAK', 'LUNCH'] as TimerMode[]).find(
-        (m) => timers[m].status === 'running' && timers[m].endTimestamp !== null
-      );
+  // Refs for stable interval ticks without tearing down setInterval every second
+  const timersRef = useRef<AllTimersState>(timers);
+  const settingsRef = useRef<Settings>(settings);
+  const completingModeRef = useRef<TimerMode | null>(null);
+  timersRef.current = timers;
+  settingsRef.current = settings;
 
-      if (!runningMode) return;
-
-      const now = Date.now();
-      const currentTimer = timers[runningMode];
-      if (!currentTimer.endTimestamp) return;
-
-      const remaining = Math.max(0, Math.ceil((currentTimer.endTimestamp - now) / 1000));
-
-      if (remaining <= 0) {
-        handleTimerCompleted(runningMode);
-      } else if (remaining !== currentTimer.remainingSec) {
-        setTimers((prev) => {
-          const next = {
-            ...prev,
-            [runningMode]: {
-              ...prev[runningMode],
-              remainingSec: remaining,
-            },
-          };
-          try {
-            localStorage.setItem(TIMERS_STORAGE_KEY, JSON.stringify(next));
-          } catch {}
-          return next;
-        });
-      }
-    }, 250);
-
-    return () => clearInterval(interval);
-  }, [timers]);
-
-  const handleTimerCompleted = (completedMode: TimerMode) => {
-    soundEngine.playTone(settings.selectedTone, settings.customSoundUrl);
-
-    setTimers((prev) => {
-      const next: AllTimersState = {
-        ...prev,
-        [completedMode]: {
-          ...prev[completedMode],
-          status: 'idle',
-          endTimestamp: null,
-          remainingSec: 0,
-        },
-      };
+  const notifyDesktop = (title: string, body: string) => {
+    const silent = !settingsRef.current.soundEnabled;
+    if (window.electronAPI?.sendNotification) {
+      window.electronAPI.sendNotification(title, body, undefined, silent);
+    } else if (typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       try {
-        localStorage.setItem(TIMERS_STORAGE_KEY, JSON.stringify(next));
+        new Notification(`PausePulse: ${title}`, { body, silent });
       } catch {}
-      return next;
-    });
+    }
+  };
+
+  const playAlertIfEnabled = (tone?: Settings['selectedTone']) => {
+    const s = settingsRef.current;
+    if (!s.soundEnabled) return;
+    soundEngine.playTone(tone || s.selectedTone, s.customSoundUrl);
+  };
+
+  const handleTimerCompleted = (completedMode: TimerMode, isFromReload = false) => {
+    if (completingModeRef.current === completedMode) return;
+    completingModeRef.current = completedMode;
+    setTimeout(() => {
+      if (completingModeRef.current === completedMode) {
+        completingModeRef.current = null;
+      }
+    }, 600);
+
+    if (!isFromReload) {
+      playAlertIfEnabled();
+    }
 
     if (completedMode === 'FOCUS') {
+      const focusMins = Math.round(timersRef.current.FOCUS.durationSec / 60);
       setIsCheckpointOpen(true);
-      window.electronAPI?.sendNotification?.('Focus Session Complete! 🎯', 'Great job! Time for a well-deserved break.');
+      notifyDesktop('Focus Session Complete! 🎯', 'Great job! Time for a well-deserved break.');
       setStats((prev) => ({
         ...prev,
+        ...touchActivityStreak(prev),
         points: prev.points + 25,
-        activeMinutes: prev.activeMinutes + Math.round(timers.FOCUS.durationSec / 60),
+        activeMinutes: prev.activeMinutes + focusMins,
       }));
+      updateDailyHistory({ focusMins });
 
-      // Automatically reset timers: Focus back to duration, Break back to duration & idle
+      // Single atomic timer update: Focus & Break back to full duration & idle
       setTimers((prev) => {
         const next: AllTimersState = {
           ...prev,
@@ -640,33 +825,136 @@ export default function App() {
         return next;
       });
 
-      // Automatically reset Break Claim button for this new break session
+      // Reset per-session claim flags for this new break session
       setBreakCompleted(false);
       setBreakClaimed(false);
-
-      // Automatically reset 3-Phase Guided Breathing activity & claim button
+      setCheckpointClaimed(false);
       setBreathSessionClaimed(false);
       setBreathCycles(0);
       setBreathSecs(4);
       setBreathPhase('INHALE');
       setIsBreathingActive(false);
-
-      // Automatically reset Stress Buster mini game & claim button
       setGameSessionClaimed(false);
       resetBubbleGame();
-
-      // Automatically reset Mood Coach activities & claim buttons
       setMoodActivityClaimed(false);
+      setClaimedActivityIds([]);
       setSessionEpoch((prev) => prev + 1);
     } else if (completedMode === 'BREAK') {
+      setTimers((prev) => {
+        const next: AllTimersState = {
+          ...prev,
+          BREAK: {
+            ...prev.BREAK,
+            status: 'idle',
+            endTimestamp: null,
+            remainingSec: prev.BREAK.durationSec,
+          },
+        };
+        try {
+          localStorage.setItem(TIMERS_STORAGE_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
       setBreakCompleted(true);
-      window.electronAPI?.sendNotification?.('Break Finished! 🎉', 'Ready to dive back into focused work?');
+      notifyDesktop('Break Finished! 🎉', 'Ready to dive back into focused work?');
       setStats((prev) => ({
         ...prev,
+        ...touchActivityStreak(prev),
         breaksCompleted: prev.breaksCompleted + 1,
       }));
+      updateDailyHistory({ breaksCompleted: 1 });
     } else if (completedMode === 'LUNCH') {
-      window.electronAPI?.sendNotification?.('Lunch Break Finished! 🍽️', 'Hope you had a great meal! Welcome back.');
+      setTimers((prev) => {
+        const next: AllTimersState = {
+          ...prev,
+          LUNCH: {
+            ...prev.LUNCH,
+            status: 'idle',
+            endTimestamp: null,
+            remainingSec: prev.LUNCH.durationSec,
+          },
+        };
+        try {
+          localStorage.setItem(TIMERS_STORAGE_KEY, JSON.stringify(next));
+        } catch {}
+        return next;
+      });
+      notifyDesktop('Lunch Break Finished! 🍽️', 'Hope you had a great meal! Welcome back.');
+    }
+  };
+
+  // Process any timer that expired while the app/tab was closed
+  const processedExpiredRef = useRef(false);
+  useEffect(() => {
+    if (processedExpiredRef.current) return;
+    processedExpiredRef.current = true;
+    const expired = initialTimersBundle.current?.expiredModes || [];
+    if (expired.length > 0) {
+      expired.forEach((m) => handleTimerCompleted(m, true));
+      try {
+        localStorage.setItem(TIMERS_STORAGE_KEY, JSON.stringify(timersRef.current));
+      } catch {}
+    }
+  }, []);
+
+  // Stable live timer tick + visibilitychange reconciliation (no per-second interval teardown!)
+  useEffect(() => {
+    const syncRunningTimer = () => {
+      const currentTimers = timersRef.current;
+      const runningMode = (['FOCUS', 'BREAK', 'LUNCH'] as TimerMode[]).find(
+        (m) => currentTimers[m].status === 'running' && currentTimers[m].endTimestamp !== null
+      );
+
+      if (!runningMode) return;
+
+      const now = Date.now();
+      const currentTimer = currentTimers[runningMode];
+      if (!currentTimer.endTimestamp) return;
+
+      const remaining = Math.max(0, Math.ceil((currentTimer.endTimestamp - now) / 1000));
+
+      if (remaining <= 0) {
+        handleTimerCompleted(runningMode);
+      } else if (remaining !== currentTimer.remainingSec) {
+        setTimers((prev) => {
+          if (prev[runningMode].status !== 'running') return prev;
+          const next = {
+            ...prev,
+            [runningMode]: {
+              ...prev[runningMode],
+              remainingSec: remaining,
+            },
+          };
+          try {
+            localStorage.setItem(TIMERS_STORAGE_KEY, JSON.stringify(next));
+          } catch {}
+          return next;
+        });
+      }
+    };
+
+    const interval = setInterval(syncRunningTimer, 250);
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') syncRunningTimer();
+    };
+    document.addEventListener('visibilitychange', onVisible);
+
+    return () => {
+      clearInterval(interval);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, []);
+
+  const announceModeStart = (modeToStart: TimerMode) => {
+    playAlertIfEnabled();
+    if (modeToStart === 'FOCUS') {
+      notifyDesktop('Focus Session Started! ⚡', 'Deep work mode active. Stay focused!');
+      if (stats.lastCheckpointNote) setShowWelcomeBackBanner(true);
+    } else if (modeToStart === 'BREAK') {
+      notifyDesktop('Break Time Started! 🧘', `Take a ${Math.round(timersRef.current.BREAK.durationSec / 60)}-minute break now!`);
+      setBreakCompleted(false);
+    } else if (modeToStart === 'LUNCH') {
+      notifyDesktop('Lunch Break Started 🍽️', `Enjoy your ${Math.round(timersRef.current.LUNCH.durationSec / 60)}-minute meal break!`);
     }
   };
 
@@ -692,18 +980,7 @@ export default function App() {
       return next;
     });
 
-    if (modeToStart === 'FOCUS') {
-      soundEngine.playTone(settings.selectedTone, settings.customSoundUrl);
-      window.electronAPI?.sendNotification?.('Focus Session Started! ⚡', 'Deep work mode active. Stay focused!');
-      if (stats.lastCheckpointNote) setShowWelcomeBackBanner(true);
-    } else if (modeToStart === 'BREAK') {
-      soundEngine.playTone(settings.selectedTone, settings.customSoundUrl);
-      window.electronAPI?.sendNotification?.('Break Time Started! 🧘', `Take a ${Math.round(timers.BREAK.durationSec / 60)}-minute break now!`);
-      setBreakCompleted(false);
-    } else if (modeToStart === 'LUNCH') {
-      soundEngine.playTone(settings.selectedTone, settings.customSoundUrl);
-      window.electronAPI?.sendNotification?.('Lunch Break Started 🍽️', `Enjoy your ${Math.round(timers.LUNCH.durationSec / 60)}-minute meal break!`);
-    }
+    announceModeStart(modeToStart);
   };
 
   const handleStartTimer = (modeToStart: TimerMode) => {
@@ -761,10 +1038,7 @@ export default function App() {
       return next;
     });
 
-    if (newMode === 'BREAK') {
-      setBreakCompleted(false);
-    }
-
+    announceModeStart(newMode);
     setConfirmSwitch(null);
   };
 
@@ -818,83 +1092,114 @@ export default function App() {
     }
   };
 
-  // 3-Phase Breathing Engine
+  // Auto-pause breathing when navigating away from BREATHING tab
   useEffect(() => {
-    let timer: NodeJS.Timeout | null = null;
-    if (isBreathingActive && activeTab === 'BREATHING') {
-      timer = setInterval(() => {
-        setBreathSecs((prev) => {
-          if (prev > 1) return prev - 1;
-
-          if (breathPhase === 'INHALE') {
-            setBreathPhase('HOLD');
-            if (settings.soundEnabled) soundEngine.playTone('chime');
-            return 4;
-          } else if (breathPhase === 'HOLD') {
-            setBreathPhase('EXHALE');
-            if (settings.soundEnabled) soundEngine.playTone('chime');
-            return 4;
-          } else {
-            setBreathPhase('INHALE');
-            setBreathCycles((c) => c + 1);
-            if (settings.soundEnabled) soundEngine.playTone('zen');
-            return 4;
-          }
-        });
-      }, 1000);
+    if (activeTab !== 'BREATHING' && isBreathingActive) {
+      setIsBreathingActive(false);
     }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [isBreathingActive, activeTab, breathPhase, settings.soundEnabled]);
+  }, [activeTab, isBreathingActive]);
 
-  // Guided Mood Timer
-  useEffect(() => {
-    let timer: NodeJS.Timeout | null = null;
-    if (isGuidedRunning && guidedTimerSecs > 0) {
-      timer = setInterval(() => setGuidedTimerSecs((s) => s - 1), 1000);
-    } else if (guidedTimerSecs === 0 && isGuidedRunning) {
-      setIsGuidedRunning(false);
-      setGuidedCompleted(true);
-      if (settings.soundEnabled) soundEngine.playTone('zen');
-    }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [isGuidedRunning, guidedTimerSecs, settings.soundEnabled]);
+  // 3-Phase Breathing Engine (StrictMode-safe: no nested setStates inside updater)
+  const breathStateRef = useRef({ phase: breathPhase, secs: breathSecs });
+  breathStateRef.current = { phase: breathPhase, secs: breathSecs };
 
-  // Initialize bubble game score
   useEffect(() => {
-    setGameScore(0);
-  }, []);
+    if (!isBreathingActive || activeTab !== 'BREATHING') return;
+
+    const timer = setInterval(() => {
+      const { phase, secs } = breathStateRef.current;
+      if (secs > 1) {
+        setBreathSecs(secs - 1);
+      } else if (phase === 'INHALE') {
+        setBreathPhase('HOLD');
+        setBreathSecs(4);
+        playAlertIfEnabled('chime');
+      } else if (phase === 'HOLD') {
+        setBreathPhase('EXHALE');
+        setBreathSecs(4);
+        playAlertIfEnabled('chime');
+      } else {
+        setBreathPhase('INHALE');
+        setBreathSecs(4);
+        setBreathCycles((c) => c + 1);
+        playAlertIfEnabled('zen');
+      }
+    }, 1000);
+
+    return () => clearInterval(timer);
+  }, [isBreathingActive, activeTab]);
 
   const resetBubbleGame = () => {
     setGameScore(0);
   };
 
   const handleSaveCheckpoint = (note: string) => {
+    const bonusPts = checkpointClaimed ? 0 : 10;
+    if (!checkpointClaimed) setCheckpointClaimed(true);
     setStats((prev) => ({
       ...prev,
-      points: prev.points + 10,
+      ...touchActivityStreak(prev),
+      points: prev.points + bonusPts,
       lastCheckpointNote: note,
+      lastCheckpointTime: new Date().toISOString(),
     }));
     try {
       localStorage.setItem('pausepulse_checkpoint_note', note);
     } catch {}
     setIsCheckpointOpen(false);
     setDisplayedMode('BREAK');
+
+    // Actually start the break timer (matching "Save & Start Break" button!)
+    const now = Date.now();
+    setTimers((prev) => {
+      const focusCurr = prev.FOCUS;
+      const focusRem = focusCurr.endTimestamp
+        ? Math.max(0, Math.ceil((focusCurr.endTimestamp - now) / 1000))
+        : focusCurr.remainingSec;
+      const breakTarget = prev.BREAK;
+      const breakRem = breakTarget.remainingSec > 0 ? breakTarget.remainingSec : breakTarget.durationSec;
+      const next: AllTimersState = {
+        ...prev,
+        FOCUS: focusCurr.status === 'running'
+          ? { ...focusCurr, status: 'paused', endTimestamp: null, remainingSec: focusRem }
+          : focusCurr,
+        BREAK: {
+          ...breakTarget,
+          status: 'running',
+          remainingSec: breakRem,
+          endTimestamp: now + breakRem * 1000,
+        },
+      };
+      try {
+        localStorage.setItem(TIMERS_STORAGE_KEY, JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+    setBreakCompleted(false);
+    if (bonusPts > 0) {
+      showToastMessage('Checkpoint saved (+10 pts) — Break started! 🧘');
+    } else {
+      showToastMessage('Checkpoint saved — Break started! 🧘');
+    }
   };
 
   const handleAddWater = (amountMl: number) => {
-    if (settings.soundEnabled) soundEngine.playTone('splash');
+    const clampedMl = Math.max(10, Math.min(2000, Math.round(amountMl)));
+    playAlertIfEnabled('splash');
+    // Cap daily hydration bonus points at daily target + 500ml to prevent infinite point farming
+    const bonusPts = stats.waterIntakeMl < stats.waterTargetMl + 500 && clampedMl >= 100 ? 20 : 0;
     setStats((prev) => ({
       ...prev,
-      waterIntakeMl: prev.waterIntakeMl + amountMl,
-      points: prev.points + 20,
+      ...touchActivityStreak(prev),
+      waterIntakeMl: prev.waterIntakeMl + clampedMl,
+      points: prev.points + bonusPts,
     }));
-    window.electronAPI?.sendNotification?.(
+    updateDailyHistory({ waterMl: clampedMl });
+    notifyDesktop(
       'Hydration Logged! 💧',
-      `Awesome! Logged ${amountMl}ml of water (+20 points)`
+      bonusPts > 0
+        ? `Awesome! Logged ${clampedMl}ml of water (+${bonusPts} points)`
+        : `Logged ${clampedMl}ml of water — daily hydration points goal reached!`
     );
   };
 
@@ -959,13 +1264,44 @@ export default function App() {
     );
   };
 
-  const handleClaimBonus = (bonusPts: number, activityTitle: string, claimType?: 'mood' | 'breath' | 'game') => {
-    setStats((prev) => ({ ...prev, points: prev.points + bonusPts }));
-    setLevelUpToast(`Claimed +${bonusPts} pts for ${activityTitle}!`);
-    setTimeout(() => setLevelUpToast(null), 3500);
+  const handleClaimBonus = (
+    bonusPts: number,
+    activityTitle: string,
+    claimType?: 'mood' | 'breath' | 'game',
+    activityKey?: string
+  ) => {
+    if (activityKey && claimedActivityIds.includes(activityKey)) {
+      showToastMessage(`Already claimed "${activityTitle}" this session — complete a Focus sprint to reset.`);
+      return;
+    }
+    if (activityKey) {
+      setClaimedActivityIds((prev) => [...prev, activityKey]);
+    }
+    setStats((prev) => ({
+      ...prev,
+      ...touchActivityStreak(prev),
+      points: prev.points + bonusPts,
+    }));
+    showToastMessage(`Claimed +${bonusPts} pts for ${activityTitle}!`);
     if (claimType === 'mood') setMoodActivityClaimed(true);
-    if (claimType === 'breath') setBreathSessionClaimed(true);
-    if (claimType === 'game') setGameSessionClaimed(true);
+    if (claimType === 'breath') {
+      setBreathSessionClaimed(true);
+      handleLogActivity({
+        moodId: 'neutral',
+        activityId: '3-phase-breathing',
+        activityTitle: '3-Phase Breathing',
+        timestamp: Date.now(),
+      });
+    }
+    if (claimType === 'game') {
+      setGameSessionClaimed(true);
+      handleLogActivity({
+        moodId: 'neutral',
+        activityId: 'bubble-pop',
+        activityTitle: 'Bubble Pop',
+        timestamp: Date.now(),
+      });
+    }
   };
 
   const handleLogActivity = (log: Omit<CompletedActivityLog, 'id'>) => {
@@ -991,16 +1327,22 @@ export default function App() {
     return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
   };
 
-  // Level info based on tier gating
-  // Unified Level Scale: 500 / 1500 / 3000 thresholds matching GamificationPoints.tsx
+  // Level info based on tier gating (true intra-tier progress percentage)
+  // Unified Level Scale: 0-499 (L1) / 500-1499 (L2) / 1500-2999 (L3) / 3000+ (L4)
   const getLevelInfo = (pts: number) => {
-    if (pts < 500) return { name: 'Health Novice', level: 1, next: 500, percent: Math.round((pts / 500) * 100) };
-    if (pts < 1500) return { name: 'Pacing Pro', level: 2, next: 1500, percent: Math.round((pts / 1500) * 100) };
+    if (pts < 500) {
+      return { name: 'Health Novice', level: 1, next: 500, percent: Math.round((pts / 500) * 100) };
+    }
+    if (pts < 1500) {
+      return { name: 'Pacing Pro', level: 2, next: 1500, percent: Math.round(((pts - 500) / 1000) * 100) };
+    }
     if (!PLAN_LIMITS[userPlan].allTiers) {
       return { name: 'Pacing Pro (Trial Max)', level: 2, next: 1500, percent: 100 };
     }
-    if (pts < 3000) return { name: 'Pro Master', level: 3, next: 3000, percent: Math.round((pts / 3000) * 100) };
-    return { name: 'Wellness Legend', level: 4, next: 5000, percent: 100 };
+    if (pts < 3000) {
+      return { name: 'Pro Master', level: 3, next: 3000, percent: Math.round(((pts - 1500) / 1500) * 100) };
+    }
+    return { name: 'Wellness Legend', level: 4, next: 3000, percent: 100 };
   };
 
   const levelInfo = getLevelInfo(stats.points);
@@ -1431,7 +1773,17 @@ export default function App() {
                       <div className="text-xs font-semibold text-[var(--text-muted)] mt-1.5 flex items-center gap-1.5">
                         <span className={`w-2 h-2 rounded-full ${timers[displayedMode].status === 'running' ? 'bg-[var(--success)] animate-pulse' : 'bg-[var(--warning)]'}`} />
                         <span>
-                          {displayedMode === 'FOCUS'
+                          {timers[displayedMode].status === 'idle'
+                            ? displayedMode === 'FOCUS'
+                              ? 'Ready to focus'
+                              : displayedMode === 'BREAK'
+                              ? breakCompleted
+                                ? 'Break complete!'
+                                : 'Ready for a break'
+                              : 'Ready for lunch'
+                            : timers[displayedMode].status === 'paused'
+                            ? 'Paused'
+                            : displayedMode === 'FOCUS'
                             ? `Next break in ${Math.max(1, Math.ceil(currentRemaining / 60))} min`
                             : `Focus resumes in ${Math.max(1, Math.ceil(currentRemaining / 60))} min`}
                         </span>
@@ -1479,7 +1831,7 @@ export default function App() {
                       <span>Reset</span>
                     </button>
 
-                    {/* Break Claim */}
+                    {/* Break Claim (breaksCompleted already incremented on timer finish — no double-count!) */}
                     {displayedMode === 'BREAK' && (
                       <button
                         type="button"
@@ -1487,9 +1839,8 @@ export default function App() {
                         onClick={() => {
                           if (!breakCompleted || breakClaimed) return;
                           setBreakClaimed(true);
-                          setStats((prev) => ({ ...prev, breaksCompleted: prev.breaksCompleted + 1, points: prev.points + 50 }));
-                          setLevelUpToast('Claimed +50 pts for completing break! 🎉');
-                          setTimeout(() => setLevelUpToast(null), 3500);
+                          setStats((prev) => ({ ...prev, ...touchActivityStreak(prev), points: prev.points + 50 }));
+                          showToastMessage('Claimed +50 pts for completing break! 🎉');
                         }}
                         className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                           breakClaimed
@@ -1600,12 +1951,14 @@ export default function App() {
                           <ArrowLeft className="w-3.5 h-3.5" />
                           <span>Back to Breaks Hub</span>
                         </button>
-                        <span className="text-xs font-bold text-[var(--accent)] font-mono">+25 pts reward</span>
+                        <span className="text-xs font-bold text-[var(--accent)] font-mono">
+                          {claimedActivityIds.includes(currentAct.id) ? 'Claimed this session ✓' : '+30 pts reward'}
+                        </span>
                       </div>
                       <div className="glass-panel p-6 rounded-3xl border border-[var(--border)]">
                         <Component
                           onComplete={(id: string) => {
-                            handleClaimBonus(25, currentAct.title, 'mood');
+                            handleClaimBonus(30, currentAct.title, 'mood', currentAct.id);
                             handleLogActivity({
                               moodId: 'neutral',
                               activityId: id || currentAct.id,
@@ -1757,7 +2110,7 @@ export default function App() {
                                 <div className="flex items-center justify-between gap-1">
                                   <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
                                   <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
-                                    +25 pts
+                                    {claimedActivityIds.includes(act.id) ? 'Done ✓' : '+30 pts'}
                                   </span>
                                 </div>
                                 <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
@@ -1800,7 +2153,7 @@ export default function App() {
                               <div className="flex items-center justify-between gap-1">
                                 <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
                                 <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
-                                  +25 pts
+                                  {claimedActivityIds.includes(act.id) ? 'Done ✓' : '+30 pts'}
                                 </span>
                               </div>
                               <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
@@ -1829,18 +2182,19 @@ export default function App() {
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Breaks Hub</span>
                 </button>
-                <span className="text-xs font-bold text-[var(--accent)] font-mono">+10 pts reward</span>
+                <span className="text-xs font-bold text-[var(--accent)] font-mono">+30 pts per activity</span>
               </div>
               <MoodCoach
                 key={sessionEpoch}
                 theme={effectiveTheme}
                 userPlan={userPlan}
                 soundEnabled={settings.soundEnabled}
-                onClaimPoints={(pts, label) => handleClaimBonus(pts, label, 'mood')}
+                onClaimPoints={(pts, label) => handleClaimBonus(pts, label, 'mood', `mood_${label}`)}
                 onLogActivity={handleLogActivity}
                 onNavigateTo={(tab, action) => {
                   setActiveTab(tab as any);
                   if (tab === 'TIMER' && action === 'start_focus') {
+                    setDisplayedMode('FOCUS');
                     handleStartTimer('FOCUS');
                   }
                 }}
@@ -1969,7 +2323,7 @@ export default function App() {
                   <ArrowLeft className="w-3.5 h-3.5" />
                   <span>Back to Breaks Hub</span>
                 </button>
-                <span className="text-xs font-bold text-[var(--accent)] font-mono">+20-30 pts reward</span>
+                <span className="text-xs font-bold text-[var(--accent)] font-mono">+30 pts reward</span>
               </div>
               {!PLAN_LIMITS[userPlan].bubbleGame ? (
                 <div className="p-8 rounded-3xl border border-[var(--border)] glass-panel text-center space-y-4">
@@ -2045,14 +2399,20 @@ export default function App() {
                   </span>
                 </div>
 
+                {companyRewards.length === 0 ? (
+                  <div className="p-6 rounded-2xl border border-dashed border-[var(--border)] text-center text-xs text-[var(--text-muted)]">
+                    No company rewards are currently active. Check back after your HR administrator publishes new perks.
+                  </div>
+                ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   {companyRewards.map((reward: any) => {
-                    const isUnlocked = stats.points >= reward.pointsRequired;
-                    const progress = Math.min(Math.round((stats.points / reward.pointsRequired) * 100), 100);
+                    const reqPts = Math.max(1, Number(reward.pointsRequired) || 1000);
+                    const isUnlocked = stats.points >= reqPts;
+                    const progress = Math.min(Math.round((stats.points / reqPts) * 100), 100);
                     return (
                       <div
                         key={reward.id}
-                        className={`p-4 rounded-2xl border transition-all ${
+                        className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
                           isUnlocked
                             ? 'bg-[var(--accent)]/10 border-[var(--accent)]/40 shadow-sm'
                             : 'bg-[var(--surface-card)] border-[var(--border)] opacity-85'
@@ -2071,11 +2431,11 @@ export default function App() {
                             </div>
                           </div>
                           <span className={`text-[11px] font-mono font-bold shrink-0 ${isUnlocked ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>
-                            {reward.pointsRequired.toLocaleString()} pts
+                            {reqPts.toLocaleString()} pts
                           </span>
                         </div>
 
-                        <div className="space-y-1.5 mt-3">
+                        <div className="space-y-2 mt-3">
                           <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--track-bg)]">
                             <div
                               className={`h-full transition-all duration-500 ${isUnlocked ? 'bg-[var(--accent)]' : 'bg-[var(--text-muted)]/50'}`}
@@ -2084,13 +2444,51 @@ export default function App() {
                           </div>
                           <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] font-mono">
                             <span>{progress}% progress</span>
-                            <span>{isUnlocked ? 'Unlocked ✨' : `${(reward.pointsRequired - stats.points).toLocaleString()} pts to go`}</span>
+                            <span>{isUnlocked ? 'Ready to redeem ✨' : `${(reqPts - stats.points).toLocaleString()} pts to go`}</span>
                           </div>
+                          {isUnlocked && (
+                            <button
+                              type="button"
+                              onClick={() => handleRedeemReward({ id: reward.id, title: reward.title, pointsRequired: reqPts })}
+                              className="w-full mt-1 py-1.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-sm"
+                            >
+                              Redeem ({reqPts.toLocaleString()} pts)
+                            </button>
+                          )}
                         </div>
                       </div>
                     );
                   })}
                 </div>
+                )}
+
+                {/* Redeemed History */}
+                {redeemedRewards.length > 0 && (
+                  <div className="pt-3 border-t border-[var(--border)] space-y-2">
+                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Redeemed Perks ({redeemedRewards.length})
+                    </h4>
+                    <div className="space-y-1.5">
+                      {redeemedRewards.slice(0, 5).map((item) => (
+                        <div
+                          key={item.id}
+                          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs"
+                        >
+                          <div className="flex items-center gap-2">
+                            <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            <span className="font-bold text-[var(--text)]">{item.title}</span>
+                            <span className="text-[10px] font-mono text-[var(--text-muted)]">
+                              (-{item.pointsSpent.toLocaleString()} pts)
+                            </span>
+                          </div>
+                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+                            {item.code}
+                          </span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
           )}

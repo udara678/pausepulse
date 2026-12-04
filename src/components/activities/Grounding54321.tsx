@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from 'react';
-import { Eye, Ear, Hand, Wind, Coffee, CheckCircle } from 'lucide-react';
+import { Eye, Ear, Hand, Wind, Coffee, CheckCircle, Play, Pause, RotateCcw } from 'lucide-react';
 
 type AppTheme = 'dark' | 'light';
 
@@ -64,12 +64,18 @@ export function Grounding54321({ onComplete }: Props) {
   const [timeLeft, setTimeLeft] = useState(STEP_DURATION);
   const [completed, setCompleted] = useState(false);
   const [claimed, setClaimed] = useState(false);
+  const [isRunning, setIsRunning] = useState(true);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const advanceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimer = () => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
+    }
+    if (advanceTimeoutRef.current) {
+      clearTimeout(advanceTimeoutRef.current);
+      advanceTimeoutRef.current = null;
     }
   };
 
@@ -84,14 +90,13 @@ export function Grounding54321({ onComplete }: Props) {
   };
 
   useEffect(() => {
-    if (completed) return;
+    if (completed || !isRunning) return;
 
     intervalRef.current = setInterval(() => {
       setTimeLeft((t) => {
         if (t <= 1) {
           clearTimer();
-          // advance after a short delay so user sees 0
-          setTimeout(() => advanceStep(), 300);
+          advanceTimeoutRef.current = setTimeout(() => advanceStep(), 300);
           return 0;
         }
         return t - 1;
@@ -100,7 +105,7 @@ export function Grounding54321({ onComplete }: Props) {
 
     return () => clearTimer();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStep, completed]);
+  }, [currentStep, completed, isRunning]);
 
   if (completed) {
     return (
@@ -238,17 +243,41 @@ export function Grounding54321({ onComplete }: Props) {
         {step.prompt}
       </p>
 
-      {/* Next Step button */}
-      <button
-        onClick={advanceStep}
-        className="mt-2 px-8 py-3 rounded-xl font-semibold text-sm transition-opacity hover:opacity-90 active:opacity-75"
-        style={{
-          background: 'var(--accent)',
-          color: 'var(--accent-contrast)',
-        }}
-      >
-        {currentStep < steps.length - 1 ? 'Next Step →' : 'Finish'}
-      </button>
+      {/* Controls */}
+      <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
+        <button
+          type="button"
+          onClick={() => setIsRunning((r) => !r)}
+          className="px-4 py-2.5 rounded-xl font-semibold text-xs border border-[var(--border)] glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 cursor-pointer transition-all"
+        >
+          {isRunning ? <Pause size={14} /> : <Play size={14} />}
+          <span>{isRunning ? 'Pause' : 'Resume'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            clearTimer();
+            setCurrentStep(0);
+            setTimeLeft(STEP_DURATION);
+            setIsRunning(true);
+          }}
+          className="px-3.5 py-2.5 rounded-xl font-semibold text-xs border border-[var(--border)] glass-pill text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 cursor-pointer transition-all"
+        >
+          <RotateCcw size={14} />
+          <span>Reset</span>
+        </button>
+        <button
+          type="button"
+          onClick={advanceStep}
+          className="px-6 py-2.5 rounded-xl font-semibold text-xs cursor-pointer transition-opacity hover:opacity-90 active:opacity-75"
+          style={{
+            background: 'var(--accent)',
+            color: 'var(--accent-contrast)',
+          }}
+        >
+          {currentStep < steps.length - 1 ? 'Next Step →' : 'Finish'}
+        </button>
+      </div>
     </div>
   );
 }

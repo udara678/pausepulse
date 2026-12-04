@@ -16,6 +16,7 @@ export function BrainDump({ onComplete }: Props) {
   const [timeLeft, setTimeLeft] = useState(TOTAL_SECONDS);
   const [completed, setCompleted] = useState(false);
   const [claimed, setClaimed] = useState(false);
+  const [savedWordCount, setSavedWordCount] = useState<number | null>(null);
   const [typingMs, setTypingMs] = useState(0); // milliseconds user has typed
   const [doneEnabled, setDoneEnabled] = useState(false);
 
@@ -68,6 +69,8 @@ export function BrainDump({ onComplete }: Props) {
 
   const handleClaimAndClear = () => {
     if (!claimed) {
+      const currentWords = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+      setSavedWordCount(currentWords);
       setClaimed(true);
       setText('');
       onComplete('brain-dump');
@@ -75,6 +78,8 @@ export function BrainDump({ onComplete }: Props) {
   };
 
   const wordCount = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+  const displayedWords = savedWordCount !== null ? savedWordCount : wordCount;
+  const remainingUnlockSec = Math.max(0, Math.ceil((DONE_ENABLE_AFTER_MS - typingMs) / 1000));
   const progressPct = ((TOTAL_SECONDS - timeLeft) / TOTAL_SECONDS) * 100;
   const barWidth = Math.min(progressPct, 100);
 
@@ -94,7 +99,7 @@ export function BrainDump({ onComplete }: Props) {
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
             You wrote{' '}
             <span className="font-semibold" style={{ color: 'var(--accent)' }}>
-              {wordCount} {wordCount === 1 ? 'word' : 'words'}
+              {displayedWords} {displayedWords === 1 ? 'word' : 'words'}
             </span>{' '}
             — great release!
           </p>
@@ -154,33 +159,31 @@ export function BrainDump({ onComplete }: Props) {
         value={text}
         onChange={handleChange}
         placeholder="Write everything on your mind — no judgment, no editing…"
-        className="flex-1 w-full resize-none rounded-xl p-4 text-sm leading-relaxed outline-none focus:ring-2"
+        className="flex-1 w-full resize-none rounded-xl p-4 text-sm leading-relaxed outline-none focus:border-[var(--accent)] transition-colors"
         style={{
           minHeight: 220,
           background: 'var(--surface-2)',
           color: 'var(--text)',
-          border: '1px solid var(--border)',
+          border: '1.5px solid var(--border)',
           caretColor: 'var(--accent)',
-          // focus ring via Tailwind focus:ring uses accent
-          // We'll override focus ring color via inline style trick
         }}
-        onFocus={(e) => (e.currentTarget.style.outline = `2px solid var(--accent)`)}
-        onBlur={(e) => (e.currentTarget.style.outline = 'none')}
         autoFocus
       />
 
       {/* Word count + actions */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
           {wordCount} {wordCount === 1 ? 'word' : 'words'}
+          {!doneEnabled && ` · keep typing (${remainingUnlockSec}s to unlock Done)`}
         </span>
 
         <div className="flex items-center gap-2">
           {/* Clear button */}
           <button
+            type="button"
             onClick={handleClear}
             disabled={text.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-opacity hover:opacity-80 active:opacity-60 disabled:opacity-30"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-opacity hover:opacity-80 active:opacity-60 disabled:opacity-30 disabled:cursor-not-allowed"
             style={{
               background: 'var(--surface-2)',
               color: 'var(--text-muted)',
@@ -194,9 +197,10 @@ export function BrainDump({ onComplete }: Props) {
 
           {/* Done button */}
           <button
+            type="button"
             onClick={handleDone}
             disabled={!doneEnabled}
-            className="px-5 py-2 rounded-lg text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-75 disabled:opacity-35 disabled:cursor-not-allowed"
+            className="px-5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 active:opacity-75 disabled:opacity-35 disabled:cursor-not-allowed"
             style={{
               background: 'var(--accent)',
               color: 'var(--accent-contrast)',

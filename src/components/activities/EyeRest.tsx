@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Eye, CheckCircle2, Play } from 'lucide-react';
+import { Eye, CheckCircle2, Play, Pause, RotateCcw } from 'lucide-react';
 
 export type AppTheme = 'dark' | 'light';
 
@@ -12,7 +12,7 @@ const DURATION = 20; // seconds
 const RADIUS = 44;
 const CIRCUMFERENCE = 2 * Math.PI * RADIUS; // ≈ 276.5
 
-type Phase = 'idle' | 'running' | 'done';
+type Phase = 'idle' | 'running' | 'paused' | 'done';
 
 export function EyeRest({ onComplete }: EyeRestProps) {
   const [phase, setPhase] = useState<Phase>('idle');
@@ -127,8 +127,9 @@ export function EyeRest({ onComplete }: EyeRestProps) {
         </div>
 
         <button
+          type="button"
           onClick={handleStart}
-          className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm transition-all"
+          className="flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm transition-all cursor-pointer"
           style={{
             background: 'var(--accent)',
             color: 'var(--accent-contrast)',
@@ -203,11 +204,35 @@ export function EyeRest({ onComplete }: EyeRestProps) {
       </div>
 
       {/* Pulsing instruction */}
-      <div style={{ animation: 'eyePulse 3s ease-in-out infinite' }}>
-        <h2 className="text-xl font-bold mb-2">Look Away Now</h2>
+      <div style={{ animation: phase === 'running' ? 'eyePulse 3s ease-in-out infinite' : 'none' }}>
+        <h2 className="text-xl font-bold mb-2">{phase === 'paused' ? 'Paused' : 'Look Away Now'}</h2>
         <p className="text-sm leading-relaxed max-w-xs mx-auto" style={{ color: 'var(--text-muted)' }}>
           Focus on something <strong>20 feet (6 meters) away</strong> until the timer ends.
         </p>
+      </div>
+
+      {/* Pause / Reset Controls */}
+      <div className="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={() => setPhase(phase === 'running' ? 'paused' : 'running')}
+          className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--border)] glass-pill text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer transition-all"
+        >
+          {phase === 'running' ? <Pause size={14} /> : <Play size={14} />}
+          <span>{phase === 'running' ? 'Pause' : 'Resume'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            clearTimer();
+            setTimeLeft(DURATION);
+            setPhase('idle');
+          }}
+          className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border)] glass-pill text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer transition-all"
+        >
+          <RotateCcw size={14} />
+          <span>Reset</span>
+        </button>
       </div>
 
       {/* Keyframe styles injected via a style tag */}

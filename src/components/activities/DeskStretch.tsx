@@ -165,34 +165,54 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
           </p>
         </div>
 
-        <div className="relative inline-block">
-          <button
-            onClick={handleClaim}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {skipped && (
+            <button
+              type="button"
+              onClick={() => {
+                setStepIndex(0);
+                setTimeLeft(STEP_DURATION);
+                setSkipped(false);
+                setCompleted(false);
+                setRunning(true);
+              }}
+              className="px-5 py-3 rounded-xl font-semibold text-sm transition-all cursor-pointer border border-[var(--border)] glass-pill text-[var(--text)] hover:bg-[var(--surface-2)]"
+            >
+              Restart Stretch
+            </button>
+          )}
+          <div
+            className="relative inline-block"
             onMouseEnter={() => skipped && setShowTooltip(true)}
             onMouseLeave={() => setShowTooltip(false)}
-            disabled={skipped || claimed}
-            className="px-6 py-3 rounded-xl font-semibold text-sm transition-all"
-            style={{
-              background: skipped || claimed ? 'var(--surface-2)' : 'var(--accent)',
-              color: claimed ? 'var(--success)' : skipped ? 'var(--text-muted)' : 'var(--accent-contrast)',
-              cursor: skipped || claimed ? 'not-allowed' : 'pointer',
-              opacity: skipped ? 0.6 : 1,
-            }}
           >
-            {claimed ? 'Claimed ✓' : 'Claim +30 pts'}
-          </button>
-          {showTooltip && skipped && (
-            <div
-              className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs px-3 py-1.5 rounded-lg shadow-lg z-10"
+            <button
+              type="button"
+              onClick={handleClaim}
+              disabled={skipped || claimed}
+              className="px-6 py-3 rounded-xl font-semibold text-sm transition-all"
               style={{
-                background: 'var(--surface-2)',
-                color: 'var(--text-muted)',
-                border: '1px solid var(--border)',
+                background: skipped || claimed ? 'var(--surface-2)' : 'var(--accent)',
+                color: claimed ? 'var(--success)' : skipped ? 'var(--text-muted)' : 'var(--accent-contrast)',
+                cursor: skipped || claimed ? 'not-allowed' : 'pointer',
+                opacity: skipped ? 0.6 : 1,
               }}
             >
-              Complete all steps to claim
-            </div>
-          )}
+              {claimed ? 'Claimed ✓' : 'Claim +30 pts'}
+            </button>
+            {showTooltip && skipped && (
+              <div
+                className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs px-3 py-1.5 rounded-lg shadow-lg z-10"
+                style={{
+                  background: 'var(--surface-2)',
+                  color: 'var(--text-muted)',
+                  border: '1px solid var(--border)',
+                }}
+              >
+                Complete all steps to claim
+              </div>
+            )}
+          </div>
         </div>
       </div>
     );

@@ -163,29 +163,34 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
 
       {/* Controls */}
       <div className="flex items-center justify-center gap-3">
-        {/* Reset */}
-        <button
-          onClick={handleReset}
-          title="Reset"
-          style={{
-            background: "var(--surface-2)",
-            color: "var(--text-muted)",
-            border: "1px solid var(--border)",
-          }}
-          className="rounded-full p-2.5 hover:opacity-80 transition-opacity"
-        >
-          <RotateCcw size={18} />
-        </button>
+        {/* Reset (hidden after points claimed to avoid confusion) */}
+        {!claimed && (
+          <button
+            type="button"
+            onClick={handleReset}
+            title="Reset"
+            aria-label="Reset walk timer"
+            style={{
+              background: "var(--surface-2)",
+              color: "var(--text-muted)",
+              border: "1px solid var(--border)",
+            }}
+            className="rounded-full p-2.5 hover:opacity-80 transition-opacity cursor-pointer"
+          >
+            <RotateCcw size={18} />
+          </button>
+        )}
 
         {/* Play / Pause */}
         {!completed && (
           <button
+            type="button"
             onClick={() => setRunning((r) => !r)}
             style={{
               background: "var(--accent)",
               color: "var(--accent-contrast)",
             }}
-            className="rounded-full px-6 py-2.5 font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity"
+            className="rounded-full px-6 py-2.5 font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer"
           >
             {running ? <Pause size={18} /> : <Play size={18} />}
             {running ? "Pause" : secondsLeft === TOTAL_SECONDS ? "Start" : "Resume"}

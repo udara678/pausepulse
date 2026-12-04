@@ -8,9 +8,11 @@ export interface UserStats {
   activeMinutes: number;
   lastCheckpointNote?: string;
   lastCheckpointTime?: string;
+  lastActiveDate?: string;          // YYYY-MM-DD for daily midnight reset
+  lastActivityLoggedDate?: string;  // YYYY-MM-DD for real streak tracking
 }
 
-export type SoundTone = 'chime' | 'splash' | 'zen' | 'digital' | 'custom';
+export type SoundTone = 'chime' | 'splash' | 'zen' | 'bell' | 'marimba' | 'digital' | 'custom';
 export type AppTheme = 'dark' | 'light';
 export type TimerMode = 'FOCUS' | 'BREAK' | 'LUNCH';
 export type UserPlan = 'trial' | 'pro' | 'team';

@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
   Sliders,
   Palette,
@@ -45,17 +45,35 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   onOrbReset,
   onOpenOrbMixer,
 }) => {
-  const isSystemDark = typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const [isSystemDark, setIsSystemDark] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e: MediaQueryListEvent) => setIsSystemDark(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
   const effectiveTheme: AppTheme = settings.theme === 'system'
     ? (isSystemDark ? 'dark' : 'light')
     : (settings.theme === 'light' ? 'light' : 'dark');
-  const isDark = effectiveTheme === 'dark';
   const [savedFeedback, setSavedFeedback] = useState<boolean>(false);
+  const [audioUploadError, setAudioUploadError] = useState<string | null>(null);
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    };
+  }, []);
 
   // Trigger brief visual save confirmation
   const triggerSaved = () => {
     setSavedFeedback(true);
-    setTimeout(() => setSavedFeedback(false), 2000);
+    if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    savedTimerRef.current = setTimeout(() => setSavedFeedback(false), 2000);
   };
 
   const updateSetting = <K extends keyof Settings>(key: K, value: Settings[K]) => {
@@ -85,19 +103,27 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       orbHue: 0,
       orbSaturation: 1.0,
       orbGlow: 1.0,
+      eapHelplineUrl: settings.eapHelplineUrl, // Preserve HR-configured helpline
     };
     onSaveSettings(defaults);
     onOrbReset();
     triggerSaved();
   };
 
-  const currentColorRgb = getOrbColorPreview(orbConfig.hue, orbConfig.saturation);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const MAX_AUDIO_BYTES = 1.5 * 1024 * 1024; // 1.5 MB safe limit for localStorage
+    if (file.size > MAX_AUDIO_BYTES) {
+      setAudioUploadError('Audio file must be under 1.5 MB to save reliably.');
+      e.target.value = '';
+      return;
+    }
+
+    setAudioUploadError(null);
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;
@@ -394,6 +420,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 <option value="bell">Soft Bell</option>
                 <option value="marimba">Warm Marimba</option>
                 <option value="splash">Gentle Splash</option>
+                <option value="digital">Crisp Digital Beep</option>
                 {settings.customSoundUrl && (
                   <option value="custom">🎵 {settings.customSoundName || 'Custom Audio'}</option>
                 )}
@@ -455,6 +482,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                     </button>
                   </div>
                 </div>
+              )}
+              {audioUploadError && (
+                <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1.5">
+                  {audioUploadError}
+                </p>
               )}
             </div>
           </div>
