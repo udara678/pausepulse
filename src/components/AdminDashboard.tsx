@@ -153,10 +153,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     } catch {
       // Fallback mock HR data
       const defaultRewards: RewardItem[] = [
-        { id: 'rew_1', title: '$20 Coffee Voucher', pointsRequired: 1000, type: 'VOUCHER' },
-        { id: 'rew_2', title: 'Half-Day Wellness Leave', pointsRequired: 2500, type: 'PERK' },
-        { id: 'rew_3', title: 'Ergonomic Desk Accessories', pointsRequired: 3500, type: 'HARDWARE' },
-        { id: 'rew_4', title: '$50 Wellness Stipend', pointsRequired: 5000, type: 'VOUCHER' },
+        { id: 'rew_1', title: '$20 Coffee Gift Card', pointsRequired: 1000, type: 'VOUCHER' },
+        { id: 'rew_2', title: 'Half-Day Paid Time Off', pointsRequired: 2500, type: 'PERK' },
+        { id: 'rew_3', title: 'Desk Comfort Kit', pointsRequired: 3500, type: 'HARDWARE' },
+        { id: 'rew_4', title: '$50 Health & Fitness Gift', pointsRequired: 5000, type: 'VOUCHER' },
       ];
 
       const cached = localStorage.getItem(REWARDS_CACHE_KEY);
@@ -317,48 +317,48 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </button>
           <div className="min-w-0">
             <h1 className="text-base font-extrabold tracking-tight whitespace-nowrap truncate text-[var(--text)]">
-              HR & Corporate Wellness Portal
+              Team & Rewards Portal
             </h1>
             <p className="text-xs text-[var(--text-muted)]">
-              Anonymized Team Analytics & Reward Challenges
+              Team Activity Summary & Company Rewards
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* 👑 Role Permission Switcher (HR Admin vs Employee View) */}
+          {/* 👑 Role Permission Switcher */}
           <div className="p-1 rounded-xl border border-[var(--border)] glass-pill flex space-x-1">
             <button
               type="button"
               onClick={() => {
                 setUserRole('HR_ADMIN');
-                showToast('Switched to HR Administrator Mode — Full Edit Access');
+                showToast('Switched to Admin View — You can add or edit rewards');
               }}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
                 userRole === 'HR_ADMIN'
                   ? 'bg-indigo-600 text-white shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
-              title="HR Admin: Can add, edit, and delete company rewards"
+              title="Admin: Can add, edit, and delete company rewards"
             >
               <UserCheck className="w-3.5 h-3.5" />
-              <span>HR Admin</span>
+              <span>Admin View</span>
             </button>
             <button
               type="button"
               onClick={() => {
                 setUserRole('EMPLOYEE');
-                showToast('Switched to Employee View — Read-Only Mode');
+                showToast('Switched to Member View — Read-only');
               }}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
                 userRole === 'EMPLOYEE'
                   ? 'bg-emerald-600 text-white shadow-xs'
                   : 'text-[var(--text-muted)] hover:text-[var(--text)]'
               }`}
-              title="Employee: Can view rewards only, cannot edit or delete"
+              title="Member: View rewards only"
             >
               <Lock className="w-3 h-3" />
-              <span>Employee View</span>
+              <span>Member View</span>
             </button>
           </div>
 
@@ -416,12 +416,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <div className="flex items-center justify-between">
               <div>
                 <span className="text-[11px] font-bold uppercase tracking-wider text-[var(--accent)]">
-                  Enterprise Tenant
+                  Company Workspace
                 </span>
                 <h2 className="text-xl font-extrabold tracking-tight text-[var(--text)]">{data?.companyName}</h2>
                 <div className="mt-1 flex items-center gap-1.5">
                   <span className="text-[10px] px-2 py-0.5 rounded-full glass-pill border border-[var(--border)] text-[var(--text-muted)] font-bold">
-                    {userRole === 'HR_ADMIN' ? '👑 Logged in as HR Administrator' : '👤 Logged in as Employee (Read-Only)'}
+                    {userRole === 'HR_ADMIN' ? '👑 Viewing as Team Admin' : '👤 Viewing as Team Member (Read-Only)'}
                   </span>
                 </div>
               </div>
@@ -444,9 +444,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {data?.activeSeats} / {data?.totalSeats} Seats
                 </span>
               </div>
-              <div className="text-lg font-extrabold font-mono text-[var(--text)]">{data?.activeSeats} Active Employees</div>
+              <div className="text-lg font-extrabold font-mono text-[var(--text)]">{data?.activeSeats} Active Members</div>
               <div className="text-[11px] font-medium text-[var(--text-muted)]">
-                B2B SaaS License Seats
+                Team Plan Seats
               </div>
             </div>
 
@@ -455,12 +455,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <div className="flex items-center justify-between mb-2">
                 <Droplets className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold border border-cyan-500/25">
-                  Avg Hydration
+                  Daily Water
                 </span>
               </div>
               <div className="text-lg font-extrabold font-mono text-cyan-700 dark:text-cyan-400">{data?.monthlyHydrationAvgMl} ml/day</div>
               <div className="text-[11px] font-medium text-[var(--text-muted)]">
-                Company Average Hydration
+                Team Daily Water Average
               </div>
             </div>
 
@@ -476,20 +476,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 {data?.anonymizedStats.totalBreaksCompletedThisMonth}
               </div>
               <div className="text-[11px] font-medium text-[var(--text-muted)]">
-                Micro-Breaks Taken This Month
+                Short Breaks Taken This Month
               </div>
             </div>
           </div>
 
-          {/* Active Corporate Rewards Panel */}
+          {/* Active Company Rewards Panel */}
           <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center space-x-2">
                 <Award className="w-4 h-4 text-amber-600 dark:text-amber-400" />
-                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text)]">Company Rewards & Wellness Perks</h3>
+                <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text)]">Company Rewards</h3>
               </div>
 
-              {/* Add Reward Button — HR Only */}
+              {/* Add Reward Button — Admin Only */}
               {userRole === 'HR_ADMIN' ? (
                 <button
                   type="button"
@@ -502,18 +502,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               ) : (
                 <span className="flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] glass-pill px-2.5 py-1 rounded-lg border border-[var(--border)]">
                   <Lock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
-                  <span>HR Managed Only</span>
+                  <span>Admin Only</span>
                 </span>
               )}
             </div>
 
-            {/* Employee Banner Notice */}
+            {/* Member Banner Notice */}
             {userRole === 'EMPLOYEE' && (
               <div className="mb-3 p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs flex items-center gap-2">
                 <Lock className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                 <span>
-                  <strong>Employee Notice:</strong> You are viewing active company perks in read-only mode.
-                  Complete breaks and hit hydration targets to earn points towards these perks!
+                  <strong>Member View:</strong> You can view company rewards here. Finish breaks and drink water to earn points toward these rewards!
                 </span>
               </div>
             )}
@@ -577,7 +576,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             )}
           </div>
 
-          {/* EAP Helpline Configuration (HR Admin Only) */}
+          {/* Support Link Configuration (Admin Only) */}
           {userRole === 'HR_ADMIN' && (
           <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md">
             <div className="flex items-center justify-between">
@@ -586,21 +585,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <Heart className="w-4 h-4" />
                 </div>
                 <div>
-                  <h3 className="text-xs font-bold text-[var(--text)]">Employee Assistance Program (EAP) Helpline</h3>
+                  <h3 className="text-xs font-bold text-[var(--text)]">Company Support Link</h3>
                   <p className="text-[10px] text-[var(--text-muted)]">
-                    Configure the confidential wellness support link shown to employees
+                    Add a private support website link for your team members
                   </p>
                 </div>
               </div>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 font-mono">
-                HR Admin Config
+                Admin Only
               </span>
             </div>
 
             <div className="flex flex-col sm:flex-row gap-2 pt-1">
               <input
                 type="url"
-                placeholder="https://company-eap-helpline.org"
+                placeholder="https://your-company-support.com"
                 value={localEapUrl}
                 onChange={(e) => setLocalEapUrl(e.target.value)}
                 className="flex-1 rounded-xl px-3 py-2 text-xs font-mono glass-panel border border-[var(--border)] text-[var(--text)] focus:outline-hidden focus:border-[var(--accent)]"
@@ -611,7 +610,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] text-xs font-bold hover:opacity-90 transition-opacity cursor-pointer flex items-center justify-center gap-1.5 shrink-0"
               >
                 <CheckCircle className="w-3.5 h-3.5" />
-                <span>{eapSaved ? 'Saved!' : 'Save Helpline URL'}</span>
+                <span>{eapSaved ? 'Saved!' : 'Save Link'}</span>
               </button>
             </div>
             {eapError && (

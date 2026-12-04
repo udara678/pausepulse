@@ -130,7 +130,7 @@ export function BrainDump({ onComplete }: Props) {
       <div className="flex flex-col gap-1">
         <div className="flex justify-between items-center">
           <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-            Brain Dump
+            Clear Your Mind
           </span>
           <span
             className="text-xs font-mono font-bold tabular-nums"
@@ -158,7 +158,7 @@ export function BrainDump({ onComplete }: Props) {
       <textarea
         value={text}
         onChange={handleChange}
-        placeholder="Write everything on your mind — no judgment, no editing…"
+        placeholder="Write anything on your mind — this note stays private and clears when you finish…"
         className="flex-1 w-full resize-none rounded-xl p-4 text-sm leading-relaxed outline-none focus:border-[var(--accent)] transition-colors"
         style={{
           minHeight: 220,

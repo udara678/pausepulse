@@ -36,21 +36,21 @@ const steps: Step[] = [
   {
     number: 3,
     sense: 'TOUCH',
-    prompt: 'Reach out and touch 3 things near you — notice their texture.',
+    prompt: 'Reach out and touch 3 things near you — notice how they feel.',
     icon: <Hand size={56} strokeWidth={1.5} />,
     color: 'var(--warning)',
   },
   {
     number: 4,
     sense: 'SMELL',
-    prompt: 'Take a slow breath and identify 2 things you can smell.',
+    prompt: 'Take a slow breath and notice 2 things you can smell.',
     icon: <Wind size={56} strokeWidth={1.5} />,
     color: 'var(--accent)',
   },
   {
     number: 5,
     sense: 'TASTE',
-    prompt: 'Bring your awareness inward — notice 1 thing you can taste.',
+    prompt: 'Focus quietly for a moment — notice 1 thing you can taste.',
     icon: <Coffee size={56} strokeWidth={1.5} />,
     color: 'var(--success)',
   },
@@ -118,10 +118,10 @@ export function Grounding54321({ onComplete }: Props) {
         </div>
         <div>
           <h2 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>
-            Calm restored
+            Feeling Calm Again
           </h2>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            You've completed all 5 senses. Your nervous system thanks you.
+            Great job! You finished all 5 steps and slowed down your thoughts.
           </p>
         </div>
         <div className="flex gap-2 mt-2">

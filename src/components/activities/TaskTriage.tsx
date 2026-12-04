@@ -34,7 +34,7 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
               📋 List Your Tasks
             </h2>
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              List your open tasks — one per line — then pick your #1 priority
+              Write your tasks — one on each line — then choose the #1 task to do first
             </p>
           </div>
 
@@ -42,7 +42,7 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
             rows={8}
-            placeholder={`Reply to Sarah's email\nFinish Q3 report\nReview pull request #42`}
+            placeholder={`Reply to Sarah's email\nFinish weekly report\nPrepare meeting notes`}
             className="w-full rounded-xl p-4 text-sm resize-none outline-none transition-all"
             style={{
               background: 'var(--surface-2)',
@@ -80,10 +80,10 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
         <>
           <div className="flex flex-col gap-1">
             <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
-              🎯 Pick One
+              🎯 Pick One Task
             </h2>
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              Which task is your single most important next action?
+              Which one task should you do first right now?
             </p>
           </div>
 

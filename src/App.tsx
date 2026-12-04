@@ -277,10 +277,10 @@ class TabErrorBoundary extends React.Component<TabErrorBoundaryProps, TabErrorBo
 }
 
 const DEFAULT_COMPANY_REWARDS = [
-  { id: 'rew_1', title: '$20 Coffee Voucher', pointsRequired: 1000, type: 'VOUCHER' },
-  { id: 'rew_2', title: 'Half-Day Wellness Leave', pointsRequired: 2500, type: 'PERK' },
-  { id: 'rew_3', title: 'Ergonomic Desk Accessories', pointsRequired: 3500, type: 'HARDWARE' },
-  { id: 'rew_4', title: '$50 Wellness Stipend', pointsRequired: 5000, type: 'VOUCHER' },
+  { id: 'rew_1', title: '$20 Coffee Gift Card', pointsRequired: 1000, type: 'VOUCHER' },
+  { id: 'rew_2', title: 'Half-Day Paid Time Off', pointsRequired: 2500, type: 'PERK' },
+  { id: 'rew_3', title: 'Desk Comfort Kit', pointsRequired: 3500, type: 'HARDWARE' },
+  { id: 'rew_4', title: '$50 Health & Fitness Gift', pointsRequired: 5000, type: 'VOUCHER' },
 ];
 
 interface RedeemedRewardRecord {
@@ -295,16 +295,16 @@ interface RedeemedRewardRecord {
 const REDEEMED_REWARDS_KEY = 'pausepulse_redeemed_rewards_v1';
 
 const BREAK_ACTIVITIES = [
-  { id: 'desk-stretch', title: 'Desk Stretch', desc: '2-min guided neck, shoulder & wrist mobility stretches', icon: '🧘', component: DeskStretch },
-  { id: 'eye-rest', title: 'Eye Rest 20-20-20', desc: '20s countdown looking at a distant object to relieve eye strain', icon: '👁️', component: EyeRest },
-  { id: 'grounding', title: 'Grounding 5-4-3-2-1', desc: '2.5-min sensory mindfulness exercise to reduce mental overwhelm', icon: '🌿', component: Grounding54321 },
-  { id: 'long-exhale', title: 'Long-Exhale Breathing', desc: '40s (4 cycles) 4s inhale + 6s extended exhale to calm nerves', icon: '🌬️', component: LongExhaleBreathe },
-  { id: 'energizer', title: 'Energizer', desc: '60s quick physical movements to stretch out and boost circulation', icon: '⚡', component: Energizer },
-  { id: 'brain-dump', title: 'Brain Dump', desc: '2-min private writing pad to clear distracting thoughts', icon: '📝', component: BrainDump },
-  { id: 'gratitude-note', title: 'Gratitude Note', desc: 'Note three positive moments to brighten your mood', icon: '💖', component: GratitudeNote },
-  { id: 'task-triage', title: 'Task Triage', desc: 'Pick your single top priority to clear mental confusion', icon: '🎯', component: TaskTriage },
-  { id: 'kudos-note', title: 'Kudos Note', desc: 'Send a quick recognition note to a teammate to foster connection', icon: '💌', component: KudosNote },
-  { id: 'walk-timer', title: 'Walk Timer', desc: '3-min indoor pacing or stairs routine with posture tips', icon: '🚶', component: WalkTimer },
+  { id: 'desk-stretch', title: 'Desk Stretch', desc: '2-min easy stretches for your neck, shoulders, wrists, and back', icon: '🧘', component: DeskStretch },
+  { id: 'eye-rest', title: '20s Eye Rest', desc: 'Look at something far away for 20 seconds to rest tired eyes', icon: '👁️', component: EyeRest },
+  { id: 'grounding', title: '5-4-3-2-1 Calm Down', desc: '2.5-min calm exercise using what you can see, hear, and touch', icon: '🌿', component: Grounding54321 },
+  { id: 'long-exhale', title: 'Slow Breath Out', desc: '40s slow breathing (4s in, 6s out) to let go of stress', icon: '🌬️', component: LongExhaleBreathe },
+  { id: 'energizer', title: 'Quick Energy Boost', desc: '1-min light body movements to wake up when feeling sleepy', icon: '⚡', component: Energizer },
+  { id: 'brain-dump', title: 'Clear Your Mind', desc: '2-min private note pad to write down busy thoughts', icon: '📝', component: BrainDump },
+  { id: 'gratitude-note', title: '3 Good Things', desc: 'Write down three good things from today to lift your mood', icon: '💖', component: GratitudeNote },
+  { id: 'task-triage', title: 'Pick Top 1 Task', desc: 'List your tasks and pick the single most important one first', icon: '🎯', component: TaskTriage },
+  { id: 'kudos-note', title: 'Thank Someone', desc: 'Write a quick thank-you message to a teammate or friend', icon: '💌', component: KudosNote },
+  { id: 'walk-timer', title: 'Short Walk', desc: '3-min walk timer with simple tips while you step away', icon: '🚶', component: WalkTimer },
 ];
 
 export default function App() {
@@ -645,24 +645,24 @@ export default function App() {
     if (hour >= 5 && hour < 12) {
       return {
         title: 'Good morning',
-        subtitle: 'Pacing deep focus sessions with mindful recovery breaks.',
+        subtitle: 'Work with clear focus and take healthy short breaks.',
       };
     }
     if (hour >= 12 && hour < 17) {
       return {
         title: 'Good afternoon',
-        subtitle: 'Keep your momentum steady with mindful recovery breaks.',
+        subtitle: 'Keep going strong and remember to rest your eyes and body.',
       };
     }
     if (hour >= 17 && hour < 22) {
       return {
         title: 'Good evening',
-        subtitle: 'Wrapping up your workday with calm focus and healthy breaks.',
+        subtitle: 'Finish your day calmly and take gentle short breaks.',
       };
     }
     return {
       title: 'Good night',
-      subtitle: 'Late night session. Remember to take gentle rest breaks.',
+      subtitle: 'Working late? Remember to rest your eyes often.',
     };
   };
 
@@ -1357,7 +1357,7 @@ export default function App() {
       handleLogActivity({
         moodId: 'neutral',
         activityId: '3-phase-breathing',
-        activityTitle: '3-Phase Breathing',
+        activityTitle: 'Calm Breathing',
         timestamp: Date.now(),
       });
     }
@@ -1366,7 +1366,7 @@ export default function App() {
       handleLogActivity({
         moodId: 'neutral',
         activityId: 'bubble-pop',
-        activityTitle: 'Bubble Pop',
+        activityTitle: 'Bubble Pop Game',
         timestamp: Date.now(),
       });
     }
@@ -1399,18 +1399,18 @@ export default function App() {
   // Unified Level Scale: 0-499 (L1) / 500-1499 (L2) / 1500-2999 (L3) / 3000+ (L4)
   const getLevelInfo = (pts: number) => {
     if (pts < 500) {
-      return { name: 'Health Novice', level: 1, next: 500, percent: Math.round((pts / 500) * 100) };
+      return { name: 'Starter', level: 1, next: 500, percent: Math.round((pts / 500) * 100) };
     }
     if (pts < 1500) {
-      return { name: 'Pacing Pro', level: 2, next: 1500, percent: Math.round(((pts - 500) / 1000) * 100) };
+      return { name: 'Regular', level: 2, next: 1500, percent: Math.round(((pts - 500) / 1000) * 100) };
     }
     if (!PLAN_LIMITS[userPlan].allTiers) {
-      return { name: 'Pacing Pro (Trial Max)', level: 2, next: 1500, percent: 100 };
+      return { name: 'Regular (Trial Max)', level: 2, next: 1500, percent: 100 };
     }
     if (pts < 3000) {
       return { name: 'Pro Master', level: 3, next: 3000, percent: Math.round(((pts - 1500) / 1500) * 100) };
     }
-    return { name: 'Wellness Legend', level: 4, next: 3000, percent: 100 };
+    return { name: 'Champion', level: 4, next: 3000, percent: 100 };
   };
 
   const levelInfo = getLevelInfo(stats.points);
@@ -1609,7 +1609,7 @@ export default function App() {
           <div className="px-4 py-1 rounded-full text-xs font-medium flex items-center space-x-2 border glass-pill">
             <div className={`w-2 h-2 rounded-full ${isAnyRunning ? 'bg-[var(--success)] animate-pulse' : 'bg-[var(--warning)]'}`} />
             <span className="text-[var(--text)] tabular-nums">
-              {activeTopMode === 'FOCUS' ? 'Deep Work' : activeTopMode === 'LUNCH' ? 'Lunch Break' : 'Resting Break'} —{' '}
+              {activeTopMode === 'FOCUS' ? 'Focus' : activeTopMode === 'LUNCH' ? 'Lunch Break' : 'Short Break'} —{' '}
               {formatTime(activeTopTimer.remainingSec)}
             </span>
             {isAnyRunning && (
@@ -1880,7 +1880,7 @@ export default function App() {
                       <Bookmark className="w-4 h-4 text-[var(--accent)] shrink-0" />
                       <div>
                         <span className="text-[10px] font-bold text-[var(--accent)] uppercase tracking-wider">
-                          Welcome Back Checkpoint:
+                          Last Saved Note:
                         </span>
                         <p className="text-xs font-semibold text-[var(--text)]">"{stats.lastCheckpointNote}"</p>
                       </div>
@@ -2013,7 +2013,7 @@ export default function App() {
                       </button>
                     )}
 
-                    {/* Checkpoint (Focus Only) */}
+                    {/* Save Note (Focus Only) */}
                     {displayedMode === 'FOCUS' && timers.FOCUS.status === 'running' && (
                       <button
                         type="button"
@@ -2021,7 +2021,7 @@ export default function App() {
                         className="px-4 py-2.5 rounded-xl text-xs font-bold glass-pill text-[var(--accent)] hover:bg-[var(--surface-2)] transition-all cursor-pointer flex items-center gap-1.5"
                       >
                         <Bookmark className="w-3.5 h-3.5" />
-                        <span>Checkpoint</span>
+                        <span>Save Note</span>
                       </button>
                     )}
                   </div>
@@ -2137,24 +2137,20 @@ export default function App() {
                     <div>
                       <h2 className="text-lg sm:text-xl font-black tracking-tight text-[var(--text)] flex items-center gap-2">
                         <Coffee className="w-5 h-5 text-[var(--accent)]" />
-                        <span>Breaks & Micro-Recovery Hub</span>
+                        <span>Breaks & Rest Activities</span>
                       </h2>
                       <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                        Targeted routines to reset nervous system tone, relax visual focus, and restore dopamine levels.
+                        Quick, easy activities to rest your eyes, stretch your body, and clear your mind.
                       </p>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl glass-2 border border-[var(--border)] text-[var(--accent)]">
-                        13 recovery modes
+                        13 break activities
                       </span>
                     </div>
                   </div>
 
-                  {/* 3-Column Flanking Layout:
-                      Left Wing (blank area): Core Guided Hubs + Physical Ergonomic routines
-                      Center (orb area): 100% unobstructed view of 3D Energy Orb with lightweight recovery HUD
-                      Right Wing (blank area): Mental & Focus recovery routines
-                  */}
+                  {/* 3-Column Flanking Layout */}
                   <div className="flex flex-col md:flex-row items-stretch md:items-start justify-between gap-4 lg:gap-6">
                     {/* LEFT WING: Core Guided Hubs + Physical routines */}
                     <div className="w-full md:w-[250px] lg:w-[300px] xl:w-[350px] shrink-0 space-y-4">
@@ -2163,9 +2159,9 @@ export default function App() {
                         <div className="flex items-center justify-between px-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
                             <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" />
-                            <span>Guided Break Hubs</span>
+                            <span>Main Break Tools</span>
                           </span>
-                          <span className="text-[10px] text-[var(--text-muted)] font-mono">3 modes</span>
+                          <span className="text-[10px] text-[var(--text-muted)] font-mono">3 tools</span>
                         </div>
 
                         <div className="space-y-2">
@@ -2185,7 +2181,7 @@ export default function App() {
                                 </span>
                               </div>
                               <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
-                                Diagnose fatigue state for automated activity matching.
+                                Pick how you feel right now to get a helpful break activity.
                               </p>
                             </div>
                           </button>
@@ -2200,13 +2196,13 @@ export default function App() {
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
-                                <h3 className="text-xs font-bold text-[var(--text)]">Guided Breathing</h3>
+                                <h3 className="text-xs font-bold text-[var(--text)]">Calm Breathing</h3>
                                 <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 shrink-0">
                                   +30 pts
                                 </span>
                               </div>
                               <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
-                                Equal 4-second inhale, hold, and exhale to calm your nervous system.
+                                Breathe in 4s, hold 4s, breathe out 4s to relax fast.
                               </p>
                             </div>
                           </button>
@@ -2222,7 +2218,7 @@ export default function App() {
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <h3 className="text-xs font-bold text-[var(--text)] flex items-center gap-1">
-                                  <span>Unwind Mini-Game</span>
+                                  <span>Bubble Pop Game</span>
                                   {!PLAN_LIMITS[userPlan].bubbleGame && (
                                     <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-400">
                                       PRO
@@ -2234,21 +2230,21 @@ export default function App() {
                                 </span>
                               </div>
                               <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
-                                Kinetic bubble pop stress dissipation and reward streak.
+                                Pop colorful bubbles to relax and earn +30 bonus points.
                               </p>
                             </div>
                           </button>
                         </div>
                       </div>
 
-                      {/* Section 2: Physical & Ergonomic Routines */}
+                      {/* Section 2: Body & Eye Rest */}
                       <div className="space-y-2">
                         <div className="flex items-center justify-between px-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
                             <Zap className="w-3.5 h-3.5 text-[var(--accent)]" />
-                            <span>Physical & Ergonomic</span>
+                            <span>Body & Eye Rest</span>
                           </span>
-                          <span className="text-[10px] text-[var(--text-muted)] font-mono">4 routines</span>
+                          <span className="text-[10px] text-[var(--text-muted)] font-mono">4 activities</span>
                         </div>
 
                         <div className="space-y-2">
@@ -2284,14 +2280,14 @@ export default function App() {
                     {/* CENTER: Pure unobstructed space displaying 3D Energy Orb animation without text overlays */}
                     <div className="hidden md:block flex-1 min-w-[180px] min-h-[340px] sm:min-h-[420px] pointer-events-none" />
 
-                    {/* RIGHT WING: Mental & Focus Reset */}
+                    {/* RIGHT WING: Calm Your Mind */}
                     <div className="w-full md:w-[250px] lg:w-[300px] xl:w-[350px] shrink-0 space-y-2">
                       <div className="flex items-center justify-between px-1">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
                           <Target className="w-3.5 h-3.5 text-[var(--accent)]" />
-                          <span>Mental & Focus Reset</span>
+                          <span>Calm Your Mind</span>
                         </span>
-                        <span className="text-[10px] text-[var(--text-muted)] font-mono">6 routines</span>
+                        <span className="text-[10px] text-[var(--text-muted)] font-mono">6 activities</span>
                       </div>
 
                       <div className="space-y-2">
@@ -2379,16 +2375,16 @@ export default function App() {
               </div>
               <div className="text-center space-y-6 glass-panel p-6 rounded-3xl">
                 <div>
-                  <h2 className="text-lg font-black tracking-tight text-[var(--text)]">3-Phase Guided Breathing</h2>
-                  <p className="text-xs text-[var(--text-muted)]">4s Inhale ➔ 4s Hold ➔ 4s Exhale (12s per cycle)</p>
+                  <h2 className="text-lg font-black tracking-tight text-[var(--text)]">Calm Breathing</h2>
+                  <p className="text-xs text-[var(--text-muted)]">Breathe in 4s ➔ Hold 4s ➔ Breathe out 4s</p>
                 </div>
 
                 {/* 3 Step Indicator Pills */}
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: 'INHALE', label: '1. Inhale (4s)', color: 'border-cyan-500 text-cyan-700 dark:text-cyan-400 bg-cyan-500/15' },
+                    { id: 'INHALE', label: '1. Breathe In (4s)', color: 'border-cyan-500 text-cyan-700 dark:text-cyan-400 bg-cyan-500/15' },
                     { id: 'HOLD', label: '2. Hold (4s)', color: 'border-indigo-500 text-indigo-700 dark:text-indigo-400 bg-indigo-500/15' },
-                    { id: 'EXHALE', label: '3. Exhale (4s)', color: 'border-emerald-500 text-emerald-700 dark:text-emerald-400 bg-emerald-500/15' },
+                    { id: 'EXHALE', label: '3. Breathe Out (4s)', color: 'border-emerald-500 text-emerald-700 dark:text-emerald-400 bg-emerald-500/15' },
                   ].map((s) => (
                     <div
                       key={s.id}
@@ -2489,14 +2485,14 @@ export default function App() {
                     <Gamepad2 className="w-7 h-7" />
                   </div>
                   <div>
-                    <h3 className="text-base font-black text-[var(--text)]">Stress Buster Game is a Pro Feature</h3>
+                    <h3 className="text-base font-black text-[var(--text)]">Bubble Pop Game is a Pro Feature</h3>
                     <p className="text-xs text-[var(--text-muted)] mt-1">
-                      Pop bubbles to alleviate micro-stress and earn +30 bonus wellness points every break.
+                      Pop bubbles to relax during breaks and earn +30 bonus points.
                     </p>
                   </div>
                   <button
                     type="button"
-                    onClick={() => openUpgradeModal('Stress Buster Game')}
+                    onClick={() => openUpgradeModal('Bubble Pop Game')}
                     className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-md shadow-purple-500/25 cursor-pointer active:scale-95 transition-all"
                   >
                     Unlock Game with Pro ($4.99)
@@ -2540,16 +2536,16 @@ export default function App() {
                 userPlan={userPlan}
               />
 
-              {/* Bottom: Company Rewards & Wellness Perks */}
+              {/* Bottom: Company Rewards */}
               <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
                       <Gift className="w-4 h-4 text-[var(--accent)]" />
-                      <span>Company Wellness Perks & Rewards</span>
+                      <span>Company Rewards</span>
                     </h3>
                     <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                      Earn wellness points through focus sessions, hydration, and breaks to unlock employer-sponsored perks.
+                      Earn points from focus sessions, drinking water, and breaks to claim rewards.
                     </p>
                   </div>
                   <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 shrink-0">
@@ -2559,7 +2555,7 @@ export default function App() {
 
                 {companyRewards.length === 0 ? (
                   <div className="p-6 rounded-2xl border border-dashed border-[var(--border)] text-center text-xs text-[var(--text-muted)]">
-                    No company rewards are currently active. Check back after your HR administrator publishes new perks.
+                    No rewards added yet. Check back after your team admin adds rewards.
                   </div>
                 ) : (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
@@ -2601,8 +2597,8 @@ export default function App() {
                             />
                           </div>
                           <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] font-mono">
-                            <span>{progress}% progress</span>
-                            <span>{isUnlocked ? 'Ready to redeem ✨' : `${(reqPts - stats.points).toLocaleString()} pts to go`}</span>
+                            <span>{progress}% done</span>
+                            <span>{isUnlocked ? 'Ready to claim ✨' : `${(reqPts - stats.points).toLocaleString()} pts needed`}</span>
                           </div>
                           {isUnlocked && (
                             <button
@@ -2610,7 +2606,7 @@ export default function App() {
                               onClick={() => handleRedeemReward({ id: reward.id, title: reward.title, pointsRequired: reqPts })}
                               className="w-full mt-1 py-1.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-sm"
                             >
-                              Redeem ({reqPts.toLocaleString()} pts)
+                              Claim Reward ({reqPts.toLocaleString()} pts)
                             </button>
                           )}
                         </div>
@@ -2620,11 +2616,11 @@ export default function App() {
                 </div>
                 )}
 
-                {/* Redeemed History */}
+                {/* Claimed History */}
                 {redeemedRewards.length > 0 && (
                   <div className="pt-3 border-t border-[var(--border)] space-y-2">
                     <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                      Redeemed Perks ({redeemedRewards.length})
+                      Claimed Rewards ({redeemedRewards.length})
                     </h4>
                     <div className="space-y-1.5">
                       {redeemedRewards.slice(0, 5).map((item) => (
@@ -2692,10 +2688,10 @@ export default function App() {
                 <div>
                   <h1 className="text-lg font-black tracking-tight text-[var(--text)] flex items-center gap-2">
                     <Sparkles className="w-5 h-5 text-[var(--accent)]" />
-                    <span>3D Energy Orb Color Mixer</span>
+                    <span>Theme & Background Color</span>
                   </h1>
                   <p className="text-xs text-[var(--text-muted)]">
-                    Tune ambient hue, glow intensity, and saturation live with instant 3D feedback
+                    Pick a color you like for the background and buttons
                   </p>
                 </div>
                 <button
@@ -2704,7 +2700,7 @@ export default function App() {
                   className="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset Default</span>
+                  <span>Reset Color</span>
                 </button>
               </div>
 

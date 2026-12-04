@@ -52,9 +52,9 @@ export const LongExhaleBreathe: React.FC<LongExhaleBreatheProps> = ({ onComplete
           <CheckCircle2 className="w-8 h-8" />
         </div>
         <div>
-          <h2 className="text-base font-black text-[var(--text)]">Tension Released 🍃</h2>
+          <h2 className="text-base font-black text-[var(--text)]">Feeling Relaxed 🍃</h2>
           <p className="text-xs text-[var(--text-muted)] mt-1">
-            4 cycles completed. Your nervous system is now calm and centered.
+            4 rounds finished. You are calm and ready to continue.
           </p>
         </div>
         <button
@@ -76,9 +76,9 @@ export const LongExhaleBreathe: React.FC<LongExhaleBreatheProps> = ({ onComplete
   return (
     <div className="p-6 max-w-sm mx-auto text-center space-y-5">
       <div>
-        <h2 className="text-base font-black text-[var(--text)]">Long-Exhale Breathing 🌬️</h2>
+        <h2 className="text-base font-black text-[var(--text)]">Slow Breath Out 🌬️</h2>
         <p className="text-xs text-[var(--text-muted)] mt-0.5">
-          4s Inhale ➔ 6s Exhale (Extended exhale calms your nervous system)
+          Breathe in 4s ➔ Breathe out 6s (Slow breathing helps you relax)
         </p>
       </div>
 

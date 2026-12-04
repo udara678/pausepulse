@@ -101,7 +101,7 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
   const handleSelectMood = (mood: MoodItem) => {
     const isFree = FREE_MOODS.includes(mood.id);
     if (!isFree && !hasFullAccess) {
-      onOpenUpgrade('Full Mood Coach (9 Moods)');
+      onOpenUpgrade('All 9 Mood Check-ins');
       return;
     }
     setView({ type: 'recommendations', mood });
@@ -308,13 +308,13 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
             )}
           </h2>
           <p className="text-xs text-[var(--text-muted)]">
-            Select your current state for a targeted wellness activity
+            Pick how you feel to get a quick, helpful break activity
           </p>
         </div>
         {!hasFullAccess && (
           <button
             type="button"
-            onClick={() => onOpenUpgrade('Full Mood Coach (9 Moods)')}
+            onClick={() => onOpenUpgrade('All 9 Mood Check-ins')}
             className="text-xs font-bold text-[var(--accent)] hover:opacity-80 flex items-center gap-1 cursor-pointer transition-opacity shrink-0"
           >
             <Sparkles className="w-3.5 h-3.5" />
@@ -335,7 +335,7 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
               onClick={() => handleSelectMood(mood)}
               className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative group ${
                 isLocked
-                  ? 'glass-pill opacity-70 hover:opacity-100'
+                  ? 'glass-panel opacity-85 hover:opacity-100'
                   : 'glass-panel hover:border-[var(--accent)]/60 hover:shadow-md'
               }`}
             >
@@ -410,10 +410,9 @@ const EAPModal: React.FC<{ url?: string; onClose: () => void }> = ({ url, onClos
           <LifeBuoy className="w-6 h-6" />
         </div>
         <div className="text-center space-y-2">
-          <h3 id="eap-modal-title" className="text-sm font-bold text-[var(--text)]">Need More Support?</h3>
+          <h3 id="eap-modal-title" className="text-sm font-bold text-[var(--text)]">Need Someone to Talk To?</h3>
           <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-            If you're experiencing persistent stress, burnout, or mental health challenges,
-            please reach out to a professional. You deserve support.
+            If you have been feeling very stressed or tired for many days, talking to a support professional can really help.
           </p>
           {safeUrl ? (
             <a
@@ -423,11 +422,11 @@ const EAPModal: React.FC<{ url?: string; onClose: () => void }> = ({ url, onClos
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg transition-all mt-2"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              Open Helpline / EAP
+              Open Support Link
             </a>
           ) : (
             <div className="text-[10px] text-[var(--text-muted)] italic mt-1">
-              Ask your HR Administrator to configure the company EAP helpline URL in the HR Portal.
+              Your team admin can add a support link inside the Team Portal.
             </div>
           )}
         </div>

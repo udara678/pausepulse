@@ -69,7 +69,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
             {targetFeature
               ? `"${targetFeature}" is available on Pro or Team plans.`
-              : 'Unlock full ergonomic health tools, 7-day analytics, and team HR portals.'}
+              : 'Unlock all mood check-ins, 7-day progress charts, bubble game, and team tools.'}
           </p>
         </div>
 
@@ -87,7 +87,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           >
             <div className="space-y-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Individual</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Personal</span>
                 <div className="text-base font-extrabold text-[var(--text)]">Pro Monthly</div>
                 <div className="flex items-baseline gap-1 mt-1">
                   <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">$4.99</span>
@@ -98,19 +98,19 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
               <ul className={`text-xs space-y-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>Full Mood Coach (all 9 moods)</span>
+                  <span>All 9 Mood Check-ins</span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>Personal 7-Day Analytics</span>
+                  <span>7-Day Progress Charts</span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>All 4 Gamification Tiers</span>
+                  <span>All 4 Reward Levels</span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                  <span>Bubble Pop Stress Game</span>
+                  <span>Bubble Pop Relax Game</span>
                 </li>
               </ul>
             </div>
@@ -149,7 +149,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
             <div className="space-y-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Team & Enterprise</span>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Teams & Workplaces</span>
                 <div className="text-base font-extrabold text-[var(--text)]">Pro Yearly & Team</div>
                 <div className="flex items-baseline gap-1 mt-1">
                   <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">$39</span>
@@ -164,15 +164,15 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                  <span>HR Corporate Portal & Seats</span>
+                  <span>Team Portal & Member Seats</span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                  <span>Company Wellness Metrics</span>
+                  <span>Team Activity Summary</span>
                 </li>
                 <li className="flex items-center gap-1.5">
                   <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
-                  <span>Export CSV / Reports</span>
+                  <span>Download CSV Reports</span>
                 </li>
               </ul>
             </div>

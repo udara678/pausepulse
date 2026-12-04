@@ -12,79 +12,79 @@ export interface SuitableColorPreset {
   description: string;
 }
 
-// 8 scientifically curated color palettes for focus, mindfulness, and alertness
+// 8 easy-to-read preset colors for the background and buttons
 export const SUITABLE_COLOR_PRESETS: SuitableColorPreset[] = [
   {
     id: 'cosmic-violet',
-    name: 'Cosmic Violet',
+    name: 'Purple',
     hue: 0,
     glow: 1.0,
     saturation: 1.0,
     hex: '#8b5cf6',
-    description: 'Deep focus, creativity & high mental clarity (Default)',
+    description: 'Calm purple for clear focus (Default)',
   },
   {
     id: 'electric-magenta',
-    name: 'Neon Fuchsia',
+    name: 'Pink',
     hue: 45,
     glow: 1.1,
     saturation: 1.1,
     hex: '#d946ef',
-    description: 'Vibrant spirit, playfulness & mental stimulation',
+    description: 'Bright & cheerful pink',
   },
   {
     id: 'sunset-coral',
-    name: 'Sunset Coral',
+    name: 'Red',
     hue: 90,
     glow: 1.05,
     saturation: 1.15,
     hex: '#ef4444',
-    description: 'Warm drive, motivated energy & evening comfort',
+    description: 'Warm & energetic coral red',
   },
   {
     id: 'solar-amber',
-    name: 'Solar Amber',
+    name: 'Gold',
     hue: 140,
     glow: 1.1,
     saturation: 1.1,
     hex: '#f59e0b',
-    description: 'Warm optimism, natural daylight & joyful vitality',
+    description: 'Warm & sunny gold',
   },
   {
     id: 'aurora-lime',
-    name: 'Aurora Lime',
+    name: 'Lime',
     hue: 180,
     glow: 1.0,
     saturation: 1.0,
     hex: '#84cc16',
-    description: 'Crisp renewal, eye refresh & light energy',
+    description: 'Light & fresh green',
   },
   {
     id: 'emerald-zen',
-    name: 'Emerald Zen',
+    name: 'Green',
     hue: 220,
     glow: 1.0,
     saturation: 1.05,
     hex: '#10b981',
-    description: 'Stress alleviation, balanced calm & restorative pace',
+    description: 'Soft green for relaxing breaks',
   },
   {
     id: 'cyber-cyan',
-    name: 'Cyber Cyan',
+    name: 'Teal',
     hue: 270,
     glow: 1.05,
     saturation: 1.0,
     hex: '#06b6d4',
-    description: 'Cool alertness, eye strain relief & calm clarity',
+    description: 'Cool teal that is gentle on eyes',
   },
   {
     id: 'royal-sapphire',
-    name: 'Royal Sapphire',
+    name: 'Blue',
     hue: 315,
     glow: 1.0,
     saturation: 1.0,
     hex: '#3b82f6',
-    description: 'Deep cognitive flow & distraction-free immersion',
+    description: 'Calm blue for steady work',
   },
 ];
 
@@ -293,7 +293,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
 
           <div className="flex items-center space-x-2 min-w-0">
             <span className="text-xs font-bold text-[var(--text)] tracking-tight">
-              Orb Ambient Mixer
+              Color Picker
             </span>
             <span
               className="text-[10px] font-extrabold px-2 py-0.5 rounded-full border transition-all duration-300 flex items-center gap-1 shrink-0"
@@ -319,7 +319,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
               type="button"
               onClick={handleResetToDefault}
               className="px-2 py-1 rounded-lg text-[10px] font-bold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1 cursor-pointer"
-              title="Reset to Cosmic Violet default"
+              title="Reset to default Purple"
             >
               <RotateCcw className="w-3 h-3" />
               <span className="hidden sm:inline">Reset</span>
@@ -332,7 +332,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
             className={`p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer ${
               showAdvanced ? 'bg-[var(--surface-2)] text-[var(--accent)]' : 'hover:bg-[var(--surface-2)]'
             }`}
-            title="Fine-tune Glow & Saturation"
+            title="More color options"
           >
             <Sliders className="w-3 h-3" />
           </button>
@@ -341,7 +341,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
             type="button"
             onClick={() => setIsExpanded(!isExpanded)}
             className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
-            title={isExpanded ? 'Collapse Mixer Bar' : 'Expand Mixer Bar'}
+            title={isExpanded ? 'Hide color picker' : 'Show color picker'}
           >
             {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
           </button>
@@ -354,7 +354,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
           {/* Preset Swatches Row */}
           <div>
             <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] font-medium mb-1.5">
-              <span>Curated Suitable Tones:</span>
+              <span>Quick Colors:</span>
               <span className="font-mono">{Math.round(hue)}°</span>
             </div>
             <div className="grid grid-cols-4 sm:grid-cols-8 gap-1.5">
@@ -415,17 +415,17 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
             </div>
           </div>
 
-          {/* Advanced Fine-Tuning: Glow & Saturation */}
+          {/* Advanced Fine-Tuning: Brightness & Color Strength */}
           {showAdvanced && (
             <div className="grid grid-cols-2 gap-3 pt-2 border-t border-[var(--border)]/40 text-[10px]">
               <div>
                 <div className="flex justify-between text-[var(--text-muted)] font-bold mb-1">
-                  <span>Orb Glow Intensity</span>
+                  <span>Brightness</span>
                   <span>{glow.toFixed(1)}x</span>
                 </div>
                 <input
                   type="range"
-                  aria-label="Orb glow intensity"
+                  aria-label="Background brightness"
                   min="0.5"
                   max="1.8"
                   step="0.1"
@@ -437,12 +437,12 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
 
               <div>
                 <div className="flex justify-between text-[var(--text-muted)] font-bold mb-1">
-                  <span>Color Saturation</span>
+                  <span>Color Strength</span>
                   <span>{saturation.toFixed(1)}x</span>
                 </div>
                 <input
                   type="range"
-                  aria-label="Orb color saturation"
+                  aria-label="Color strength"
                   min="0.3"
                   max="1.8"
                   step="0.1"

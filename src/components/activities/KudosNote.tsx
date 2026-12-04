@@ -20,7 +20,7 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
   const bothFilled = recipient.trim().length > 0 && message.trim().length > 0 && !isOverLimit;
   const canClaim = bothFilled && copied;
 
-  const composedNote = `💙 Kudos to ${recipient.trim()}!\n\n"${message.trim()}"`;
+  const composedNote = `💙 Thank you, ${recipient.trim()}!\n\n"${message.trim()}"`;
 
   const handleCopy = async () => {
     if (!bothFilled) return;
@@ -61,14 +61,14 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
       <div className="flex items-center gap-2">
         <Heart size={20} style={{ color: 'var(--accent)' }} />
         <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
-          Send a Kudos 💙
+          Thank Someone 💙
         </h2>
       </div>
 
       {/* Recipient */}
       <div className="flex flex-col gap-1.5">
         <label htmlFor="kudos-recipient" className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
-          Who are you appreciating?
+          Who would you like to thank?
         </label>
         <input
           id="kudos-recipient"

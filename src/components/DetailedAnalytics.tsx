@@ -306,17 +306,17 @@ const MostHelpfulActivities: React.FC<{
     <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%' }}>
       <div>
         <div style={{ marginBottom: '10px' }}>
-          <div style={sectionLabelStyle}>Activity Impact</div>
+          <div style={sectionLabelStyle}>Break Activities</div>
           <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Sparkles size={12} color="var(--accent)" /> Most Completed Activities
+            <Sparkles size={12} color="var(--accent)" /> Top Break Activities
           </div>
         </div>
         {activities.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 0', textAlign: 'center' }}>
             <Sparkles size={20} color="var(--accent)" style={{ opacity: 0.6, marginBottom: '6px' }} />
-            <div style={{ fontSize: '11px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>No activities logged yet</div>
+            <div style={{ fontSize: '11px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>No activities completed yet</div>
             <div style={{ fontSize: '10px', color: mutedText, marginTop: '2px', maxWidth: '220px' }}>
-              Complete micro-break routines in the Breaks hub or Mood Coach to see your top activities here.
+              Finish break activities in Breaks or Mood Coach to see your favorites here.
             </div>
           </div>
         ) : (
@@ -344,7 +344,7 @@ const MostHelpfulActivities: React.FC<{
         )}
       </div>
       <div style={{ fontSize: '10px', color: mutedText, marginTop: '10px', fontWeight: 600 }}>
-        Total micro-breaks completed: <span style={{ color: isDark ? '#34d399' : '#047857' }}>{logs.length} {logs.length === 1 ? 'session' : 'sessions'}</span>
+        Total break activities finished: <span style={{ color: isDark ? '#34d399' : '#047857' }}>{logs.length} {logs.length === 1 ? 'time' : 'times'}</span>
       </div>
     </div>
   );
@@ -510,9 +510,9 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
       {/* HEADER */}
       <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
         <div>
-          <div style={sectionLabelStyle}>Personal Analytics</div>
+          <div style={sectionLabelStyle}>My Stats</div>
           <h2 style={{ fontSize: '18px', fontWeight: 900, color: isDark ? '#fff' : '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            7-Day Wellness Report
+            7-Day Progress Summary
             {isLocked && (
               <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.1em', padding: '2px 8px', borderRadius: '99px',
                 background: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)',
@@ -522,7 +522,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
             )}
           </h2>
           <p style={{ fontSize: '11px', color: mutedColor, margin: '2px 0 0', fontWeight: 500 }}>
-            Live diagnostics calculated from your completed focus sprints, hydration logs, and micro-break activities.
+            Simple summary of your focus time, water, and breaks over the last 7 days.
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: mutedColor }}>
@@ -548,9 +548,9 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
               <Lock size={22} />
             </div>
             <div>
-              <h3 style={{ color: isDark ? '#fff' : '#0f172a', fontWeight: 900, fontSize: '15px', margin: '0 0 4px' }}>Unlock 7-Day Personal Analytics</h3>
+              <h3 style={{ color: isDark ? '#fff' : '#0f172a', fontWeight: 900, fontSize: '15px', margin: '0 0 4px' }}>Unlock 7-Day Progress Charts</h3>
               <p style={{ color: mutedColor, fontSize: '12px', maxWidth: '320px', margin: 0 }}>
-                Focus vs. break breakdowns, mood trends, peak performance windows, and activity impact on <strong>Pro ($4.99/mo)</strong>.
+                See your daily focus vs. break time, mood history, active hours, and top activities on <strong>Pro ($4.99/mo)</strong>.
               </p>
             </div>
             <button type="button" onClick={onUpgradeClick} style={{
@@ -596,10 +596,10 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
               </div>
               <div>
                 <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
-                  Welcome to Personal Insights
+                  Welcome to My Stats
                 </div>
                 <div style={{ fontSize: '11px', color: mutedColor, marginTop: '2px' }}>
-                  Complete your first focus session, hydration log, or mindful break to populate your 7-day charts.
+                  Finish your first focus session, drink water, or take a break to see your 7-day charts fill up.
                 </div>
               </div>
             </div>
@@ -610,21 +610,21 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
             {[
               {
                 icon: <Clock size={14} color={isDark ? '#818cf8' : '#4f46e5'} />,
-                label: 'Deep Work (Today)',
+                label: 'Focus Today',
                 value: todayFocusDisplay,
                 badge: weeklyFocusLabel,
                 badgeColor: isDark ? '#818cf8' : '#4f46e5',
               },
               {
                 icon: <Coffee size={14} color={isDark ? '#34d399' : '#047857'} />,
-                label: 'Breaks Completed',
+                label: 'Breaks Today',
                 value: `${breaksCompleted}/${breaksTarget}`,
                 badge: `${Math.min(100, Math.round((breaksCompleted / breaksTarget) * 100))}% today`,
                 badgeColor: isDark ? '#34d399' : '#047857',
               },
               {
                 icon: <Droplets size={14} color={isDark ? '#22d3ee' : '#0e7490'} />,
-                label: 'Water vs Goal',
+                label: 'Water Today',
                 value: `${Math.floor(waterIntakeMl / 250)}/${Math.round(waterTargetMl / 250)} glasses`,
                 badge: waterIntakeMl >= waterTargetMl
                   ? 'Goal ✓'
@@ -633,7 +633,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
               },
               {
                 icon: <Flame size={14} color={isDark ? '#fbbf24' : '#b45309'} />,
-                label: 'Daily Streak',
+                label: 'Day Streak',
                 value: `${streakDays} ${streakDays === 1 ? 'day' : 'days'}`,
                 badge: streakDays > 0 ? 'Active 🔥' : 'Start today',
                 badgeColor: isDark ? '#fbbf24' : '#b45309',
@@ -693,12 +693,12 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
               <div>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
                   <div>
-                    <div style={sectionLabelStyle}>Mood & Energy Trend</div>
+                    <div style={sectionLabelStyle}>Mood History</div>
                     <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
-                      Daily Emotional Rhythm
+                      How You Felt This Week
                     </div>
                     <p style={{ fontSize: '10px', color: mutedColor, margin: '2px 0 0' }}>
-                      Tracks logged check-ins from Mood Coach & Breaks (1 = Low to 5 = Great)
+                      Shows your daily mood check-ins (1 = Low to 5 = Great)
                     </p>
                   </div>
                   <div style={{ display: 'flex', gap: '5px', fontSize: '13px' }}>
@@ -718,7 +718,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                     </span>
                   </>
                 ) : (
-                  <>No check-ins logged this week yet — try Mood Coach to track trends.</>
+                  <>No moods logged this week yet — try Mood Check-in during breaks.</>
                 )}
               </div>
             </div>
@@ -731,13 +731,13 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
               <div>
                 <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
                   <div>
-                    <div style={sectionLabelStyle}>Peak Performance</div>
+                    <div style={sectionLabelStyle}>Best Hours</div>
                     <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
-                      Active Time Distribution
+                      When You Are Most Active
                     </div>
                   </div>
                   <span style={{ fontSize: '10px', color: mutedColor, fontWeight: 600 }}>
-                    {timeOfDayStats.total > 0 ? `${timeOfDayStats.total} sessions` : 'Waiting for logs'}
+                    {timeOfDayStats.total > 0 ? `${timeOfDayStats.total} activities` : 'No data yet'}
                   </span>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
@@ -771,11 +771,11 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
               <div style={{ fontSize: '10px', color: mutedColor, marginTop: '10px', fontWeight: 600 }}>
                 {timeOfDayStats.peakLabel ? (
                   <>
-                    Most active window:{' '}
+                    Most active time:{' '}
                     <span style={{ color: isDark ? '#fbbf24' : '#b45309' }}>{timeOfDayStats.peakLabel}</span>
                   </>
                 ) : (
-                  <>Complete focus sprints & micro-breaks to discover your peak window.</>
+                  <>Finish a few focus sessions or breaks to see your most active hours.</>
                 )}
               </div>
             </div>

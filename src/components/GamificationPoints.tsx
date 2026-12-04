@@ -21,13 +21,13 @@ export const GamificationPoints: React.FC<GamificationPointsProps> = ({
 
   // Unified Level Scale (500 / 1500 / 3000 thresholds matching App.tsx)
   const getLevel = (pts: number) => {
-    if (pts < 500) return { name: 'Health Novice', level: 1, color: isDark ? 'text-slate-300' : 'text-slate-700' };
-    if (pts < 1500) return { name: 'Pacing Pro', level: 2, color: isDark ? 'text-cyan-400' : 'text-cyan-700' };
+    if (pts < 500) return { name: 'Starter', level: 1, color: isDark ? 'text-slate-300' : 'text-slate-700' };
+    if (pts < 1500) return { name: 'Regular', level: 2, color: isDark ? 'text-cyan-400' : 'text-cyan-700' };
     if (!PLAN_LIMITS[userPlan].allTiers) {
-      return { name: 'Pacing Pro (Trial Max)', level: 2, color: isDark ? 'text-cyan-400' : 'text-cyan-700' };
+      return { name: 'Regular (Trial Max)', level: 2, color: isDark ? 'text-cyan-400' : 'text-cyan-700' };
     }
     if (pts < 3000) return { name: 'Pro Master', level: 3, color: isDark ? 'text-emerald-400' : 'text-emerald-700' };
-    return { name: 'Wellness Legend', level: 4, color: isDark ? 'text-amber-400' : 'text-amber-700' };
+    return { name: 'Champion', level: 4, color: isDark ? 'text-amber-400' : 'text-amber-700' };
   };
 
   const levelInfo = getLevel(points);
@@ -37,7 +37,7 @@ export const GamificationPoints: React.FC<GamificationPointsProps> = ({
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div className="flex items-center space-x-2">
           <Trophy className="w-4 h-4 text-amber-500" />
-          <h2 className="text-xs font-bold text-[var(--text)]">Lifetime Wellness Level</h2>
+          <h2 className="text-xs font-bold text-[var(--text)]">Your Level & Points</h2>
         </div>
         <span
           className={`text-xs font-extrabold px-2.5 py-0.5 rounded-full border border-[var(--border)] glass-pill ${levelInfo.color}`}

@@ -160,7 +160,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
           <div>
             <h1 className="text-lg font-black tracking-tight text-[var(--text)] flex items-center gap-2">
-              Settings & Preferences
+              Settings
               {savedFeedback && (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1 animate-in fade-in">
                   <CheckCircle className="w-3 h-3" /> Saved
@@ -168,7 +168,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               )}
             </h1>
             <p className="text-xs text-[var(--text-muted)]">
-              Customize pacing timers, hydration, audio alerts, and appearance
+              Change timer lengths, water goal, sounds, and colors
             </p>
           </div>
         </div>
@@ -177,7 +177,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           type="button"
           onClick={handleResetAllDefaults}
           className="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1.5 cursor-pointer"
-          title="Restore factory default settings"
+          title="Reset all settings to default"
         >
           <RotateCcw className="w-3.5 h-3.5" />
           <span className="hidden sm:inline">Reset Defaults</span>
@@ -191,9 +191,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             <Clock className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-black text-[var(--text)]">Timer & breaks</h2>
+            <h2 className="text-sm font-black text-[var(--text)]">Timers & Breaks</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Configure focus session lengths, rest break durations, and lunch breaks
+              Choose how long your focus time, short breaks, and lunch breaks last
             </p>
           </div>
         </div>
@@ -287,9 +287,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         {/* 20-20-20 Eye Rest Interval */}
         <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-bold text-[var(--text)]">20-20-20 Eye Rest Interval</div>
+            <div className="text-xs font-bold text-[var(--text)]">Eye Rest Reminder</div>
             <div className="text-[10px] text-[var(--text-muted)]">
-              Prompts a 20s glance at a distant object every {settings.eyeRestIntervalMins || 20} minutes
+              Reminds you every {settings.eyeRestIntervalMins || 20} minutes to look away from the screen for 20 seconds
             </div>
           </div>
           <div className="flex items-center gap-1">
@@ -311,7 +311,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </div>
       </div>
 
-      {/* ── SECTION 2: HYDRATION ── */}
+      {/* ── SECTION 2: DAILY WATER ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center space-x-2.5">
@@ -319,9 +319,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               <Droplets className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-sm font-black text-[var(--text)]">Hydration</h2>
+              <h2 className="text-sm font-black text-[var(--text)]">Daily Water Goal</h2>
               <p className="text-[11px] text-[var(--text-muted)]">
-                Target fluid intake to sustain energy and steady focus throughout your workday
+                How much water you want to drink each day
               </p>
             </div>
           </div>
@@ -360,12 +360,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           ))}
         </div>
 
-        {/* Hydration Reminder Interval */}
+        {/* Water Reminder Interval */}
         <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="text-xs font-bold text-[var(--text)]">Hydration Reminder Interval</div>
+            <div className="text-xs font-bold text-[var(--text)]">Water Reminder</div>
             <div className="text-[10px] text-[var(--text-muted)]">
-              Gentle water sip nudge every {settings.hydrationIntervalMins || 60} minutes until daily goal is met
+              Reminds you to drink water every {settings.hydrationIntervalMins || 60} minutes until you reach your goal
             </div>
           </div>
           <div className="flex items-center gap-1">
@@ -394,9 +394,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             <Volume2 className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-black text-[var(--text)]">Notifications & sound</h2>
+            <h2 className="text-sm font-black text-[var(--text)]">Sounds & Alerts</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Gentle acoustic alerts when sessions complete and meeting auto-mute
+              Choose your timer alert sound or mute sounds when busy
             </p>
           </div>
         </div>
@@ -405,36 +405,36 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           {/* Sound Enabled */}
           <div className="flex items-center justify-between p-3 rounded-2xl glass-pill border border-[var(--border)]">
             <div>
-              <div className="text-xs font-bold text-[var(--text)]">Sound enabled</div>
+              <div className="text-xs font-bold text-[var(--text)]">Play alert sounds</div>
               <div className="text-[10px] text-[var(--text-muted)]">
-                Plays acoustic chime notifications on timer completion
+                Plays a sound when a timer finishes or a reminder pops up
               </div>
             </div>
             <ToggleSwitch
               checked={settings.soundEnabled}
               onChange={(checked) => updateSetting('soundEnabled', checked)}
-              label="Sound enabled"
+              label="Play alert sounds"
             />
           </div>
 
           {/* Auto-Mute in Meetings */}
           <div className="flex items-center justify-between p-3 rounded-2xl glass-pill border border-[var(--border)]">
             <div>
-              <div className="text-xs font-bold text-[var(--text)]">Auto-mute in meetings</div>
+              <div className="text-xs font-bold text-[var(--text)]">Mute during meetings</div>
               <div className="text-[10px] text-[var(--text-muted)]">
-                Suppresses audible chimes during calendar events and detected calls
+                Mutes alert sounds automatically during calendar meetings and calls
               </div>
             </div>
             <ToggleSwitch
               checked={settings.autoMuteInMeetings || false}
               onChange={(checked) => updateSetting('autoMuteInMeetings', checked)}
-              label="Auto-mute in meetings"
+              label="Mute during meetings"
             />
           </div>
 
           {/* Chime selector + Test */}
           <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
-            <label className="text-xs font-bold text-[var(--text)] block">Audio Chime Alert Tone</label>
+            <label className="text-xs font-bold text-[var(--text)] block">Alert Sound</label>
             <div className="flex items-center gap-2">
               <select
                 value={settings.selectedTone}
@@ -519,16 +519,16 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </div>
       </div>
 
-      {/* ── SECTION 4: APPEARANCE ── */}
+      {/* ── SECTION 4: THEME & COLORS ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
           <div className="w-7 h-7 rounded-xl bg-purple-500/15 text-[var(--accent)] flex items-center justify-center shadow-xs">
             <Palette className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-black text-[var(--text)]">Appearance</h2>
+            <h2 className="text-sm font-black text-[var(--text)]">Theme & Colors</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Light, dark, or system theme, 3D energy orb color mixer, and motion preferences
+              Choose Dark, Light, or System theme and pick your favorite background color
             </p>
           </div>
         </div>
@@ -551,7 +551,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               </div>
               <div>
                 <div className="text-xs font-bold text-[var(--text)]">Dark</div>
-                <div className="text-[10px] text-[var(--text-muted)]">OLED-friendly</div>
+                <div className="text-[10px] text-[var(--text-muted)]">Easy on eyes</div>
               </div>
             </div>
             {settings.theme === 'dark' && <CheckCircle className="w-4 h-4 text-[var(--accent)] shrink-0" />}
@@ -602,13 +602,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </button>
         </div>
 
-        {/* 3D Background Orb Color Mixer (Lives only in Appearance) */}
+        {/* Background Color Picker */}
         <div className="p-4 rounded-2xl glass-pill border border-[var(--border)] space-y-3">
           <div className="flex items-center justify-between gap-2">
             <div>
-              <div className="text-xs font-bold text-[var(--text)]">3D Energy Orb Color Mixer</div>
+              <div className="text-xs font-bold text-[var(--text)]">Background Color</div>
               <div className="text-[10px] text-[var(--text-muted)]">
-                Tune the ambient hue, glow intensity, and saturation
+                Pick a color for the background and buttons
               </div>
             </div>
             {onOpenOrbMixer && (
@@ -618,7 +618,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/10 transition-colors cursor-pointer shrink-0"
               >
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>Adjust in Full View ↗</span>
+                <span>Open Full View ↗</span>
               </button>
             )}
           </div>
@@ -638,41 +638,41 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="flex items-center space-x-2.5">
             <Activity className="w-4 h-4 text-[var(--accent)]" />
             <div>
-              <div className="text-xs font-bold text-[var(--text)]">Reduce motion</div>
+              <div className="text-xs font-bold text-[var(--text)]">Reduce animations</div>
               <div className="text-[10px] text-[var(--text-muted)]">
-                Pauses the 3D orb animation and floating particles for battery saving
+                Turns off background movement to save battery
               </div>
             </div>
           </div>
           <ToggleSwitch
             checked={settings.reduceMotion || false}
             onChange={(checked) => updateSetting('reduceMotion', checked)}
-            label="Reduce motion"
+            label="Reduce animations"
           />
         </div>
       </div>
 
-      {/* ── SECTION 5: BREAK HABITS ── */}
+      {/* ── SECTION 5: BREAK RULES & SUPPORT ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
           <div className="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shadow-xs">
             <ShieldAlert className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-black text-[var(--text)]">Break habits</h2>
+            <h2 className="text-sm font-black text-[var(--text)]">Break Rules & Support</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Rest habit enforcement and employee wellness links
+              Break reminders and company support link
             </p>
           </div>
         </div>
 
         <div className="space-y-3 pt-1">
-          {/* Strict break mode (renamed from Anti-cheat strict break lock) */}
+          {/* Strict break mode */}
           <div className="flex items-center justify-between p-3 rounded-2xl glass-pill border border-[var(--border)]">
             <div>
               <div className="text-xs font-bold text-[var(--text)]">Strict break mode</div>
               <div className="text-[10px] text-[var(--text-muted)]">
-                Prompts you to complete your rest period before resuming work
+                Asks you to confirm before skipping or stopping a break early
               </div>
             </div>
             <ToggleSwitch
@@ -682,17 +682,17 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             />
           </div>
 
-          {/* EAP Helpline Link (Employee view: link only, no editing) */}
+          {/* Support Link */}
           <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
                 <Heart className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
-                Employee Assistance Helpline (EAP)
+                Company Support Link
               </div>
               <div className="text-[10px] text-[var(--text-muted)]">
                 {settings.eapHelplineUrl
-                  ? 'Confidential mental health & wellness support provided by your company'
-                  : 'No company helpline URL configured by your HR administrator'}
+                  ? 'Private wellness & support link shared by your team'
+                  : 'No support link added by your team admin yet'}
               </div>
             </div>
             {settings.eapHelplineUrl && /^https?:\/\//i.test(settings.eapHelplineUrl) && (
@@ -702,7 +702,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 rel="noopener noreferrer"
                 className="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-400 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0"
               >
-                <span>Open Helpline</span>
+                <span>Open Link</span>
                 <ExternalLink className="w-3 h-3" />
               </a>
             )}

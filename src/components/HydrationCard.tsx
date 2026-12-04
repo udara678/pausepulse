@@ -43,15 +43,15 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
           </div>
           <div>
             <h2 className="text-xs font-bold flex items-center gap-1.5">
-              <span className="text-[var(--text)] font-extrabold">Hydration Tracker</span>
+              <span className="text-[var(--text)] font-extrabold">Daily Water</span>
               {isGoalMet && (
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/30">
-                  Goal Met! 💧
+                  Goal Reached! 💧
                 </span>
               )}
             </h2>
             <p className="text-[11px] font-semibold text-[var(--text-muted)]">
-              Target: {targetMl} ml ({totalGlasses} glasses) per day
+              Goal: {targetMl} ml ({totalGlasses} glasses) per day
             </p>
           </div>
         </div>
@@ -82,7 +82,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
         <div className="flex items-center justify-between">
           <span className={`text-[11px] font-bold flex items-center gap-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
             <GlassWater className="w-3.5 h-3.5 text-cyan-500" />
-            <span>Quick Log Water:</span>
+            <span>Add Water:</span>
           </span>
 
           <div className="flex items-center space-x-1.5">

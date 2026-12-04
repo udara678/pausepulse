@@ -87,7 +87,7 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
         />
         <div>
           <h2 className="text-lg font-semibold leading-tight">
-            Walk Timer 🚶
+            Short Walk 🚶
           </h2>
           <p className="text-sm" style={{ color: "var(--text-muted)" }}>
             Step away from your desk for 3 minutes
@@ -157,7 +157,7 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
           }}
           className="rounded-xl px-4 py-3 text-sm text-center font-medium"
         >
-          Walk complete! Fresh perspective incoming 🧠
+          Walk complete! Hope you feel refreshed ✨
         </div>
       )}
 

@@ -286,7 +286,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
               {formatDate(now)}
               {isManualMode && (
                 <span className="ml-2 text-amber-600 dark:text-amber-400 font-bold uppercase tracking-wider text-[9px]">
-                  ● Manual Override
+                  ● Custom Time
                 </span>
               )}
             </div>
@@ -302,7 +302,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-500/25 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Resume Auto
+              Use Auto Time
             </button>
           ) : null}
           <div className="flex items-center gap-1.5">
@@ -528,7 +528,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
               <CalendarDays className="w-10 h-10 text-[var(--text-muted)]/40 mx-auto mb-3" />
               <p className="text-sm font-bold text-[var(--text-muted)]">No notes for this day</p>
               <p className="text-xs text-[var(--text-muted)]/70 mt-1">
-                Click <strong>Add Note</strong> to journal your thoughts, tasks, or wellness check-ins.
+                Click <strong>Add Note</strong> to write tasks, reminders, or daily notes.
               </p>
             </div>
           ) : (

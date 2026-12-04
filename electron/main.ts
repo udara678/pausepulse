@@ -129,7 +129,7 @@ function createTray() {
     { label: 'Quit PausePulse', click: () => app.quit() },
   ]);
 
-  tray.setToolTip('PausePulse - Ergonomic Health & Pacing');
+  tray.setToolTip('PausePulse - Focus & Break Timer');
   tray.setContextMenu(contextMenu);
   tray.on('click', () => toggleWindow());
 }

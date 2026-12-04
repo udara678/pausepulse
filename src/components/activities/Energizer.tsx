@@ -79,9 +79,9 @@ export const Energizer: React.FC<EnergizerProps> = ({ onComplete }) => {
           <CheckCircle2 className="w-8 h-8" />
         </div>
         <div>
-          <h2 className="text-base font-black text-[var(--text)]">Energy Restored! ⚡</h2>
+          <h2 className="text-base font-black text-[var(--text)]">Energy Boost Done! ⚡</h2>
           <p className="text-xs text-[var(--text-muted)] mt-1">
-            Great job! You pumped fresh oxygen to your brain and beat the slump.
+            Great job! Your body is awake and refreshed.
           </p>
         </div>
         <button

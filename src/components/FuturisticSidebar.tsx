@@ -89,13 +89,13 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
     },
     {
       id: 'BACKGROUND_COLOR' as ActiveNavTab,
-      label: 'Orb Mixer',
+      label: 'Colors',
       icon: Palette,
       isActive: activeTab === 'BACKGROUND_COLOR',
     },
     {
       id: 'ANALYTICS' as ActiveNavTab,
-      label: 'Insights',
+      label: 'My Stats',
       icon: ChartLine,
       isActive: activeTab === 'ANALYTICS',
     },
@@ -222,7 +222,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
             {isExpanded && (
               <div className="flex flex-col text-left overflow-hidden">
                 <span className="text-[11px] font-bold text-[var(--text)] truncate">
-                  {isHRAdmin ? 'HR Administrator' : userPlan === 'team' ? 'Team Member' : userPlan === 'pro' ? 'Pro Member' : 'Free Trial'}
+                  {isHRAdmin ? 'Team Admin' : userPlan === 'team' ? 'Team Member' : userPlan === 'pro' ? 'Pro Member' : 'Free Trial'}
                 </span>
                 <span className="text-[10px] text-[var(--text-muted)] font-mono">
                   L{levelInfo.level} · {levelInfo.name}
@@ -267,7 +267,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                     className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer text-left"
                   >
                     <Crown size={16} weight="bold" className="text-amber-500 shrink-0" />
-                    <span>HR Portal</span>
+                    <span>Team Portal</span>
                   </button>
                 </div>
               )}

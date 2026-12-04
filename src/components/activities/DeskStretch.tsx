@@ -37,22 +37,22 @@ const STEPS: Step[] = [
   },
   {
     title: 'Chest Opener',
-    instruction: 'Clasp your hands behind your back, straighten your arms and gently open your chest upward.',
+    instruction: 'Hold your hands behind your back, straighten your arms, and lift your chest gently.',
     Icon: Heart,
   },
   {
     title: 'Wrist Circles',
-    instruction: 'Extend both arms in front of you. Rotate your wrists slowly clockwise, then counter-clockwise.',
+    instruction: 'Hold both arms in front of you. Slowly circle your wrists one way, then the other way.',
     Icon: Circle,
   },
   {
-    title: 'Seated Spinal Twist',
-    instruction: 'Place your right hand on your left knee and twist gently to the left. Then switch sides.',
+    title: 'Seated Back Twist',
+    instruction: 'Put your right hand on your left knee and gently turn to the left. Then switch sides.',
     Icon: Rotate3d,
   },
   {
-    title: 'Forward Fold',
-    instruction: 'Push your chair back slightly, then fold forward from the hips with a straight back toward the floor.',
+    title: 'Lean Forward',
+    instruction: 'Move your chair back a little, then gently lean forward toward the floor with a relaxed back.',
     Icon: PersonStanding,
   },
 ];

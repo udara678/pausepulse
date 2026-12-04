@@ -58,15 +58,15 @@ export const FocusCheckpointModal: React.FC<FocusCheckpointModalProps> = ({
           </div>
           <div>
             <h2 id="checkpoint-modal-title" className="text-xs font-bold tracking-tight flex items-center gap-1.5 text-[var(--text)]">
-              Focus Checkpoint <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-500/30">+10 pts</span>
+              Save Quick Note <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-500/30">+10 pts</span>
             </h2>
-            <p className="text-[11px] text-[var(--text-muted)]">Where are you leaving off before your break?</p>
+            <p className="text-[11px] text-[var(--text-muted)]">Write what you were doing so you remember after your break</p>
           </div>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <textarea
-            placeholder="e.g., Finished user authentication logic, left off at line 140..."
+            placeholder="e.g., Finished page 3 of the report, next check emails..."
             value={note}
             onChange={(e) => setNote(e.target.value)}
             rows={2}
@@ -78,9 +78,9 @@ export const FocusCheckpointModal: React.FC<FocusCheckpointModalProps> = ({
 
           {/* Quick Tags */}
           <div className="space-y-1">
-            <span className={`text-[10px] font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Quick Suggestions:</span>
+            <span className={`text-[10px] font-medium ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Quick Ideas:</span>
             <div className="flex flex-wrap gap-1">
-              {['Finished feature UI', 'Debugging API bug', 'Writing documentation', 'Code review'].map((tag) => (
+              {['Finished main task', 'Replying to emails', 'Reading documents', 'Planning next step'].map((tag) => (
                 <button
                   key={tag}
                   type="button"
@@ -105,7 +105,7 @@ export const FocusCheckpointModal: React.FC<FocusCheckpointModalProps> = ({
               onClick={onSkip}
               className={`text-xs underline transition-colors cursor-pointer ${isDark ? 'text-slate-400 hover:text-slate-200' : 'text-slate-500 hover:text-slate-700'}`}
             >
-              Skip Checkpoint
+              Skip Note
             </button>
             <button
               type="submit"
