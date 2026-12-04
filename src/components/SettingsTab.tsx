@@ -136,7 +136,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             <h1 className="text-lg font-black tracking-tight text-[var(--text)] flex items-center gap-2">
               Settings & Preferences
               {savedFeedback && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 animate-in fade-in">
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1 animate-in fade-in">
                   <CheckCircle className="w-3 h-3" /> Saved
                 </span>
               )}
@@ -161,7 +161,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 1: TIMER & BREAKS ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center shadow-xs">
+          <div className="w-7 h-7 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-xs">
             <Clock className="w-4 h-4" />
           </div>
           <div>
@@ -177,9 +177,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-indigo-400" /> Focus Session
+                <Clock className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> Focus Session
               </span>
-              <span className="text-xs font-mono font-bold text-indigo-400">
+              <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
                 {settings.breakIntervalMins}m
               </span>
             </div>
@@ -205,9 +205,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <Coffee className="w-3.5 h-3.5 text-emerald-400" /> Rest Break
+                <Coffee className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Rest Break
               </span>
-              <span className="text-xs font-mono font-bold text-emerald-400">
+              <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
                 {settings.breakDurationMins}m
               </span>
             </div>
@@ -233,9 +233,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <Utensils className="w-3.5 h-3.5 text-amber-400" /> Lunch Meal
+                <Utensils className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Lunch Meal
               </span>
-              <span className="text-xs font-mono font-bold text-amber-400">
+              <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">
                 {settings.lunchBreakMins}m
               </span>
             </div>
@@ -259,7 +259,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         </div>
 
         {/* 20-20-20 Eye Rest Interval */}
-        <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex items-center justify-between">
+        <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
           <div>
             <div className="text-xs font-bold text-[var(--text)]">20-20-20 Eye Rest Interval</div>
             <div className="text-[10px] text-[var(--text-muted)]">
@@ -287,9 +287,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
 
       {/* ── SECTION 2: HYDRATION ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
-        <div className="flex items-center justify-between">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center space-x-2.5">
-            <div className="w-7 h-7 rounded-xl bg-cyan-500/15 text-cyan-400 flex items-center justify-center shadow-xs">
+            <div className="w-7 h-7 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shadow-xs">
               <Droplets className="w-4 h-4" />
             </div>
             <div>
@@ -302,6 +302,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="flex items-center gap-1.5">
             <input
               type="number"
+              aria-label="Daily hydration target in milliliters"
               min="250"
               max="10000"
               step="50"
@@ -310,7 +311,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 const val = parseInt(e.target.value, 10);
                 if (!isNaN(val) && val > 0) updateSetting('waterTargetMl', val);
               }}
-              className="w-20 px-2 py-1 text-xs font-mono font-bold text-center rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-cyan-400 focus:outline-hidden focus:border-cyan-500"
+              className="w-20 px-2 py-1 text-xs font-mono font-bold text-center rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-cyan-700 dark:text-cyan-400 focus:outline-hidden focus:border-cyan-500"
             />
             <span className="text-xs text-[var(--text-muted)] font-semibold">ml</span>
           </div>
@@ -337,7 +338,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 3: NOTIFICATIONS & SOUND ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shadow-xs">
+          <div className="w-7 h-7 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shadow-xs">
             <Volume2 className="w-4 h-4" />
           </div>
           <div>
@@ -447,7 +448,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                     <button
                       type="button"
                       onClick={handleRemoveCustomAudio}
-                      className="p-1 rounded-lg text-rose-400 hover:bg-rose-500/20 cursor-pointer"
+                      className="p-1 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer"
                       title="Remove custom audio"
                     >
                       <Trash2 className="w-3 h-3" />
@@ -596,7 +597,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 5: BREAK HABITS ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shadow-xs">
+          <div className="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shadow-xs">
             <ShieldAlert className="w-4 h-4" />
           </div>
           <div>
@@ -624,10 +625,10 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
 
           {/* EAP Helpline Link (Employee view: link only, no editing) */}
-          <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex items-center justify-between">
+          <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <Heart className="w-3.5 h-3.5 text-rose-400" />
+                <Heart className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
                 Employee Assistance Helpline (EAP)
               </div>
               <div className="text-[10px] text-[var(--text-muted)]">
@@ -641,7 +642,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 href={settings.eapHelplineUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-400 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0"
+                className="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-400 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0"
               >
                 <span>Open Helpline</span>
                 <ExternalLink className="w-3 h-3" />
@@ -652,13 +653,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       </div>
 
       {/* ── SECTION 6: ABOUT ── */}
-      <div className="surface-card p-5 rounded-3xl border border-[var(--border)] space-y-3">
+      <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md">
         <div className="flex items-center space-x-2.5">
           <div className="w-7 h-7 rounded-xl bg-purple-500/15 text-[var(--accent)] flex items-center justify-center">
             <Sparkles className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-sm font-semibold text-[var(--text)]">About PausePulse</h2>
+            <h2 className="text-sm font-black text-[var(--text)]">About PausePulse</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
               Application version and license information
             </p>
@@ -668,7 +669,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
           <div className="p-3 rounded-2xl glass-pill flex items-center justify-between">
             <span className="text-xs text-[var(--text-muted)]">Version</span>
-            <span className="text-xs font-semibold text-[var(--text)] tabular-nums">v2.1</span>
+            <span className="text-xs font-semibold text-[var(--text)] tabular-nums">v1.0.0</span>
           </div>
           <div className="p-3 rounded-2xl glass-pill flex items-center justify-between">
             <span className="text-xs text-[var(--text-muted)]">License</span>

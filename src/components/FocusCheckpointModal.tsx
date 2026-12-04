@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { Bookmark, Sparkles, Check, ArrowRight } from 'lucide-react';
+import React, { useState, useEffect } from 'react';
+import { Bookmark, Check, ArrowRight } from 'lucide-react';
 import { AppTheme } from '../types';
 
 interface FocusCheckpointModalProps {
@@ -18,6 +18,15 @@ export const FocusCheckpointModal: React.FC<FocusCheckpointModalProps> = ({
   const [note, setNote] = useState<string>('');
   const isDark = theme === 'dark';
 
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onSkip();
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [isOpen, onSkip]);
+
   if (!isOpen) return null;
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -31,21 +40,27 @@ export const FocusCheckpointModal: React.FC<FocusCheckpointModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="checkpoint-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onSkip();
+      }}
+      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
+    >
       <div
-        className={`w-full max-w-sm rounded-2xl p-4 shadow-2xl border space-y-4 ${
-          isDark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
-        }`}
+        className="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-3xl p-5 shadow-2xl border border-[var(--border)] glass-modal text-[var(--text)] space-y-4 animate-in zoom-in-95"
       >
         <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-400">
+          <div className="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
             <Bookmark className="w-4 h-4" />
           </div>
           <div>
-            <h2 className="text-xs font-bold tracking-tight flex items-center gap-1.5">
-              Focus Checkpoint <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-semibold border border-emerald-500/30">+10 pts</span>
+            <h2 id="checkpoint-modal-title" className="text-xs font-bold tracking-tight flex items-center gap-1.5 text-[var(--text)]">
+              Focus Checkpoint <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-500/30">+10 pts</span>
             </h2>
-            <p className={`text-[11px] ${isDark ? 'text-slate-400' : 'text-slate-500'}`}>Where are you leaving off before your break?</p>
+            <p className="text-[11px] text-[var(--text-muted)]">Where are you leaving off before your break?</p>
           </div>
         </div>
 

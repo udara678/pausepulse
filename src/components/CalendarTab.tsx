@@ -26,12 +26,12 @@ interface DayNote {
 
 type NoteColor = 'purple' | 'cyan' | 'amber' | 'rose' | 'emerald';
 
-const NOTE_COLORS: { id: NoteColor; label: string; bg: string; border: string; text: string }[] = [
-  { id: 'purple', label: 'Purple', bg: 'bg-purple-500/20',   border: 'border-purple-500/50',  text: 'text-purple-300' },
-  { id: 'cyan',   label: 'Cyan',   bg: 'bg-cyan-500/20',     border: 'border-cyan-500/50',    text: 'text-cyan-300'   },
-  { id: 'amber',  label: 'Amber',  bg: 'bg-amber-500/20',    border: 'border-amber-500/50',   text: 'text-amber-300'  },
-  { id: 'rose',   label: 'Rose',   bg: 'bg-rose-500/20',     border: 'border-rose-500/50',    text: 'text-rose-300'   },
-  { id: 'emerald',label: 'Emerald',bg: 'bg-emerald-500/20',  border: 'border-emerald-500/50', text: 'text-emerald-300'},
+const NOTE_COLORS: { id: NoteColor; label: string; bg: string; border: string; text: string; swatch: string }[] = [
+  { id: 'purple', label: 'Purple', bg: 'bg-purple-500/15 dark:bg-purple-500/20', border: 'border-purple-500/40 dark:border-purple-500/50', text: 'text-purple-950 dark:text-purple-200', swatch: 'bg-purple-500' },
+  { id: 'cyan',   label: 'Cyan',   bg: 'bg-cyan-500/15 dark:bg-cyan-500/20',     border: 'border-cyan-500/40 dark:border-cyan-500/50',     text: 'text-cyan-950 dark:text-cyan-200',     swatch: 'bg-cyan-500'   },
+  { id: 'amber',  label: 'Amber',  bg: 'bg-amber-500/15 dark:bg-amber-500/20',   border: 'border-amber-500/45 dark:border-amber-500/50',   text: 'text-amber-950 dark:text-amber-200',   swatch: 'bg-amber-500'  },
+  { id: 'rose',   label: 'Rose',   bg: 'bg-rose-500/15 dark:bg-rose-500/20',     border: 'border-rose-500/40 dark:border-rose-500/50',     text: 'text-rose-950 dark:text-rose-200',     swatch: 'bg-rose-500'   },
+  { id: 'emerald',label: 'Emerald',bg: 'bg-emerald-500/15 dark:bg-emerald-500/20',border: 'border-emerald-500/40 dark:border-emerald-500/50',text: 'text-emerald-950 dark:text-emerald-200',swatch: 'bg-emerald-500'},
 ];
 
 const STORAGE_KEY = 'pausepulse_calendar_notes';
@@ -240,7 +240,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
             <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
               {formatDate(now)}
               {isManualMode && (
-                <span className="ml-2 text-amber-400 font-bold uppercase tracking-wider text-[9px]">
+                <span className="ml-2 text-amber-600 dark:text-amber-400 font-bold uppercase tracking-wider text-[9px]">
                   ● Manual Override
                 </span>
               )}
@@ -254,7 +254,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
             <button
               type="button"
               onClick={handleResumeAuto}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/10 text-emerald-400 text-xs font-bold hover:bg-emerald-500/20 transition-colors cursor-pointer"
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-500/25 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Resume Auto
@@ -264,6 +264,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
             <AlarmClock className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
             <input
               type="datetime-local"
+              aria-label="Set manual date and time"
               value={manualInput}
               onChange={e => { setManualInput(e.target.value); setManualError(''); }}
               className="px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] text-xs font-mono focus:outline-none focus:border-[var(--accent)] transition-colors"
@@ -278,20 +279,21 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
             </button>
           </div>
           {manualError && (
-            <p className="text-xs text-rose-400 font-medium w-full">{manualError}</p>
+            <p className="text-xs text-rose-600 dark:text-rose-400 font-medium w-full">{manualError}</p>
           )}
         </div>
       </div>
 
       {/* ── Main 2-column layout ─────────────────────────────────────────── */}
-      <div className="flex flex-col lg:flex-row gap-4 items-start">
+      <div className="flex flex-col md:flex-row gap-4 items-start">
 
         {/* ── LEFT: Monthly Calendar ──────────────────────────────────── */}
-        <div className="w-full lg:w-[360px] shrink-0 glass-panel rounded-3xl border border-[var(--border)] p-4 space-y-3">
+        <div className="w-full md:w-[320px] lg:w-[360px] shrink-0 glass-panel rounded-3xl border border-[var(--border)] p-4 space-y-3">
           {/* Month Navigation */}
           <div className="flex items-center justify-between">
             <button
               type="button"
+              aria-label="Previous month"
               onClick={prevMonth}
               className="p-1.5 rounded-xl hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
             >
@@ -304,6 +306,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
             </div>
             <button
               type="button"
+              aria-label="Next month"
               onClick={nextMonth}
               className="p-1.5 rounded-xl hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
             >
@@ -349,7 +352,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                   onClick={() => setSelectedDay(day)}
                   className={`relative flex flex-col items-center justify-center h-9 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                     isSelected
-                      ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-md shadow-purple-500/30 scale-105'
+                      ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-md scale-105'
                       : isTodayDay
                       ? 'border-2 border-[var(--accent)]/60 text-[var(--accent)] bg-[var(--accent)]/10'
                       : 'text-[var(--text)] hover:bg-[var(--surface-2)] hover:scale-105'
@@ -357,10 +360,10 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                 >
                   {day}
                   {hasNotes && !isSelected && (
-                    <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[var(--accent)] opacity-80" />
+                    <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[var(--accent)] opacity-85" />
                   )}
                   {hasNotes && isSelected && (
-                    <span className="absolute bottom-1 w-1 h-1 rounded-full bg-white opacity-80" />
+                    <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[var(--accent-contrast)] opacity-85" />
                   )}
                 </button>
               );
@@ -370,7 +373,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
           {/* Legend */}
           <div className="flex items-center justify-between pt-1 border-t border-[var(--border)]/40">
             <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
-              <span className="w-2 h-2 rounded-full bg-[var(--accent)]/60 inline-block" />
+              <span className="w-2 h-2 rounded-full bg-[var(--accent)]/70 inline-block" />
               Has notes
             </div>
             <div className="flex items-center gap-1.5 text-[10px] text-[var(--text-muted)]">
@@ -381,7 +384,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
         </div>
 
         {/* ── RIGHT: Notes Panel ──────────────────────────────────────── */}
-        <div className="flex-1 min-w-0 space-y-3">
+        <div className="w-full flex-1 min-w-0 space-y-3">
           {/* Panel Header */}
           <div className="glass-panel rounded-3xl border border-[var(--border)] p-4">
             <div className="flex items-center justify-between gap-3">
@@ -433,10 +436,14 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                     <button
                       key={c.id}
                       type="button"
+                      aria-label={`Note color ${c.label}`}
+                      aria-pressed={noteColor === c.id}
                       onClick={() => setNoteColor(c.id)}
                       title={c.label}
-                      className={`w-5 h-5 rounded-full border-2 transition-transform cursor-pointer ${c.bg} ${
-                        noteColor === c.id ? `${c.border} scale-125` : 'border-transparent opacity-60 hover:opacity-100'
+                      className={`w-5 h-5 rounded-full border-2 transition-transform cursor-pointer ${c.swatch} ${
+                        noteColor === c.id
+                          ? 'border-[var(--text)] ring-2 ring-[var(--accent)]/50 scale-125'
+                          : 'border-white/40 opacity-75 hover:opacity-100'
                       }`}
                     />
                   ))}
@@ -540,8 +547,9 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                           <button
                             type="button"
                             onClick={() => handleDeleteNote(note.id)}
-                            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer"
                             title="Delete note"
+                            aria-label="Delete note"
                           >
                             <Trash2 className="w-3 h-3" />
                           </button>

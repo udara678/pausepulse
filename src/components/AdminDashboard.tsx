@@ -359,7 +359,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={handleExportCSV}
             className={`px-3 py-1.5 rounded-xl border flex items-center space-x-1.5 text-xs font-bold transition-all cursor-pointer ${
               userPlan === 'team'
-                ? 'bg-emerald-600/20 text-emerald-400 border-emerald-500/30 hover:bg-emerald-600/30'
+                ? 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/35 hover:bg-emerald-600/25'
                 : 'glass-pill border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-2)]'
             }`}
             title={userPlan === 'team' ? 'Export CSV Wellness Report' : 'Export CSV (Team Plan Feature)'}
@@ -367,20 +367,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <Download className="w-3.5 h-3.5" />
             <span>Export CSV</span>
             {userPlan && userPlan !== 'team' && (
-              <span className="text-[9px] px-1.5 py-0.2 rounded-full bg-amber-500/20 text-amber-400 font-bold ml-1">
+              <span className="text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 font-bold ml-1">
                 🔒 Team
               </span>
             )}
-          </button>
-
-          {/* Sun/Moon Theme Toggle */}
-          <button
-            type="button"
-            onClick={onToggleTheme}
-            className="p-2 rounded-xl border border-[var(--border)] glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] transition-all cursor-pointer"
-            title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          >
-            {isDark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-indigo-600" />}
           </button>
 
           <button
@@ -388,6 +378,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             onClick={fetchHRData}
             className="p-2 rounded-xl border border-[var(--border)] glass-pill text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-all cursor-pointer"
             title="Refresh HR Data"
+            aria-label="Refresh HR Data"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
           </button>
@@ -439,8 +430,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* Active Seats */}
             <div className="glass-2 p-4 rounded-2xl border border-[var(--border)] transition-colors">
               <div className="flex items-center justify-between mb-2">
-                <Users className="w-4 h-4 text-indigo-500" />
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-indigo-500 font-bold border border-indigo-500/20">
+                <Users className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-500/25">
                   {data?.activeSeats} / {data?.totalSeats} Seats
                 </span>
               </div>
@@ -453,12 +444,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* Hydration Avg */}
             <div className="glass-2 p-4 rounded-2xl border border-[var(--border)] transition-colors">
               <div className="flex items-center justify-between mb-2">
-                <Droplets className="w-4 h-4 text-cyan-500" />
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/10 text-cyan-500 font-bold border border-cyan-500/20">
+                <Droplets className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold border border-cyan-500/25">
                   Avg Hydration
                 </span>
               </div>
-              <div className="text-lg font-extrabold font-mono text-cyan-500">{data?.monthlyHydrationAvgMl} ml/day</div>
+              <div className="text-lg font-extrabold font-mono text-cyan-700 dark:text-cyan-400">{data?.monthlyHydrationAvgMl} ml/day</div>
               <div className="text-[11px] font-medium text-[var(--text-muted)]">
                 Company Average Hydration
               </div>
@@ -467,12 +458,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* Breaks Completed */}
             <div className="glass-2 p-4 rounded-2xl border border-[var(--border)] transition-colors">
               <div className="flex items-center justify-between mb-2">
-                <TrendingUp className="w-4 h-4 text-emerald-500" />
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-500 font-bold border border-emerald-500/20">
+                <TrendingUp className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/25">
                   Monthly Total
                 </span>
               </div>
-              <div className="text-lg font-extrabold font-mono text-emerald-500">
+              <div className="text-lg font-extrabold font-mono text-emerald-700 dark:text-emerald-400">
                 {data?.anonymizedStats.totalBreaksCompletedThisMonth}
               </div>
               <div className="text-[11px] font-medium text-[var(--text-muted)]">
@@ -485,7 +476,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center space-x-2">
-                <Award className="w-4 h-4 text-amber-500" />
+                <Award className="w-4 h-4 text-amber-600 dark:text-amber-400" />
                 <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text)]">Company Rewards & Wellness Perks</h3>
               </div>
 
@@ -501,7 +492,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </button>
               ) : (
                 <span className="flex items-center gap-1 text-[11px] font-semibold text-[var(--text-muted)] glass-pill px-2.5 py-1 rounded-lg border border-[var(--border)]">
-                  <Lock className="w-3 h-3 text-amber-400" />
+                  <Lock className="w-3 h-3 text-amber-600 dark:text-amber-400" />
                   <span>HR Managed Only</span>
                 </span>
               )}
@@ -509,8 +500,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             {/* Employee Banner Notice */}
             {userRole === 'EMPLOYEE' && (
-              <div className="mb-3 p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 text-indigo-400 dark:text-indigo-300 text-xs flex items-center gap-2">
-                <Lock className="w-4 h-4 text-indigo-400 shrink-0" />
+              <div className="mb-3 p-3 rounded-2xl bg-indigo-500/10 border border-indigo-500/25 text-indigo-700 dark:text-indigo-300 text-xs flex items-center gap-2">
+                <Lock className="w-4 h-4 text-indigo-600 dark:text-indigo-400 shrink-0" />
                 <span>
                   <strong>Employee Notice:</strong> You are viewing active company perks in read-only mode.
                   Complete breaks and hit hydration targets to earn points towards these perks!
@@ -519,6 +510,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             )}
 
             {/* Rewards Cards List */}
+            {data?.rewardsActive.length === 0 ? (
+              <div className="p-6 rounded-2xl border border-dashed border-[var(--border)] text-center text-xs text-[var(--text-muted)]">
+                No company rewards configured yet. {userRole === 'HR_ADMIN' ? 'Click "Add Reward" above to create one.' : ''}
+              </div>
+            ) : (
             <div className="space-y-2">
               {data?.rewardsActive.map((rew) => (
                 <div
@@ -536,8 +532,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
 
                   <div className="flex items-center space-x-2">
-                    <span className="text-xs font-mono font-bold text-amber-500 bg-amber-500/10 px-2.5 py-1 rounded-lg border border-amber-500/20">
-                      {rew.pointsRequired} pts
+                    <span className="text-xs font-mono font-bold text-amber-700 dark:text-amber-400 bg-amber-500/15 px-2.5 py-1 rounded-lg border border-amber-500/25">
+                      {rew.pointsRequired.toLocaleString()} pts
                     </span>
 
                     {/* Edit and Delete Buttons — ONLY VISIBLE AND ACCESSIBLE TO HR_ADMIN */}
@@ -553,8 +549,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDeleteReward(rew.id, rew.title)}
-                          className="p-1.5 rounded-lg border border-[var(--border)] glass-pill hover:bg-rose-500/20 hover:text-rose-400 text-[var(--text-muted)] transition-colors cursor-pointer"
+                          onClick={() => {
+                            if (window.confirm(`Delete company reward "${rew.title}"?`)) {
+                              handleDeleteReward(rew.id, rew.title);
+                            }
+                          }}
+                          className="p-1.5 rounded-lg border border-[var(--border)] glass-pill hover:bg-rose-500/20 hover:text-rose-600 dark:hover:text-rose-400 text-[var(--text-muted)] transition-colors cursor-pointer"
                           title={`Delete "${rew.title}"`}
                         >
                           <Trash2 className="w-3.5 h-3.5" />
@@ -565,13 +565,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               ))}
             </div>
+            )}
           </div>
 
-          {/* EAP Helpline Configuration (HR Portal Only) */}
+          {/* EAP Helpline Configuration (HR Admin Only) */}
+          {userRole === 'HR_ADMIN' && (
           <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2.5">
-                <div className="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+                <div className="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center">
                   <Heart className="w-4 h-4" />
                 </div>
                 <div>
@@ -581,7 +583,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </p>
                 </div>
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400 font-mono">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-400 font-mono">
                 HR Admin Config
               </span>
             </div>
@@ -618,10 +620,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
             )}
           </div>
+          )}
 
           {/* Privacy Guarantee Notice */}
           <div className="p-3.5 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)] flex items-center space-x-2.5 text-xs text-[var(--text-muted)]">
-            <ShieldCheck className="w-4 h-4 text-emerald-500 shrink-0" />
+            <ShieldCheck className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
             <span>
               <strong>Privacy Guaranteed:</strong> HR Dashboards only show aggregate company health metrics.
               Individual employee logs, keystrokes, and screens are strictly private.
@@ -632,14 +635,24 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* Add / Edit Reward Modal */}
       {showRewardModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="w-full max-w-sm rounded-3xl p-6 space-y-4 border border-[var(--border)] glass-panel shadow-2xl">
+        <div
+          role="dialog"
+          aria-modal="true"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) {
+              setShowRewardModal(false);
+              setEditingReward(null);
+            }
+          }}
+          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in"
+        >
+          <div className="w-full max-w-sm rounded-3xl p-6 space-y-4 border border-[var(--border)] glass-modal shadow-2xl animate-in zoom-in-95">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold flex items-center gap-1.5 text-[var(--text)]">
                 <Sparkles className="w-4 h-4 text-amber-500" />
                 <span>{editingReward ? 'Edit Company Reward' : 'Add New Company Reward'}</span>
               </h3>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/20 text-indigo-400">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-400">
                 HR Admin
               </span>
             </div>
@@ -666,6 +679,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </label>
                 <input
                   type="number"
+                  min={1}
                   placeholder="e.g. 1500"
                   value={rewardPoints}
                   onChange={(e) => setRewardPoints(e.target.value)}
@@ -681,7 +695,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <select
                   value={rewardType}
                   onChange={(e) => setRewardType(e.target.value)}
-                  className="w-full rounded-xl px-3 py-2 text-xs border border-[var(--border)] glass-pill text-[var(--text)] bg-[var(--surface-1)] focus:outline-hidden focus:border-[var(--accent)]"
+                  className="w-full rounded-xl px-3 py-2 text-xs border border-[var(--border)] glass-pill text-[var(--text)] bg-[var(--surface-solid)] focus:outline-hidden focus:border-[var(--accent)]"
                 >
                   <option value="VOUCHER">🎟️ Voucher / Gift Card</option>
                   <option value="PERK">🏖️ Wellness Leave / Day Off</option>

@@ -354,7 +354,7 @@ const StackedBarChart: React.FC<{
                 }} />
               )}
             </div>
-            <span style={{ fontSize: '9px', fontWeight: '700', color: isSel ? '#818cf8' : (isDark ? '#94a3b8' : '#475569'), transition: 'color 0.2s' }}>{d.day}</span>
+            <span style={{ fontSize: '9px', fontWeight: '700', color: isSel ? (isDark ? '#818cf8' : '#4f46e5') : (isDark ? '#94a3b8' : '#475569'), transition: 'color 0.2s' }}>{d.day}</span>
           </button>
         );
       })}
@@ -568,7 +568,10 @@ const MostHelpfulActivities: React.FC<{
   }, []);
 
   const maxCount = Math.max(...activities.map(a => a.count), 1);
-  const actColors = ['#6366f1', '#22d3ee', '#10b981', '#f59e0b', '#a78bfa'];
+  const actColors = isDark
+    ? ['#818cf8', '#22d3ee', '#34d399', '#fbbf24', '#c084fc']
+    : ['#4f46e5', '#0e7490', '#047857', '#b45309', '#7c3aed'];
+  const mutedText = isDark ? '#94a3b8' : '#475569';
 
   return (
     <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%' }}>
@@ -576,14 +579,14 @@ const MostHelpfulActivities: React.FC<{
         <div style={{ marginBottom: '10px' }}>
           <div style={sectionLabelStyle}>Activity Impact</div>
           <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Sparkles size={12} color="#6366f1" /> Most Completed Activities
+            <Sparkles size={12} color="var(--accent)" /> Most Completed Activities
           </div>
         </div>
         {activities.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 0', textAlign: 'center' }}>
-            <Sparkles size={20} color="#6366f1" style={{ opacity: 0.5, marginBottom: '6px' }} />
+            <Sparkles size={20} color="var(--accent)" style={{ opacity: 0.6, marginBottom: '6px' }} />
             <div style={{ fontSize: '11px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>No activities logged yet</div>
-            <div style={{ fontSize: '10px', color: '#64748b', marginTop: '2px', maxWidth: '200px' }}>
+            <div style={{ fontSize: '10px', color: mutedText, marginTop: '2px', maxWidth: '200px' }}>
               Complete micro-break routines in the Breaks hub to see your favorites here.
             </div>
           </div>
@@ -594,14 +597,14 @@ const MostHelpfulActivities: React.FC<{
           return (
             <div key={act.title}>
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
-                <span style={{ fontSize: '10px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>{act.title}</span>
-                <span style={{ fontSize: '9px', fontWeight: 800, color: actColors[i], fontFamily: 'monospace' }}>{act.count}×</span>
+                <span style={{ fontSize: '10px', fontWeight: 700, color: isDark ? '#e2e8f0' : '#1e293b' }}>{act.title}</span>
+                <span style={{ fontSize: '9px', fontWeight: 800, color: actColors[i % actColors.length], fontFamily: 'monospace' }}>{act.count}×</span>
               </div>
-              <div style={{ height: '5px', borderRadius: '99px', background: 'rgba(99,102,241,0.1)', overflow: 'hidden' }}>
+              <div style={{ height: '5px', borderRadius: '99px', background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)', overflow: 'hidden' }}>
                 <div style={{
                   height: '100%', width: `${pct}%`, borderRadius: '99px',
-                  background: `linear-gradient(to right, ${actColors[i]}, ${actColors[i]}99)`,
-                  boxShadow: `0 0 6px ${actColors[i]}50`,
+                  background: `linear-gradient(to right, ${actColors[i % actColors.length]}, ${actColors[i % actColors.length]}aa)`,
+                  boxShadow: `0 0 6px ${actColors[i % actColors.length]}40`,
                   transition: 'width 1s cubic-bezier(0.23, 1, 0.32, 1)'
                 }} />
               </div>
@@ -611,8 +614,8 @@ const MostHelpfulActivities: React.FC<{
           </div>
         )}
       </div>
-      <div style={{ fontSize: '10px', color: '#475569', marginTop: '10px', fontWeight: 600 }}>
-        Total micro-breaks completed: <span style={{ color: '#10b981' }}>{activities.reduce((s, a) => s + a.count, 0)} sessions</span>
+      <div style={{ fontSize: '10px', color: mutedText, marginTop: '10px', fontWeight: 600 }}>
+        Total micro-breaks completed: <span style={{ color: isDark ? '#34d399' : '#047857' }}>{activities.reduce((s, a) => s + a.count, 0)} sessions</span>
       </div>
     </div>
   );
@@ -642,12 +645,14 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
     fontVariantNumeric: 'tabular-nums',
   };
 
+  const mutedColor = isDark ? '#94a3b8' : '#475569';
+
   const sectionLabelStyle: React.CSSProperties = {
     fontSize: '9px',
     fontWeight: 800,
     letterSpacing: '0.12em',
     textTransform: 'uppercase',
-    color: '#6366f1',
+    color: isDark ? '#818cf8' : '#4f46e5',
     marginBottom: '4px',
   };
 
@@ -685,11 +690,11 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
               </span>
             )}
           </h2>
-          <p style={{ fontSize: '11px', color: '#64748b', margin: '2px 0 0', fontWeight: 500 }}>
+          <p style={{ fontSize: '11px', color: mutedColor, margin: '2px 0 0', fontWeight: 500 }}>
             Unified diagnostics calculated automatically from your completed focus sprints, hydration logs, and micro-break activities.
           </p>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: '#64748b' }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: mutedColor }}>
           <Calendar size={13} />
           <span style={{ fontWeight: 700 }}>Last 7 Days</span>
         </div>
@@ -700,26 +705,28 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
         {isLocked && (
           <div style={{
             position: 'absolute', inset: 0, zIndex: 20,
-            backdropFilter: 'blur(10px)', background: 'rgba(2,6,23,0.75)',
-            border: '1px solid rgba(99,102,241,0.3)', borderRadius: '24px',
+            backdropFilter: 'blur(10px)',
+            background: isDark ? 'rgba(2,6,23,0.78)' : 'rgba(248,250,252,0.85)',
+            border: isDark ? '1px solid rgba(99,102,241,0.35)' : '1px solid rgba(79,70,229,0.25)',
+            borderRadius: '24px',
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
             padding: '24px', textAlign: 'center', gap: '12px'
           }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '16px', background: 'rgba(99,102,241,0.2)',
-              border: '1px solid rgba(99,102,241,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: '#818cf8' }}>
+            <div style={{ width: '48px', height: '48px', borderRadius: '16px', background: 'rgba(99,102,241,0.16)',
+              border: '1px solid rgba(99,102,241,0.38)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isDark ? '#818cf8' : '#4f46e5' }}>
               <Lock size={22} />
             </div>
             <div>
-              <h3 style={{ color: '#fff', fontWeight: 900, fontSize: '15px', margin: '0 0 4px' }}>Unlock 7-Day Personal Analytics</h3>
-              <p style={{ color: '#94a3b8', fontSize: '12px', maxWidth: '320px', margin: 0 }}>
-                Radar wellness charts, heatmaps, mood trends, and full interactive dashboards on <strong>Pro ($4.99/mo)</strong>.
+              <h3 style={{ color: isDark ? '#fff' : '#0f172a', fontWeight: 900, fontSize: '15px', margin: '0 0 4px' }}>Unlock 7-Day Personal Analytics</h3>
+              <p style={{ color: mutedColor, fontSize: '12px', maxWidth: '320px', margin: 0 }}>
+                Focus vs. break breakdowns, mood trends, peak performance windows, and activity impact on <strong>Pro ($4.99/mo)</strong>.
               </p>
             </div>
             <button type="button" onClick={onUpgradeClick} style={{
               padding: '10px 24px', borderRadius: '12px', cursor: 'pointer', border: 'none',
-              background: 'linear-gradient(135deg, #6366f1, #22d3ee)', color: '#fff',
+              background: 'linear-gradient(135deg, #6366f1, #0891b2)', color: '#fff',
               fontWeight: 800, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px',
-              boxShadow: '0 0 24px rgba(99,102,241,0.4)'
+              boxShadow: '0 0 24px rgba(99,102,241,0.35)'
             }}>
               <Sparkles size={14} /> Unlock with Pro
             </button>
@@ -760,14 +767,14 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
                   Welcome to Personal Insights
                 </div>
-                <div style={{ fontSize: '11px', color: '#64748b', marginTop: '2px' }}>
+                <div style={{ fontSize: '11px', color: mutedColor, marginTop: '2px' }}>
                   Complete your first focus session or mindful break on Home to start tracking your daily trends.
                 </div>
               </div>
             </div>
           )}
 
-          {/* 1. 4 KPI CARDS: Deep work, breaks x/y, water vs goal, streak */}
+          {/* 1. 4 KPI CARDS: Deep work, breaks done, water vs goal, streak */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
             {[
               {
@@ -775,17 +782,19 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 label: 'Deep Work',
                 value: stats && stats.activeMinutes > 0 ? `${Math.round(stats.activeMinutes / 60 * 10) / 10}h` : `${weeklyFocusHrsDisplay}h`,
                 badge: '+14%',
-                badgeColor: isDark ? '#10b981' : '#059669',
+                badgeColor: isDark ? '#34d399' : '#047857',
               },
               {
-                icon: <Coffee size={14} color={isDark ? '#10b981' : '#059669'} />,
-                label: 'Breaks x/y',
+                icon: <Coffee size={14} color={isDark ? '#34d399' : '#047857'} />,
+                label: 'Breaks Completed',
                 value: stats ? `${stats.breaksCompleted}/${stats.breaksTarget || 8}` : '39/40',
-                badge: `${breakAdherence}% adherence`,
-                badgeColor: isDark ? '#10b981' : '#059669',
+                badge: stats
+                  ? `${Math.min(100, Math.round((stats.breaksCompleted / (stats.breaksTarget || 8)) * 100))}% today`
+                  : `${breakAdherence}% adherence`,
+                badgeColor: isDark ? '#34d399' : '#047857',
               },
               {
-                icon: <Droplets size={14} color={isDark ? '#22d3ee' : '#0891b2'} />,
+                icon: <Droplets size={14} color={isDark ? '#22d3ee' : '#0e7490'} />,
                 label: 'Water vs Goal',
                 value: stats
                   ? `${Math.floor(stats.waterIntakeMl / 250)}/${Math.round(stats.waterTargetMl / 250)} glasses`
@@ -793,14 +802,14 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 badge: (stats ? stats.waterIntakeMl >= stats.waterTargetMl : avgWaterVal >= 2000)
                   ? 'Goal ✓'
                   : `${Math.round(((stats ? stats.waterIntakeMl : avgWaterVal) / (stats ? stats.waterTargetMl : 2000)) * 100)}%`,
-                badgeColor: isDark ? '#22d3ee' : '#0891b2',
+                badgeColor: isDark ? '#22d3ee' : '#0e7490',
               },
               {
-                icon: <Flame size={14} color={isDark ? '#f59e0b' : '#d97706'} />,
+                icon: <Flame size={14} color={isDark ? '#fbbf24' : '#b45309'} />,
                 label: 'Daily Streak',
                 value: stats ? `${stats.streakDays} days` : '5 days',
                 badge: 'Active 🔥',
-                badgeColor: isDark ? '#f59e0b' : '#d97706',
+                badgeColor: isDark ? '#fbbf24' : '#b45309',
               },
             ].map((kpi, i) => (
               <div key={i} style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '6px' }}>
@@ -853,7 +862,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                     <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
                       Daily Emotional Rhythm
                     </div>
-                    <p style={{ fontSize: '10px', color: '#64748b', margin: '2px 0 0' }}>
+                    <p style={{ fontSize: '10px', color: mutedColor, margin: '2px 0 0' }}>
                       Tracks logged emotional states from check-ins (1 = Low to 5 = Great)
                     </p>
                   </div>
@@ -865,8 +874,8 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 </div>
                 <MoodChart data={WEEKLY_DATA} isDark={isDark} />
               </div>
-              <div style={{ fontSize: '10px', color: '#475569', marginTop: '6px', fontWeight: 600 }}>
-                Average mood this week: <span style={{ color: '#a78bfa' }}>Good (4/5)</span>
+              <div style={{ fontSize: '10px', color: mutedColor, marginTop: '6px', fontWeight: 600 }}>
+                Average mood this week: <span style={{ color: isDark ? '#c084fc' : '#6d28d9' }}>Good (4/5)</span>
               </div>
             </div>
           </div>
@@ -883,29 +892,29 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                       Best Focus Time
                     </div>
                   </div>
-                  <span style={{ fontSize: '10px', color: '#475569', fontWeight: 600 }}>Time of day distribution</span>
+                  <span style={{ fontSize: '10px', color: mutedColor, fontWeight: 600 }}>Time of day distribution</span>
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {[
-                    { icon: <Sunrise size={12} color={isDark ? '#f59e0b' : '#d97706'} />, label: 'Morning', sub: formatTimeRange(8, 12), pct: 48, color: isDark ? '#f59e0b' : '#d97706' },
+                    { icon: <Sunrise size={12} color={isDark ? '#fbbf24' : '#b45309'} />, label: 'Morning', sub: formatTimeRange(8, 12), pct: 48, color: isDark ? '#fbbf24' : '#b45309' },
                     { icon: <Sun size={12} color={isDark ? '#818cf8' : '#4f46e5'} />, label: 'Afternoon', sub: formatTimeRange(13, 17), pct: 36, color: isDark ? '#818cf8' : '#4f46e5' },
-                    { icon: <Moon size={12} color={isDark ? '#10b981' : '#059669'} />, label: 'Evening', sub: formatTimeRange(18, 21), pct: 16, color: isDark ? '#10b981' : '#059669' },
+                    { icon: <Moon size={12} color={isDark ? '#34d399' : '#047857'} />, label: 'Evening', sub: formatTimeRange(18, 21), pct: 16, color: isDark ? '#34d399' : '#047857' },
                   ].map(row => (
                     <div key={row.label}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 700, color: isDark ? '#e2e8f0' : '#1e293b' }}>
                           {row.icon} {row.label}
-                          <span style={{ fontWeight: 500, color: '#475569' }}>({row.sub})</span>
+                          <span style={{ fontWeight: 500, color: mutedColor }}>({row.sub})</span>
                         </div>
                         <span style={{ fontSize: '11px', fontWeight: 800, color: row.color, fontFamily: 'monospace' }}>
                           {row.pct}% of deep work
                         </span>
                       </div>
-                      <div style={{ height: '7px', borderRadius: '99px', background: 'rgba(99,102,241,0.1)', overflow: 'hidden' }}>
+                      <div style={{ height: '7px', borderRadius: '99px', background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)', overflow: 'hidden' }}>
                         <div style={{
                           height: '100%', width: `${row.pct}%`, borderRadius: '99px',
                           background: `linear-gradient(to right, ${row.color}, ${row.color}aa)`,
-                          boxShadow: `0 0 8px ${row.color}60`,
+                          boxShadow: `0 0 8px ${row.color}50`,
                           transition: 'width 1s cubic-bezier(0.23, 1, 0.32, 1)'
                         }} />
                       </div>
@@ -913,8 +922,8 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                   ))}
                 </div>
               </div>
-              <div style={{ fontSize: '10px', color: '#475569', marginTop: '10px', fontWeight: 600 }}>
-                Optimal sprint window: <span style={{ color: '#f59e0b' }}>Morning ({formatTimeRange(8, 12)})</span>
+              <div style={{ fontSize: '10px', color: mutedColor, marginTop: '10px', fontWeight: 600 }}>
+                Optimal sprint window: <span style={{ color: isDark ? '#fbbf24' : '#b45309' }}>Morning ({formatTimeRange(8, 12)})</span>
               </div>
             </div>
 

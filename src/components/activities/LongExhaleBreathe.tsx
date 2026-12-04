@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Wind, CheckCircle2, Play, Pause } from 'lucide-react';
+import { CheckCircle2, Play, Pause, RotateCcw } from 'lucide-react';
 import { AppTheme } from '../../types';
 
 interface LongExhaleBreatheProps {
@@ -99,12 +99,14 @@ export const LongExhaleBreathe: React.FC<LongExhaleBreatheProps> = ({ onComplete
       </div>
 
       {/* Breathing Animated Circle */}
-      <div className="relative w-44 h-44 mx-auto flex items-center justify-center">
+      <div className="relative w-36 h-36 mx-auto my-4 flex items-center justify-center">
         <div
           className={`absolute inset-0 rounded-full border-4 transition-all ease-in-out ${
-            phase === 'INHALE'
-              ? 'scale-125 bg-cyan-500/20 border-cyan-400 shadow-2xl shadow-cyan-500/50 duration-[4000ms]'
-              : 'scale-70 bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/30 duration-[6000ms]'
+            !isRunning
+              ? 'scale-100 bg-cyan-500/15 border-cyan-500/60 duration-300'
+              : phase === 'INHALE'
+              ? 'scale-115 bg-cyan-500/20 border-cyan-500 dark:border-cyan-400 shadow-2xl shadow-cyan-500/40 duration-[4000ms]'
+              : 'scale-75 bg-emerald-500/20 border-emerald-500 dark:border-emerald-400 shadow-lg shadow-emerald-500/30 duration-[6000ms]'
           }`}
         />
         <div className="text-center z-10">
@@ -118,14 +120,29 @@ export const LongExhaleBreathe: React.FC<LongExhaleBreatheProps> = ({ onComplete
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={() => setIsRunning(!isRunning)}
-        className="px-4 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-2)] transition-all flex items-center gap-1.5 mx-auto cursor-pointer"
-      >
-        {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-        <span>{isRunning ? 'Pause' : 'Resume'}</span>
-      </button>
+      <div className="flex items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={() => setIsRunning(!isRunning)}
+          className="px-4 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-2)] transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          {isRunning ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
+          <span>{isRunning ? 'Pause' : 'Resume'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setIsRunning(false);
+            setPhase('INHALE');
+            setSeconds(4);
+            setCycles(0);
+          }}
+          className="px-3.5 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <RotateCcw className="w-3.5 h-3.5" />
+          <span>Reset</span>
+        </button>
+      </div>
     </div>
   );
 };

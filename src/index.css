@@ -17,6 +17,7 @@
   --text-muted: #94a3b8;
   --border: rgba(255, 255, 255, 0.10);
   --border-subtle: rgba(255, 255, 255, 0.06);
+  --track-bg: rgba(255, 255, 255, 0.12);
 
   /* Single Brand Accent (Purple/Fuchsia) */
   --accent: #8b5cf6;
@@ -49,6 +50,7 @@
   --text-muted: #475569;     /* Slate-600: > 5.5:1 contrast, WCAG AA pass */
   --border: rgba(15, 23, 42, 0.10);
   --border-subtle: rgba(15, 23, 42, 0.06);
+  --track-bg: rgba(15, 23, 42, 0.13);
 
   /* Single Brand Accent */
   --accent: #7c3aed;
@@ -77,12 +79,28 @@
 }
 
 @layer base {
+  html,
+  html[data-theme="dark"],
+  .theme-dark {
+    color-scheme: dark;
+  }
+
+  html[data-theme="light"],
+  .theme-light {
+    color-scheme: light;
+  }
+
   body {
     user-select: none;
     -webkit-user-select: none;
     background-color: var(--bg);
     color: var(--text);
     font-family: 'Inter Variable', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  select option {
+    background-color: var(--surface-solid);
+    color: var(--text);
   }
 
   /* Universal tabular numerals for all timers, badges, stats, and numbers */
@@ -103,119 +121,144 @@
 
 /* ══════════════════════════════════════════════════════════
    3-TIER REUSABLE LIQUID GLASS SYSTEM & READING SURFACES
+   Wrapped in @layer components so Tailwind v4 utilities override cleanly
    ══════════════════════════════════════════════════════════ */
+@layer components {
+  /* Tier 1: Floating Shell Navigation (Sidebar, Header) */
+  .glass-1 {
+    background: rgba(18, 14, 34, 0.65);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
+      0 4px 20px -2px rgba(0, 0, 0, 0.30);
+  }
 
-/* Micro-noise texture simulation via SVG pattern to eliminate color banding */
-.glass-noise {
-  background-image: radial-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 0);
-  background-size: 24px 24px;
+  [data-theme="light"] .glass-1,
+  .theme-light .glass-1 {
+    background: rgba(255, 255, 255, 0.84);
+    backdrop-filter: blur(16px) saturate(160%);
+    -webkit-backdrop-filter: blur(16px) saturate(160%);
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.90),
+      0 4px 16px -2px rgba(0, 0, 0, 0.06);
+  }
+
+  /* Tier 2: Floating Action Panels (Timer Island, Controls, Popovers, Floating Bars) */
+  .glass-2,
+  .glass-panel {
+    background: rgba(20, 16, 38, 0.68);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0 0 rgba(0, 0, 0, 0.25),
+      0 8px 32px -4px rgba(0, 0, 0, 0.40);
+  }
+
+  [data-theme="light"] .glass-2,
+  [data-theme="light"] .glass-panel,
+  .theme-light .glass-2,
+  .theme-light .glass-panel {
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    border: 1px solid rgba(15, 23, 42, 0.10);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
+      inset 0 -1px 0 0 rgba(0, 0, 0, 0.04),
+      0 8px 28px -4px rgba(0, 0, 0, 0.07);
+  }
+
+  /* Tier 2 Sub-element: Glass Pills (Nested inside panels or floating pills) */
+  .glass-pill {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
+  }
+
+  [data-theme="light"] .glass-pill,
+  .theme-light .glass-pill {
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(15, 23, 42, 0.11);
+    box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.80);
+  }
+
+  /* Tier 3: Modals & Dialogs (Maximum Elevation & Focus) */
+  .glass-3,
+  .glass-modal {
+    background: rgba(14, 11, 28, 0.90);
+    backdrop-filter: blur(32px) saturate(190%);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.30),
+      0 24px 64px -12px rgba(0, 0, 0, 0.65);
+  }
+
+  [data-theme="light"] .glass-3,
+  [data-theme="light"] .glass-modal,
+  .theme-light .glass-3,
+  .theme-light .glass-modal {
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(32px) saturate(190%);
+    -webkit-backdrop-filter: blur(32px) saturate(190%);
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 1),
+      0 24px 60px -12px rgba(0, 0, 0, 0.14);
+  }
+
+  /* Reading Surface Cards (High legibility for Charts, Forms, Analytics, HR Tables) */
+  .surface-card {
+    background: var(--surface-card);
+    border: 1px solid var(--border);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
+      0 4px 16px -2px rgba(0, 0, 0, 0.25);
+  }
+
+  [data-theme="light"] .surface-card,
+  .theme-light .surface-card {
+    background: #ffffff;
+    border: 1px solid rgba(15, 23, 42, 0.09);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
+      0 2px 10px -2px rgba(0, 0, 0, 0.04);
+  }
 }
 
-/* Tier 1: Floating Shell Navigation (Sidebar, Header) */
-.glass-1 {
-  background: rgba(18, 14, 34, 0.65);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.16),
-    0 4px 20px -2px rgba(0, 0, 0, 0.30);
+/* Native subtle UI animations (replaces missing tailwindcss-animate) */
+@keyframes ppFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes ppZoomIn {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+@keyframes ppSlideDown {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
-[data-theme="light"] .glass-1,
-.theme-light .glass-1 {
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(16px) saturate(160%);
-  -webkit-backdrop-filter: blur(16px) saturate(160%);
-  border: 1px solid rgba(15, 23, 42, 0.08);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.90),
-    0 4px 16px -2px rgba(0, 0, 0, 0.06);
-}
-
-/* Tier 2: Floating Action Panels (Timer Island, Controls, Popovers, Floating Bars) */
-.glass-2,
-.glass-panel {
-  background: rgba(20, 16, 38, 0.68);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.25),
-    0 8px 32px -4px rgba(0, 0, 0, 0.40);
-}
-
-[data-theme="light"] .glass-2,
-[data-theme="light"] .glass-panel,
-.theme-light .glass-2,
-.theme-light .glass-panel {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(24px) saturate(180%);
-  -webkit-backdrop-filter: blur(24px) saturate(180%);
-  border: 1px solid rgba(15, 23, 42, 0.10);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.95),
-    inset 0 -1px 0 0 rgba(0, 0, 0, 0.04),
-    0 8px 28px -4px rgba(0, 0, 0, 0.07);
-}
-
-/* Tier 2 Sub-element: Glass Pills (Nested inside panels or floating pills) */
-.glass-pill {
-  background: rgba(255, 255, 255, 0.05);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.12);
-}
-
-[data-theme="light"] .glass-pill,
-.theme-light .glass-pill {
-  background: rgba(255, 255, 255, 0.70);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(15, 23, 42, 0.10);
-  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.80);
-}
-
-/* Tier 3: Modals & Dialogs (Maximum Elevation & Focus) */
-.glass-3,
-.glass-modal {
-  background: rgba(14, 11, 28, 0.88);
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.30),
-    0 24px 64px -12px rgba(0, 0, 0, 0.65);
-}
-
-[data-theme="light"] .glass-3,
-[data-theme="light"] .glass-modal {
-  background: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(32px) saturate(190%);
-  -webkit-backdrop-filter: blur(32px) saturate(190%);
-  border: 1px solid rgba(255, 255, 255, 0.80);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 1),
-    0 24px 60px -12px rgba(0, 0, 0, 0.12);
-}
-
-/* Reading Surface Cards (High legibility for Charts, Forms, Analytics, HR Tables) */
-.surface-card {
-  background: var(--surface-card);
-  border: 1px solid var(--border);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.06),
-    0 4px 16px -2px rgba(0, 0, 0, 0.25);
-}
-
-[data-theme="light"] .surface-card {
-  background: #ffffff;
-  border: 1px solid rgba(15, 23, 42, 0.09);
-  box-shadow:
-    inset 0 1px 0 0 rgba(255, 255, 255, 0.8),
-    0 2px 10px -2px rgba(0, 0, 0, 0.04);
+@layer utilities {
+  .animate-in.fade-in {
+    animation: ppFadeIn 180ms ease-out both;
+  }
+  .animate-in.zoom-in-95 {
+    animation: ppZoomIn 180ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+  .animate-in.slide-in-from-top {
+    animation: ppSlideDown 200ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
 }
 
 /* Accessibility: Reduced Transparency Fallback */
@@ -246,6 +289,14 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #64748b;
 }
+[data-theme="light"] ::-webkit-scrollbar-thumb,
+.theme-light ::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.22);
+}
+[data-theme="light"] ::-webkit-scrollbar-thumb:hover,
+.theme-light ::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.38);
+}
 
 /* ThreeUI Energy Orb Shader Frame */
 .shader-frame {
@@ -257,7 +308,8 @@
 }
 
 /* Light Mode Background: Daytime ambient sky matching the chosen color */
-[data-theme="light"] .energy-orb {
+[data-theme="light"] .energy-orb,
+.theme-light .energy-orb {
   background: var(--sky-gradient) !important;
 }
 
@@ -270,33 +322,33 @@ html[data-theme="light"] body {
   background-attachment: fixed;
 }
 
-[data-theme="light"] .energy-orb .energy-orb__stars {
+[data-theme="light"] .energy-orb .energy-orb__stars,
+.theme-light .energy-orb .energy-orb__stars {
   display: none !important;
 }
 
-[data-theme="light"] .energy-orb .energy-orb__shader {
-  filter: brightness(1.12) saturate(0.85);
-  opacity: 0.8 !important;
+[data-theme="light"] .energy-orb .energy-orb__shader,
+.theme-light .energy-orb .energy-orb__shader {
+  filter: brightness(1.06) saturate(0.88);
+  opacity: 0.78 !important;
   mix-blend-mode: multiply;
 }
 
-/* High contrast text helpers */
-[data-theme="light"] .text-slate-400 {
-  color: #475569 !important;
-}
-[data-theme="light"] .text-slate-500 {
-  color: #334155 !important;
-}
-
-
-/* ── Phase 4: Global orb per-page transitions ─── */
-/* Reduced motion: disable all orb transitions and animations */
+/* Reduced motion: disable transitions and animations both for OS preference and app toggle */
 @media (prefers-reduced-motion: reduce) {
   .shader-frame,
   .shader-frame * {
     animation: none !important;
     transition: none !important;
   }
+}
+
+[data-reduce-motion="true"] *,
+[data-reduce-motion="true"] *::before,
+[data-reduce-motion="true"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
 }
 
 

@@ -179,9 +179,11 @@ export function getDynamicThemeTokens(hueDeg: number, saturation = 1.0, isDark =
     };
   } else {
     // Light theme: dynamically derive a gentle daytime ambient tint from the chosen hue!
-    const dr = Math.round(r * 0.85);
-    const dg = Math.round(g * 0.85);
-    const db = Math.round(b * 0.85);
+    const dr = Math.round(r * 0.78);
+    const dg = Math.round(g * 0.78);
+    const db = Math.round(b * 0.78);
+    const lightPerceivedLum = (0.299 * dr + 0.587 * dg + 0.114 * db) / 255;
+    const lightAccentContrast = lightPerceivedLum > 0.56 ? '#090812' : '#ffffff';
 
     // Dynamic background wash matching the active orb color (~8% tint into crisp white):
     const bgR = Math.round(255 - (255 - r) * 0.08);
@@ -194,7 +196,7 @@ export function getDynamicThemeTokens(hueDeg: number, saturation = 1.0, isDark =
 
     return {
       accent: `rgb(${dr}, ${dg}, ${db})`,
-      accentContrast: '#ffffff',
+      accentContrast: lightAccentContrast,
       accentGlow: `rgba(${dr}, ${dg}, ${db}, 0.40)`,
       border: `rgba(${r}, ${g}, ${b}, 0.22)`,
       focus: `rgb(${dr}, ${dg}, ${db})`,
@@ -223,6 +225,12 @@ interface BackgroundColorMixerProps {
   className?: string;
 }
 
+function rgbWithAlpha(rgbStr: string, alpha: number): string {
+  const m = rgbStr.match(/rgb\((\d+),\s*(\d+),\s*(\d+)\)/);
+  if (!m) return rgbStr;
+  return `rgba(${m[1]}, ${m[2]}, ${m[3]}, ${alpha})`;
+}
+
 export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
   hue,
   saturation,
@@ -235,7 +243,9 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
   const [isExpanded, setIsExpanded] = useState<boolean>(true);
   const [showAdvanced, setShowAdvanced] = useState<boolean>(false);
 
+  const isLight = theme === 'light';
   const currentColorRgb = getOrbColorPreview(hue, saturation);
+  const displayAccentColor = isLight ? 'var(--accent)' : currentColorRgb;
   const matchingPreset = SUITABLE_COLOR_PRESETS.find(p => Math.abs(p.hue - hue) <= 10);
   const activeColorName = matchingPreset ? matchingPreset.name : `Custom (${Math.round(hue)}°)`;
 
@@ -264,7 +274,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
     <div
       className={`w-full glass-panel rounded-2xl p-3 border border-[var(--border)] shadow-lg backdrop-blur-xl transition-all duration-300 ${className}`}
       style={{
-        boxShadow: `0 8px 32px -8px ${currentColorRgb}33, 0 0 0 1px ${currentColorRgb}22`,
+        boxShadow: `0 8px 32px -8px ${rgbWithAlpha(currentColorRgb, 0.2)}, 0 0 0 1px ${rgbWithAlpha(currentColorRgb, 0.14)}`,
       }}
     >
       {/* ── Header Row ── */}
@@ -273,9 +283,9 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
           <div
             className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-300 shadow-sm"
             style={{
-              backgroundColor: `${currentColorRgb}25`,
-              color: currentColorRgb,
-              boxShadow: `0 0 12px ${currentColorRgb}66`,
+              backgroundColor: rgbWithAlpha(currentColorRgb, 0.16),
+              color: displayAccentColor,
+              boxShadow: `0 0 12px ${rgbWithAlpha(currentColorRgb, 0.35)}`,
             }}
           >
             <Palette className="w-3.5 h-3.5" />
@@ -288,9 +298,9 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
             <span
               className="text-[10px] font-extrabold px-2 py-0.5 rounded-full border transition-all duration-300 flex items-center gap-1 shrink-0"
               style={{
-                backgroundColor: `${currentColorRgb}20`,
-                borderColor: `${currentColorRgb}50`,
-                color: currentColorRgb,
+                backgroundColor: rgbWithAlpha(currentColorRgb, isLight ? 0.14 : 0.16),
+                borderColor: rgbWithAlpha(currentColorRgb, 0.38),
+                color: isLight ? 'var(--text)' : currentColorRgb,
               }}
             >
               <span
@@ -355,7 +365,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
                     key={preset.id}
                     type="button"
                     onClick={() => handleSelectPreset(preset)}
-                    className={`group relative p-1 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer ${
+                    className={`group relative p-1 rounded-xl border flex flex-col items-center justify-center transition-all cursor-pointer ${
                       isSelected
                         ? 'bg-[var(--surface-2)] shadow-xs scale-105 ring-1'
                         : 'hover:bg-[var(--surface-2)]/60 hover:scale-102 opacity-80 hover:opacity-100'
@@ -388,6 +398,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
             <div className="relative flex items-center">
               <input
                 type="range"
+                aria-label="Orb ambient hue"
                 min="0"
                 max="360"
                 step="1"
@@ -398,7 +409,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
                   ['--hue-thumb-color' as string]: currentColorRgb,
                   background:
                     'linear-gradient(to right, rgb(122,112,255) 0%, rgb(215,70,235) 12%, rgb(239,68,68) 25%, rgb(245,158,11) 39%, rgb(132,204,22) 50%, rgb(16,185,129) 61%, rgb(6,182,212) 75%, rgb(59,130,246) 88%, rgb(122,112,255) 100%)',
-                  boxShadow: `0 0 12px ${currentColorRgb}44 inset`,
+                  boxShadow: `0 0 12px ${rgbWithAlpha(currentColorRgb, 0.27)} inset`,
                 }}
               />
             </div>
@@ -414,12 +425,13 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
                 </div>
                 <input
                   type="range"
+                  aria-label="Orb glow intensity"
                   min="0.5"
                   max="1.8"
                   step="0.1"
                   value={glow}
                   onChange={(e) => onChange({ glow: parseFloat(e.target.value) })}
-                  className="w-full h-1.5 bg-[var(--surface-2)] rounded-lg appearance-none cursor-pointer accent-[var(--accent)]"
+                  className="w-full h-1.5 bg-[var(--track-bg)] rounded-lg appearance-none cursor-pointer accent-[var(--accent)]"
                 />
               </div>
 
@@ -430,12 +442,13 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
                 </div>
                 <input
                   type="range"
+                  aria-label="Orb color saturation"
                   min="0.3"
                   max="1.8"
                   step="0.1"
                   value={saturation}
                   onChange={(e) => onChange({ saturation: parseFloat(e.target.value) })}
-                  className="w-full h-1.5 bg-[var(--surface-2)] rounded-lg appearance-none cursor-pointer accent-[var(--accent)]"
+                  className="w-full h-1.5 bg-[var(--track-bg)] rounded-lg appearance-none cursor-pointer accent-[var(--accent)]"
                 />
               </div>
             </div>

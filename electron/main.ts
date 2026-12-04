@@ -9,8 +9,8 @@ const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
 
 function createWindow() {
   mainWindow = new BrowserWindow({
-    width: 980,
-    height: 680,
+    width: 1120,
+    height: 740,
     minWidth: 860,
     minHeight: 600,
     show: false,
@@ -132,6 +132,14 @@ app.whenReady().then(() => {
   });
 
   ipcMain.on('window-minimize', () => mainWindow?.minimize());
+  ipcMain.on('window-maximize', () => {
+    if (!mainWindow) return;
+    if (mainWindow.isMaximized()) {
+      mainWindow.unmaximize();
+    } else {
+      mainWindow.maximize();
+    }
+  });
   ipcMain.on('window-hide', () => mainWindow?.hide());
   ipcMain.on('window-close', () => mainWindow?.hide());
 

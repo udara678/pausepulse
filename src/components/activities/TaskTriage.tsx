@@ -23,18 +23,18 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
 
   return (
     <div
-      className="flex flex-col gap-6 p-6 rounded-2xl"
-      style={{ background: 'var(--surface)', color: 'var(--text)' }}
+      className="flex flex-col gap-6 py-1"
+      style={{ color: 'var(--text)' }}
     >
       {/* ── STAGE: LIST ── */}
       {stage === 'list' && (
         <>
           <div className="flex flex-col gap-1">
             <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
-              🧠 Brain Dump
+              📋 List Your Tasks
             </h2>
             <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              Dump your open tasks — one per line
+              List your open tasks — one per line — then pick your #1 priority
             </p>
           </div>
 
@@ -59,9 +59,10 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
               {!canContinue && tasks.length > 0 && ' · add at least 2'}
             </span>
             <button
+              type="button"
               disabled={!canContinue}
               onClick={() => setStage('pick')}
-              className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 px-5 py-2 rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
               style={{
                 background: canContinue ? 'var(--accent)' : 'var(--surface-2)',
                 color: canContinue ? 'var(--accent-contrast)' : 'var(--text-muted)',
@@ -90,11 +91,12 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
             {tasks.map((task, i) => (
               <li key={i}>
                 <button
+                  type="button"
                   onClick={() => {
                     setPicked(task);
                     setStage('focus');
                   }}
-                  className="w-full text-left px-5 py-4 rounded-xl text-sm font-medium transition-all"
+                  className="w-full text-left px-5 py-4 rounded-xl text-sm font-medium transition-all cursor-pointer break-words"
                   style={{
                     background: 'var(--surface-2)',
                     color: 'var(--text)',
@@ -147,7 +149,7 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
             }}
           >
             <Sparkles size={28} style={{ color: 'var(--accent)' }} />
-            <p className="text-2xl font-black leading-snug" style={{ color: 'var(--text)' }}>
+            <p className="text-2xl font-black leading-snug break-words max-w-full" style={{ color: 'var(--text)' }}>
               {picked}
             </p>
           </div>

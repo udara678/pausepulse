@@ -39,6 +39,8 @@ import {
   Palette,
   Gift,
   Coffee,
+  Minus,
+  Square,
 } from 'lucide-react';
 import { DeskStretch } from './components/activities/DeskStretch';
 import { EyeRest } from './components/activities/EyeRest';
@@ -180,12 +182,12 @@ class TabErrorBoundary extends React.Component<TabErrorBoundaryProps, TabErrorBo
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-8 max-w-md mx-auto my-12 rounded-3xl border border-rose-500/30 bg-purple-950/40 backdrop-blur-xl text-center space-y-4 shadow-2xl">
-          <div className="w-12 h-12 rounded-2xl bg-rose-500/20 text-rose-400 flex items-center justify-center mx-auto text-xl font-bold">
+        <div className="p-8 max-w-md mx-auto my-12 rounded-3xl border border-rose-500/35 glass-modal text-center space-y-4 shadow-2xl">
+          <div className="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto text-xl font-bold">
             ⚠️
           </div>
-          <h3 className="text-base font-bold text-white">Temporary Render Error</h3>
-          <p className="text-xs text-rose-300/80 font-mono">
+          <h3 className="text-base font-bold text-[var(--text)]">Temporary Render Error</h3>
+          <p className="text-xs text-rose-700 dark:text-rose-300 font-mono">
             {this.state.error?.message || 'Component failed to mount'}
           </p>
           <button
@@ -194,7 +196,7 @@ class TabErrorBoundary extends React.Component<TabErrorBoundaryProps, TabErrorBo
               this.setState({ hasError: false });
               this.props.onReset();
             }}
-            className="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold shadow-lg shadow-violet-500/25 cursor-pointer"
+            className="px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg cursor-pointer"
           >
             Return to Focus Timer
           </button>
@@ -1178,7 +1180,7 @@ export default function App() {
         </button>
 
         {/* Center: Live Running Timer Pill */}
-        <div className="titlebar-drag hidden md:flex items-center">
+        <div className="hidden sm:flex items-center">
           <div className="px-4 py-1 rounded-full text-xs font-medium flex items-center space-x-2 border glass-pill">
             <div className={`w-2 h-2 rounded-full ${isAnyRunning ? 'bg-[var(--success)] animate-pulse' : 'bg-[var(--warning)]'}`} />
             <span className="text-[var(--text)] tabular-nums">
@@ -1193,31 +1195,33 @@ export default function App() {
           </div>
         </div>
 
-        {/* Right: Plan Badge Pill + Action Controls */}
+        {/* Right: Plan Badge Pill + Action Controls + Electron Window Controls */}
         <div className="flex items-center space-x-2 titlebar-nodrag">
-          {/* Plan Badge Pill - hidden for team or enterprise users */}
-          {userPlan !== 'team' && (
-            <button
-              type="button"
-              onClick={() => openUpgradeModal()}
-              className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
-                userPlan === 'pro'
-                  ? 'bg-[var(--accent)]/15 border-[var(--border)] text-[var(--accent)] hover:bg-[var(--accent)]/25'
-                  : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-500 hover:bg-emerald-500/25'
-              }`}
-              title="Click to view plan features or simulate tiers"
-            >
-              {userPlan === 'pro' ? (
-                <Zap className="w-3.5 h-3.5 fill-indigo-400 text-indigo-400" />
-              ) : (
-                <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-              )}
-              <span className="uppercase text-[10px] tracking-wider">
-                {userPlan === 'pro' ? 'Pro Monthly' : 'Free Trial'}
-              </span>
-              <ArrowUpRight className="w-3 h-3 opacity-60" />
-            </button>
-          )}
+          {/* Plan Badge Pill */}
+          <button
+            type="button"
+            onClick={() => openUpgradeModal()}
+            className={`flex items-center space-x-1.5 px-2.5 py-1 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
+              userPlan === 'team'
+                ? 'bg-amber-500/15 border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/25'
+                : userPlan === 'pro'
+                ? 'bg-[var(--accent)]/15 border-[var(--border)] text-[var(--accent)] hover:bg-[var(--accent)]/25'
+                : 'bg-emerald-500/15 border-emerald-500/40 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/25'
+            }`}
+            title="Click to view plan features or switch plans"
+          >
+            {userPlan === 'team' ? (
+              <Crown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+            ) : userPlan === 'pro' ? (
+              <Zap className="w-3.5 h-3.5 fill-indigo-500 dark:fill-indigo-400 text-indigo-600 dark:text-indigo-400" />
+            ) : (
+              <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            )}
+            <span className="uppercase text-[10px] tracking-wider">
+              {userPlan === 'team' ? 'Team Plan' : userPlan === 'pro' ? 'Pro Monthly' : 'Free Trial'}
+            </span>
+            <ArrowUpRight className="w-3 h-3 opacity-60" />
+          </button>
 
           {/* Light / Dark Mode Toggle Button */}
           <button
@@ -1240,7 +1244,7 @@ export default function App() {
             onClick={handleToggleSilentMode}
             className={`p-1.5 rounded-lg border transition-colors cursor-pointer flex items-center justify-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] ${
               !settings.soundEnabled
-                ? 'border-rose-500/40 bg-rose-500/15 text-rose-500 hover:bg-rose-500/25'
+                ? 'border-rose-500/40 bg-rose-500/15 text-rose-600 dark:text-rose-400 hover:bg-rose-500/25'
                 : 'border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'
             }`}
             title={settings.soundEnabled ? 'Sound is Enabled — Click for Silent Mode' : 'Silent Mode is Active (Muted) — Click to enable sound'}
@@ -1249,9 +1253,42 @@ export default function App() {
             {settings.soundEnabled ? (
               <Volume2 className="w-3.5 h-3.5" />
             ) : (
-              <VolumeX className="w-3.5 h-3.5 text-rose-500" />
+              <VolumeX className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
             )}
           </button>
+
+          {/* Desktop Frameless Window Controls (Electron only) */}
+          {typeof window !== 'undefined' && window.electronAPI && (
+            <div className="flex items-center space-x-1 pl-2 ml-1 border-l border-[var(--border)]">
+              <button
+                type="button"
+                onClick={() => window.electronAPI?.minimizeWindow()}
+                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+                title="Minimize window"
+                aria-label="Minimize window"
+              >
+                <Minus className="w-3.5 h-3.5" />
+              </button>
+              <button
+                type="button"
+                onClick={() => window.electronAPI?.toggleMaximizeWindow?.()}
+                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+                title="Maximize or restore window"
+                aria-label="Maximize or restore window"
+              >
+                <Square className="w-3 h-3" />
+              </button>
+              <button
+                type="button"
+                onClick={() => window.electronAPI?.closeWindow()}
+                className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-white hover:bg-rose-500 transition-colors cursor-pointer"
+                title="Hide to system tray"
+                aria-label="Close window to tray"
+              >
+                <X className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          )}
         </div>
       </header>
 
@@ -1368,7 +1405,7 @@ export default function App() {
                         cy="80"
                         r={circleRadius}
                         fill="none"
-                        stroke="rgba(255, 255, 255, 0.08)"
+                        stroke="var(--track-bg)"
                         strokeWidth="7"
                       />
                       {/* Draining progress ring */}
@@ -1514,16 +1551,27 @@ export default function App() {
 
                   {/* Streak */}
                   <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] text-center shadow-md">
-                    <div className="text-xl font-bold tabular-nums text-amber-400">🔥 {stats.streakDays}d</div>
+                    <div className="text-xl font-bold tabular-nums text-amber-600 dark:text-amber-400">🔥 {stats.streakDays}d</div>
                     <div className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">Day streak</div>
                   </div>
                 </div>
               </div>
             )}
 
-{/* TAB 2: HYDRATION */}
+          {/* TAB 2: HYDRATION */}
           {activeTab === 'HYDRATION' && (
-            <div className="max-w-xl mx-auto space-y-4">
+            <div className="relative z-10 max-w-xl mx-auto space-y-4">
+              <div className="flex items-center justify-between">
+                <button
+                  type="button"
+                  onClick={() => setActiveTab('HOME')}
+                  className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Back to Home</span>
+                </button>
+                <span className="text-xs font-bold text-[var(--accent)] font-mono">+20 pts per log</span>
+              </div>
               <HydrationCard
                 currentMl={stats.waterIntakeMl}
                 targetMl={stats.waterTargetMl}
@@ -1596,9 +1644,9 @@ export default function App() {
                       Center (orb area): 100% unobstructed view of 3D Energy Orb with lightweight recovery HUD
                       Right Wing (blank area): Mental & Focus recovery routines
                   */}
-                  <div className="flex flex-col lg:flex-row items-stretch lg:items-start justify-between gap-4 lg:gap-6">
+                  <div className="flex flex-col md:flex-row items-stretch md:items-start justify-between gap-4 lg:gap-6">
                     {/* LEFT WING: Core Guided Hubs + Physical routines */}
-                    <div className="w-full lg:w-[320px] xl:w-[360px] shrink-0 space-y-4">
+                    <div className="w-full md:w-[250px] lg:w-[300px] xl:w-[350px] shrink-0 space-y-4">
                       {/* Section 1: Core Guided Hubs */}
                       <div className="space-y-2">
                         <div className="flex items-center justify-between px-1">
@@ -1615,14 +1663,14 @@ export default function App() {
                             onClick={() => setActiveTab('MOOD')}
                             className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-pink-500/60 hover:bg-pink-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
                           >
-                            <div className="w-9 h-9 rounded-xl bg-pink-500/15 border border-pink-500/30 text-pink-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            <div className="w-9 h-9 rounded-xl bg-pink-500/15 border border-pink-500/30 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                               <Smile className="w-4 h-4" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <h3 className="text-xs font-bold text-[var(--text)]">Mood Check-in</h3>
-                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-pink-500/15 text-pink-400 shrink-0">
-                                  +10 pts
+                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-pink-500/15 text-pink-700 dark:text-pink-400 shrink-0">
+                                  +30 pts
                                 </span>
                               </div>
                               <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
@@ -1636,13 +1684,13 @@ export default function App() {
                             onClick={() => setActiveTab('BREATHING')}
                             className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-cyan-500/60 hover:bg-cyan-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
                           >
-                            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                               <Heart className="w-4 h-4" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <h3 className="text-xs font-bold text-[var(--text)]">Guided Breathing</h3>
-                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-400 shrink-0">
+                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 shrink-0">
                                   +30 pts
                                 </span>
                               </div>
@@ -1657,14 +1705,21 @@ export default function App() {
                             onClick={() => setActiveTab('GAMES')}
                             className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-amber-500/60 hover:bg-amber-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
                           >
-                            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
+                            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
                               <Gamepad2 className="w-4 h-4" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
-                                <h3 className="text-xs font-bold text-[var(--text)]">Unwind Mini-Game</h3>
-                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-400 shrink-0">
-                                  +20 pts
+                                <h3 className="text-xs font-bold text-[var(--text)] flex items-center gap-1">
+                                  <span>Unwind Mini-Game</span>
+                                  {!PLAN_LIMITS[userPlan].bubbleGame && (
+                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-400">
+                                      PRO
+                                    </span>
+                                  )}
+                                </h3>
+                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0">
+                                  +30 pts
                                 </span>
                               </div>
                               <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
@@ -1716,10 +1771,10 @@ export default function App() {
                     </div>
 
                     {/* CENTER: Pure unobstructed space displaying 3D Energy Orb animation without text overlays */}
-                    <div className="hidden lg:block flex-1 min-h-[360px] sm:min-h-[440px] pointer-events-none" />
+                    <div className="hidden md:block flex-1 min-w-[180px] min-h-[340px] sm:min-h-[420px] pointer-events-none" />
 
                     {/* RIGHT WING: Mental & Focus Reset */}
-                    <div className="w-full lg:w-[320px] xl:w-[360px] shrink-0 space-y-2">
+                    <div className="w-full md:w-[250px] lg:w-[300px] xl:w-[350px] shrink-0 space-y-2">
                       <div className="flex items-center justify-between px-1">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
                           <Target className="w-3.5 h-3.5 text-[var(--accent)]" />
@@ -1819,14 +1874,16 @@ export default function App() {
                 {/* 3 Step Indicator Pills */}
                 <div className="grid grid-cols-3 gap-2">
                   {[
-                    { id: 'INHALE', label: '1. Inhale (4s)', color: 'border-cyan-500 text-cyan-400 bg-cyan-500/20' },
-                    { id: 'HOLD', label: '2. Hold (4s)', color: 'border-indigo-500 text-indigo-400 bg-indigo-500/20' },
-                    { id: 'EXHALE', label: '3. Exhale (4s)', color: 'border-emerald-500 text-emerald-400 bg-emerald-500/20' },
+                    { id: 'INHALE', label: '1. Inhale (4s)', color: 'border-cyan-500 text-cyan-700 dark:text-cyan-400 bg-cyan-500/15' },
+                    { id: 'HOLD', label: '2. Hold (4s)', color: 'border-indigo-500 text-indigo-700 dark:text-indigo-400 bg-indigo-500/15' },
+                    { id: 'EXHALE', label: '3. Exhale (4s)', color: 'border-emerald-500 text-emerald-700 dark:text-emerald-400 bg-emerald-500/15' },
                   ].map((s) => (
                     <div
                       key={s.id}
-                      className={`py-2 rounded-xl border text-xs font-bold transition-all ${
-                        breathPhase === s.id ? `${s.color} shadow-lg scale-105 font-black` : 'border-[var(--border)] text-[var(--text-muted)] glass-pill'
+                      className={`py-2 px-1 rounded-xl border text-[11px] sm:text-xs font-bold transition-all ${
+                        isBreathingActive && breathPhase === s.id
+                          ? `${s.color} shadow-lg scale-105 font-black`
+                          : 'border-[var(--border)] text-[var(--text-muted)] glass-pill'
                       }`}
                     >
                       {s.label}
@@ -1835,14 +1892,16 @@ export default function App() {
                 </div>
 
                 {/* Animated Breathing Circle */}
-                <div className="relative w-44 h-44 mx-auto flex items-center justify-center">
+                <div className="relative w-40 h-40 mx-auto my-5 flex items-center justify-center">
                   <div
                     className={`absolute inset-0 rounded-full border-4 transition-all ease-in-out ${
-                      breathPhase === 'INHALE'
-                        ? 'scale-125 bg-cyan-500/20 border-cyan-400 shadow-2xl shadow-cyan-500/50 duration-[4000ms]'
+                      !isBreathingActive
+                        ? 'scale-100 bg-cyan-500/15 border-cyan-500/60 duration-300'
+                        : breathPhase === 'INHALE'
+                        ? 'scale-115 bg-cyan-500/20 border-cyan-500 dark:border-cyan-400 shadow-2xl shadow-cyan-500/40 duration-[4000ms]'
                         : breathPhase === 'HOLD'
-                        ? 'scale-125 bg-indigo-500/25 border-indigo-400 shadow-2xl shadow-indigo-500/50 duration-[1000ms]'
-                        : 'scale-70 bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/30 duration-[4000ms]'
+                        ? 'scale-115 bg-indigo-500/25 border-indigo-500 dark:border-indigo-400 shadow-2xl shadow-indigo-500/40 duration-[1000ms]'
+                        : 'scale-75 bg-emerald-500/20 border-emerald-500 dark:border-emerald-400 shadow-lg shadow-emerald-500/30 duration-[4000ms]'
                     }`}
                   />
                   <div className="text-center z-10">
@@ -1854,11 +1913,11 @@ export default function App() {
                 </div>
 
                 {/* Controls */}
-                <div className="flex items-center justify-center space-x-3">
+                <div className="flex flex-wrap items-center justify-center gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={() => setIsBreathingActive(!isBreathingActive)}
-                    className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/30 transition-all cursor-pointer flex items-center space-x-1.5"
+                    className="px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg transition-all cursor-pointer flex items-center space-x-1.5"
                   >
                     {isBreathingActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
                     <span>{isBreathingActive ? 'Pause Breathing' : 'Start Guided Breathing'}</span>
@@ -1960,17 +2019,18 @@ export default function App() {
           {/* TAB 7: REWARDS & ACHIEVEMENTS */}
           {(activeTab === 'REWARDS' || activeTab === 'ACHIEVEMENTS') && (
             <div className="relative z-10 max-w-2xl mx-auto space-y-5">
-              {/* Top: Gamification Tiers & Daily Health Level */}
+              {/* Top: Gamification Tiers & Lifetime Health Level */}
               <GamificationPoints
                 points={stats.points}
                 breaksCompleted={stats.breaksCompleted}
                 activeMinutes={stats.activeMinutes}
                 theme={effectiveTheme}
+                userPlan={userPlan}
               />
 
               {/* Bottom: Company Rewards & Wellness Perks */}
               <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <h3 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
                       <Gift className="w-4 h-4 text-[var(--accent)]" />
@@ -1980,7 +2040,7 @@ export default function App() {
                       Earn wellness points through focus sessions, hydration, and breaks to unlock employer-sponsored perks.
                     </p>
                   </div>
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
+                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 shrink-0">
                     {stats.points.toLocaleString()} pts available
                   </span>
                 </div>
@@ -2016,7 +2076,7 @@ export default function App() {
                         </div>
 
                         <div className="space-y-1.5 mt-3">
-                          <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--surface-2)]">
+                          <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--track-bg)]">
                             <div
                               className={`h-full transition-all duration-500 ${isUnlocked ? 'bg-[var(--accent)]' : 'bg-[var(--text-muted)]/50'}`}
                               style={{ width: `${progress}%` }}
@@ -2116,13 +2176,21 @@ export default function App() {
            CONFIRMATION DIALOG: Switch Active Mode
          ═══════════════════════════════════════════════ */}
       {confirmSwitch && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-          <div className="glass-panel p-6 rounded-3xl max-w-md w-full shadow-2xl space-y-4 border border-[var(--border)]">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="switch-timer-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) handleCancelSwitch();
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in"
+        >
+          <div className="glass-modal p-6 rounded-3xl max-w-md w-full shadow-2xl space-y-4 border border-[var(--border)] animate-in zoom-in-95">
             <div className="w-12 h-12 rounded-2xl bg-[var(--accent)]/20 border border-[var(--accent)]/30 text-[var(--accent)] flex items-center justify-center mx-auto">
               <Clock className="w-6 h-6" />
             </div>
             <div className="text-center space-y-2">
-              <h3 className="text-base font-bold text-[var(--text)]">Switch Active Timer?</h3>
+              <h3 id="switch-timer-title" className="text-base font-bold text-[var(--text)]">Switch Active Timer?</h3>
               <p className="text-sm text-[var(--text-muted)]">
                 Pause {confirmSwitch.currentMode === 'FOCUS' ? 'Focus' : confirmSwitch.currentMode === 'BREAK' ? 'Break' : 'Lunch'} and start {confirmSwitch.newMode === 'FOCUS' ? 'Focus' : confirmSwitch.newMode === 'BREAK' ? 'Break' : 'Lunch'}?
               </p>

@@ -1,8 +1,9 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { Palette, CalendarDays } from 'lucide-react';
 import {
   House,
   Coffee,
+  CalendarBlank,
+  Palette,
   ChartLine,
   Gift,
   Gear,
@@ -83,13 +84,13 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
     {
       id: 'CALENDAR' as ActiveNavTab,
       label: 'Calendar',
-      icon: (props: any) => <CalendarDays size={props.size || 20} className={props.className} />,
+      icon: CalendarBlank,
       isActive: activeTab === 'CALENDAR',
     },
     {
       id: 'BACKGROUND_COLOR' as ActiveNavTab,
       label: 'Orb Mixer',
-      icon: (props: any) => <Palette size={props.size || 20} className={props.className} />,
+      icon: Palette,
       isActive: activeTab === 'BACKGROUND_COLOR',
     },
     {
@@ -117,7 +118,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
         aria-label="Sidebar Navigation"
       >
       {/* ── Top Section: Collapse Toggle & Main Navigation ── */}
-      <div className="flex flex-col flex-1 p-2 space-y-1">
+      <div className="flex flex-col flex-1 min-h-0 overflow-y-auto overflow-x-visible p-2 space-y-1">
         {/* Toggle Collapse Button */}
         <div className={`flex items-center pb-2 mb-1 border-b border-[var(--border)] ${isExpanded ? 'justify-between px-2' : 'justify-center'}`}>
           {isExpanded && (
@@ -242,7 +243,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                   <span>Level {levelInfo.level} · {levelInfo.name}</span>
                   <span className="text-[11px] font-mono text-[var(--accent)]">{points.toLocaleString()} pts</span>
                 </div>
-                <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--surface-2)]">
+                <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--track-bg)]">
                   <div
                     className="h-full bg-[var(--accent)] transition-all duration-300"
                     style={{ width: `${levelInfo.percent}%` }}

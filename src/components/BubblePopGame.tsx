@@ -282,7 +282,6 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
   };
 
   const progress      = Math.min(1, gameScore / CLAIM_THRESHOLD);
-  const poppedCount   = bubbles.filter(b => b.popped).length;
   const claimReady    = gameScore >= CLAIM_THRESHOLD && !gameSessionClaimed;
 
   // CSS keyframe bodies are injected once; animation props set per-bubble inline.
@@ -381,13 +380,14 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
           <RotateCcw size={12} /> New Wave
         </button>
 
-        <span style={{ fontSize: '0.68rem', color: isDark ? '#475569' : '#9ca3af', fontFamily: 'monospace' }}>
-          {poppedCount} popped
+        <span style={{ fontSize: '0.72rem', color: isDark ? '#94a3b8' : '#475569', fontFamily: 'monospace', fontWeight: 700 }}>
+          {gameScore}/{CLAIM_THRESHOLD} pts
         </span>
 
         <button
-          disabled={!claimReady && !(gameSessionClaimed)}
-          onClick={!gameSessionClaimed ? onClaimPoints : undefined}
+          type="button"
+          disabled={!claimReady || gameSessionClaimed}
+          onClick={claimReady && !gameSessionClaimed ? onClaimPoints : undefined}
           style={{
             display: 'flex', alignItems: 'center', gap: '0.35rem',
             padding: '0.45rem 0.9rem',
@@ -395,9 +395,9 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
             fontSize: '0.73rem', fontWeight: 800, cursor: claimReady ? 'pointer' : 'not-allowed',
             transition: 'all .3s',
             ...(gameSessionClaimed ? {
-              background: 'rgba(16,185,129,.1)',
-              color: '#10b981',
-              border: '1px solid rgba(16,185,129,.28)',
+              background: 'rgba(16,185,129,.12)',
+              color: isDark ? '#34d399' : '#047857',
+              border: '1px solid rgba(16,185,129,.35)',
             } : claimReady ? {
               background: 'linear-gradient(135deg,#7c3aed,#a855f7)',
               color: '#fff',
@@ -405,9 +405,9 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
               boxShadow: '0 0 22px rgba(124,58,237,.55)',
               animation: 'ppClaimPulse 1.5s ease-in-out infinite',
             } : {
-              background: isDark ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.04)',
-              color: isDark ? '#334155' : '#cbd5e1',
-              border: `1px solid ${isDark ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.07)'}`,
+              background: isDark ? 'rgba(255,255,255,.06)' : 'rgba(15,23,42,.06)',
+              color: isDark ? '#94a3b8' : '#475569',
+              border: `1px solid ${isDark ? 'rgba(255,255,255,.12)' : 'rgba(15,23,42,.15)'}`,
             }),
           }}
         >
@@ -453,8 +453,11 @@ const BubbleButton: React.FC<{
 
   return (
     <button
+      type="button"
+      aria-label="Pop stress-relief bubble"
       onClick={e => onPop(bubble, e)}
       disabled={bubble.popped}
+      className="focus-visible:ring-2 focus-visible:ring-white"
       style={{
         position: 'absolute',
         left: `calc(${bubble.x}% - ${half}px)`,
@@ -462,7 +465,7 @@ const BubbleButton: React.FC<{
         width:  bubble.size,
         height: bubble.size,
         borderRadius: '50%',
-        border: 'none', padding: 0, outline: 'none',
+        border: 'none', padding: 0,
         cursor: bubble.popped ? 'default' : 'pointer',
         background: bubble.color.base,
         boxShadow: bubble.popped

@@ -75,12 +75,8 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
 
   return (
     <div
-      style={{
-        background: "var(--surface)",
-        color: "var(--text)",
-        border: "1px solid var(--border)",
-      }}
-      className="rounded-2xl p-6 flex flex-col gap-5 max-w-sm mx-auto shadow-md"
+      style={{ color: "var(--text)" }}
+      className="py-2 px-1 flex flex-col gap-5 max-w-sm mx-auto"
     >
       {/* Header */}
       <div className="flex items-center gap-2">
@@ -109,7 +105,7 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
               cy={70}
               r={RADIUS}
               fill="none"
-              stroke="var(--surface-2)"
+              stroke="var(--track-bg)"
               strokeWidth={10}
             />
             {/* Progress arc */}

@@ -18,9 +18,9 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
   size = 'md',
 }) => {
   const isSm = size === 'sm';
-  const widthClass = isSm ? 'w-8 h-4.5' : 'w-11 h-6';
+  const widthClass = isSm ? 'w-9 h-5' : 'w-11 h-6';
   const thumbSize = isSm ? 'w-3.5 h-3.5' : 'w-4.5 h-4.5';
-  const translateClass = isSm ? 'translate-x-3.5' : 'translate-x-5';
+  const translateClass = isSm ? 'translate-x-4' : 'translate-x-5';
 
   return (
     <button
@@ -31,7 +31,7 @@ export const ToggleSwitch: React.FC<ToggleSwitchProps> = ({
       id={id}
       disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
-      className={`relative inline-flex shrink-0 items-center rounded-full p-0.5 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 toggle-switch-track ${widthClass} ${
+      className={`relative inline-flex shrink-0 items-center rounded-full p-0.5 cursor-pointer focus:outline-hidden focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--surface-solid)] toggle-switch-track ${widthClass} ${
         checked ? 'is-checked' : ''
       } ${disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
     >

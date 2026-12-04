@@ -297,9 +297,9 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
   return (
     <div className="relative z-10 max-w-2xl mx-auto space-y-4">
       {/* Header */}
-      <div className="flex items-center justify-between">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 className="text-lg font-black tracking-tight text-[var(--text)] flex items-center gap-2">
+          <h2 className="text-lg font-black tracking-tight text-[var(--text)] flex flex-wrap items-center gap-2">
             How are you feeling right now?
             {!hasFullAccess && (
               <span className="text-[10px] px-2 py-0.5 rounded-full bg-[var(--accent)]/20 text-[var(--accent)] border border-[var(--accent)]/30 font-semibold">
@@ -315,7 +315,7 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
           <button
             type="button"
             onClick={() => onOpenUpgrade('Full Mood Coach (9 Moods)')}
-            className="text-xs font-bold text-[var(--accent)] hover:opacity-80 flex items-center gap-1 cursor-pointer transition-opacity"
+            className="text-xs font-bold text-[var(--accent)] hover:opacity-80 flex items-center gap-1 cursor-pointer transition-opacity shrink-0"
           >
             <Sparkles className="w-3.5 h-3.5" />
             Unlock All 9
@@ -324,7 +324,7 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
       </div>
 
       {/* 9-Mood Grid */}
-      <div className="grid grid-cols-3 gap-2.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
         {MOODS_CONFIG.map((mood) => {
           const isFree = FREE_MOODS.includes(mood.id);
           const isLocked = !isFree && !hasFullAccess;
@@ -384,41 +384,61 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
 };
 
 // ─── EAP SUPPORT MODAL ────────────────────────────────────────────────────────
-const EAPModal: React.FC<{ url?: string; onClose: () => void }> = ({ url, onClose }) => (
-  <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in">
-    <div className="glass-panel p-6 rounded-3xl max-w-sm w-full shadow-2xl border border-[var(--border)] space-y-4">
-      <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-500 flex items-center justify-center mx-auto">
-        <LifeBuoy className="w-6 h-6" />
+const EAPModal: React.FC<{ url?: string; onClose: () => void }> = ({ url, onClose }) => {
+  React.useEffect(() => {
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [onClose]);
+
+  const safeUrl = url && /^https?:\/\//i.test(url.trim()) ? url.trim() : undefined;
+
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="eap-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in"
+    >
+      <div className="glass-modal p-6 rounded-3xl max-w-sm w-full shadow-2xl border border-[var(--border)] space-y-4 animate-in zoom-in-95">
+        <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
+          <LifeBuoy className="w-6 h-6" />
+        </div>
+        <div className="text-center space-y-2">
+          <h3 id="eap-modal-title" className="text-sm font-bold text-[var(--text)]">Need More Support?</h3>
+          <p className="text-xs text-[var(--text-muted)] leading-relaxed">
+            If you're experiencing persistent stress, burnout, or mental health challenges,
+            please reach out to a professional. You deserve support.
+          </p>
+          {safeUrl ? (
+            <a
+              href={safeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg transition-all mt-2"
+            >
+              <ExternalLink className="w-3.5 h-3.5" />
+              Open Helpline / EAP
+            </a>
+          ) : (
+            <div className="text-[10px] text-[var(--text-muted)] italic mt-1">
+              Ask your HR Administrator to configure the company EAP helpline URL in the HR Portal.
+            </div>
+          )}
+        </div>
+        <button
+          type="button"
+          onClick={onClose}
+          className="w-full py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+        >
+          Close
+        </button>
       </div>
-      <div className="text-center space-y-2">
-        <h3 className="text-sm font-bold text-[var(--text)]">Need More Support?</h3>
-        <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-          If you're experiencing persistent stress, burnout, or mental health challenges,
-          please reach out to a professional. You deserve support.
-        </p>
-        {url ? (
-          <a
-            href={url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg transition-all mt-2"
-          >
-            <ExternalLink className="w-3.5 h-3.5" />
-            Open Helpline / EAP
-          </a>
-        ) : (
-          <div className="text-[10px] text-[var(--text-muted)] italic mt-1">
-            Your EAP/helpline URL can be configured in Settings.
-          </div>
-        )}
-      </div>
-      <button
-        type="button"
-        onClick={onClose}
-        className="w-full py-2.5 rounded-xl border border-[var(--border)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
-      >
-        Close
-      </button>
     </div>
-  </div>
-);
+  );
+};

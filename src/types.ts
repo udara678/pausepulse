@@ -115,11 +115,12 @@ declare global {
   interface Window {
     electronAPI?: {
       getIdleTime: () => Promise<number>;
-      sendNotification: (title: string, body: string, icon?: string) => Promise<boolean>;
+      sendNotification: (title: string, body: string, icon?: string, silent?: boolean) => Promise<boolean>;
       minimizeWindow: () => void;
+      toggleMaximizeWindow?: () => void;
       hideWindow: () => void;
       closeWindow: () => void;
-      onIdleStateChange: (callback: (data: { idleTime: number; isIdle: boolean }) => void) => void;
+      onIdleStateChange: (callback: (data: { idleTime: number; isIdle: boolean }) => void) => (() => void) | void;
     };
   }
 }

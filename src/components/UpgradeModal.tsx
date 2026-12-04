@@ -1,5 +1,5 @@
-import React from 'react';
-import { X, Sparkles, Check, Crown, ExternalLink, ShieldCheck, Zap } from 'lucide-react';
+import React, { useEffect } from 'react';
+import { X, Check, Crown, Zap } from 'lucide-react';
 import { AppTheme, UserPlan } from '../types';
 
 interface UpgradeModalProps {
@@ -19,40 +19,54 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   onClose,
   onSelectPlan,
 }) => {
+  useEffect(() => {
+    if (!isOpen) return;
+    const handleKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', handleKey);
+    return () => document.removeEventListener('keydown', handleKey);
+  }, [isOpen, onClose]);
+
   if (!isOpen) return null;
 
   const isDark = theme === 'dark';
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="upgrade-modal-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) onClose();
+      }}
+      className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in duration-200"
+    >
       <div
-        className={`w-full max-w-lg rounded-3xl p-6 shadow-2xl border space-y-5 relative ${
-          isDark ? 'bg-slate-900 border-slate-800 text-slate-100' : 'bg-white border-slate-200 text-slate-900'
-        }`}
+        className="w-full max-w-lg max-h-[90vh] overflow-y-auto rounded-3xl p-6 shadow-2xl border border-[var(--border)] glass-modal text-[var(--text)] space-y-5 relative animate-in zoom-in-95"
       >
         {/* Close Button */}
         <button
           type="button"
           onClick={onClose}
-          className={`absolute top-5 right-5 p-1.5 rounded-xl border transition-colors cursor-pointer ${
-            isDark ? 'border-slate-800 text-slate-400 hover:text-white hover:bg-slate-800' : 'border-slate-200 text-slate-500 hover:bg-slate-100'
-          }`}
+          aria-label="Close upgrade dialog"
+          className="absolute top-5 right-5 p-1.5 rounded-xl border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Header */}
         <div className="text-center space-y-1.5 pt-1">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 border border-indigo-500/30 flex items-center justify-center mx-auto text-indigo-400 mb-2">
-            <Crown className="w-6 h-6 text-amber-400 fill-amber-400" />
+          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 border border-indigo-500/30 flex items-center justify-center mx-auto mb-2">
+            <Crown className="w-6 h-6 text-amber-500 dark:text-amber-400 fill-amber-500 dark:fill-amber-400" />
           </div>
-          <h2 className="text-lg font-black tracking-tight flex items-center justify-center gap-2">
+          <h2 id="upgrade-modal-title" className="text-lg font-black tracking-tight flex items-center justify-center gap-2 text-[var(--text)]">
             <span>Upgrade PausePulse</span>
-            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-400 border border-amber-500/30">
+            <span className="text-[10px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-400 border border-amber-500/30">
               Premium Tier
             </span>
           </h2>
-          <p className="text-xs text-slate-400 max-w-sm mx-auto">
+          <p className="text-xs text-[var(--text-muted)] max-w-sm mx-auto">
             {targetFeature
               ? `"${targetFeature}" is available on Pro or Team plans.`
               : 'Unlock full ergonomic health tools, 7-day analytics, and team HR portals.'}
@@ -73,29 +87,29 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           >
             <div className="space-y-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Individual</span>
-                <div className="text-base font-extrabold text-white">Pro Monthly</div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-600 dark:text-indigo-400">Individual</span>
+                <div className="text-base font-extrabold text-[var(--text)]">Pro Monthly</div>
                 <div className="flex items-baseline gap-1 mt-1">
-                  <span className="text-2xl font-black text-indigo-400 font-mono">$4.99</span>
-                  <span className="text-xs text-slate-400">/month</span>
+                  <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">$4.99</span>
+                  <span className="text-xs text-[var(--text-muted)]">/month</span>
                 </div>
               </div>
 
-              <ul className="text-xs space-y-1.5 text-slate-300">
+              <ul className={`text-xs space-y-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                  <span>Full Mood Coach (all 6 moods)</span>
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <span>Full Mood Coach (all 9 moods)</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>Personal 7-Day Analytics</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>All 4 Gamification Tiers</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>Bubble Pop Stress Game</span>
                 </li>
               </ul>
@@ -110,7 +124,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                 }}
                 className={`w-full py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPlan === 'pro'
-                    ? 'bg-indigo-600/30 text-indigo-300 border border-indigo-500/40'
+                    ? 'bg-indigo-600/15 text-indigo-700 dark:text-indigo-300 border border-indigo-500/40'
                     : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-md shadow-indigo-500/25 active:scale-95'
                 }`}
               >
@@ -135,29 +149,29 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
             <div className="space-y-3">
               <div>
-                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-400">Team & Enterprise</span>
-                <div className="text-base font-extrabold text-white">Pro Yearly & Team</div>
+                <span className="text-[10px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400">Team & Enterprise</span>
+                <div className="text-base font-extrabold text-[var(--text)]">Pro Yearly & Team</div>
                 <div className="flex items-baseline gap-1 mt-1">
-                  <span className="text-2xl font-black text-amber-400 font-mono">$39</span>
-                  <span className="text-xs text-slate-400">/year</span>
+                  <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">$39</span>
+                  <span className="text-xs text-[var(--text-muted)]">/year</span>
                 </div>
               </div>
 
-              <ul className="text-xs space-y-1.5 text-slate-300">
+              <ul className={`text-xs space-y-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />
-                  <span className="font-semibold text-white">Everything in Pro Monthly</span>
+                  <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <span className="font-semibold text-[var(--text)]">Everything in Pro Monthly</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>HR Corporate Portal & Seats</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>Company Wellness Metrics</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                  <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>Export CSV / Reports</span>
                 </li>
               </ul>
@@ -172,7 +186,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                 }}
                 className={`w-full py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   currentPlan === 'team'
-                    ? 'bg-amber-600/30 text-amber-300 border border-amber-500/40'
+                    ? 'bg-amber-600/15 text-amber-800 dark:text-amber-300 border border-amber-500/40'
                     : 'bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white shadow-md shadow-indigo-500/25 active:scale-95'
                 }`}
               >
@@ -184,13 +198,13 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
         {/* Demo / Portfolio Tier Simulator Footer */}
         <div
-          className={`p-3 rounded-2xl border flex items-center justify-between text-xs ${
-            isDark ? 'bg-slate-950/80 border-slate-800 text-slate-400' : 'bg-slate-100 border-slate-200 text-slate-600'
+          className={`p-3 rounded-2xl border flex flex-wrap items-center justify-between gap-2 text-xs ${
+            isDark ? 'bg-slate-950/80 border-slate-800 text-slate-300' : 'bg-slate-100 border-slate-200 text-slate-700'
           }`}
         >
           <div className="flex items-center gap-1.5">
-            <Zap className="w-4 h-4 text-amber-400" />
-            <span className="font-semibold text-white">Portfolio Plan Simulator:</span>
+            <Zap className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+            <span className="font-semibold text-[var(--text)]">Plan Preview Switcher:</span>
           </div>
 
           <div className="flex items-center space-x-1.5">
@@ -206,8 +220,8 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                   currentPlan === p
                     ? 'bg-indigo-600 text-white shadow-xs'
                     : isDark
-                    ? 'bg-slate-800 text-slate-400 hover:text-white'
-                    : 'bg-white text-slate-600 hover:bg-slate-200'
+                    ? 'bg-slate-800 text-slate-300 hover:text-white'
+                    : 'bg-white text-slate-700 border border-slate-200 hover:bg-slate-200'
                 }`}
               >
                 {p}
