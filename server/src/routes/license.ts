@@ -1,10 +1,9 @@
 import express from 'express';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '../lib/prisma';
 import { licenseLimiter } from '../middleware/rateLimiter';
 import { validateBody, VerifyLicenseDTOSchema } from '../middleware/validate';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 
 router.use(licenseLimiter);
 
@@ -25,7 +24,6 @@ router.post(
           email: true,
           expiresAt: true,
           activatedAt: true,
-          // Intentionally omitting internal fields like id, stripeSessionId, etc.
         },
       });
 

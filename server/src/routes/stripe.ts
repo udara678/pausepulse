@@ -2,13 +2,12 @@ import express from 'express';
 import Stripe from 'stripe';
 import { v4 as uuidv4 } from 'uuid';
 import { Resend } from 'resend';
-import { PrismaClient } from '@prisma/client';
 import { env } from '../config/env';
+import { prisma } from '../lib/prisma';
 import { checkoutLimiter } from '../middleware/rateLimiter';
 import { validateBody, CreateCheckoutDTOSchema } from '../middleware/validate';
 
 const router = express.Router();
-const prisma = new PrismaClient();
 const resend = env.RESEND_API_KEY ? new Resend(env.RESEND_API_KEY) : null;
 
 const stripe = env.STRIPE_SECRET_KEY
@@ -60,7 +59,8 @@ router.post(
 );
 
 // ─── POST /api/stripe/webhook ───────────────────────────────────────────────
-router.post('/webhook', express.raw({ type: 'application/json' }), async (req, res): Promise<void> => {
+// Raw body middleware is already registered on /api/stripe/webhook in server/src/index.ts
+router.post('/webhook', async (req, res): Promise<void> => {
   const sig = req.headers['stripe-signature'];
 
   if (!sig || !env.STRIPE_WEBHOOK_SECRET || !stripe) {
@@ -82,68 +82,87 @@ router.post('/webhook', express.raw({ type: 'application/json' }), async (req, r
     return;
   }
 
-  if (event.type === 'checkout.session.completed') {
-    const session = event.data.object as Stripe.Checkout.Session;
-    const customerEmail = session.customer_email || session.customer_details?.email || '';
-    const plan = session.metadata?.plan || 'monthly';
+  try {
+    if (event.type === 'checkout.session.completed') {
+      const session = event.data.object as Stripe.Checkout.Session;
+      const customerEmail = session.customer_email || session.customer_details?.email || '';
+      const plan = session.metadata?.plan || 'monthly';
 
-    // Generate a secure unique license key
-    const licenseKey = `PP-${uuidv4().toUpperCase().replace(/-/g, '').substring(0, 16)}`;
-
-    // Save to database
-    await prisma.licenseKey.create({
-      data: {
-        key: licenseKey,
-        email: customerEmail,
-        plan,
-        stripeSessionId: session.id,
-        expiresAt:
-          plan === 'yearly'
-            ? new Date(Date.now() + 365 * 24 * 60 * 60 * 1000)
-            : new Date(Date.now() + 30 * 24 * 60 * 60 * 1000),
-      },
-    });
-
-    // Send license key via email if Resend is configured
-    if (resend && customerEmail) {
-      try {
-        await resend.emails.send({
-          from: 'PausePulse <noreply@pausepulse.app>',
-          to: customerEmail,
-          subject: '🎉 Your PausePulse Pro License Key',
-          html: `
-            <div style="font-family: Inter, sans-serif; max-width: 500px; margin: 0 auto; padding: 32px; background: #0f172a; color: #e2e8f0; border-radius: 16px;">
-              <h1 style="color: #6366f1; margin-bottom: 8px;">Welcome to PausePulse Pro! 🎯</h1>
-              <p style="color: #94a3b8;">Thank you for your purchase. Here is your license key:</p>
-
-              <div style="background: #1e293b; border: 1px solid #6366f1; border-radius: 12px; padding: 20px; text-align: center; margin: 24px 0;">
-                <span style="font-family: monospace; font-size: 22px; font-weight: bold; color: #a5b4fc; letter-spacing: 2px;">${licenseKey}</span>
-              </div>
-
-              <h3 style="color: #e2e8f0;">How to activate:</h3>
-              <ol style="color: #94a3b8; line-height: 1.8;">
-                <li>Open PausePulse on your desktop</li>
-                <li>Click the <strong style="color: #6366f1;">Activate License</strong> button</li>
-                <li>Paste your key above and click <strong style="color: #6366f1;">Activate</strong></li>
-                <li>Enjoy all Pro features! 🚀</li>
-              </ol>
-
-              <p style="color: #64748b; font-size: 12px; margin-top: 32px;">
-                Plan: ${plan.charAt(0).toUpperCase() + plan.slice(1)} | 
-                Need help? Reply to this email.
-              </p>
-            </div>
-          `,
-        });
-      } catch (emailErr) {
-        console.error('Failed to send license key email:', emailErr);
+      // Idempotency guard: avoid issuing duplicate license keys on Stripe webhook retries
+      const existing = await prisma.licenseKey.findFirst({
+        where: { stripeSessionId: session.id },
+      });
+      if (existing) {
+        res.json({ received: true, duplicate: true });
+        return;
       }
+
+      const licenseKey = `PP-${uuidv4().toUpperCase().replace(/-/g, '').substring(0, 16)}`;
+      const durationDays = plan === 'yearly' || plan === 'team' ? 365 : 30;
+
+      await prisma.licenseKey.create({
+        data: {
+          key: licenseKey,
+          email: customerEmail,
+          plan,
+          stripeSessionId: session.id,
+          expiresAt: new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000),
+        },
+      });
+
+      if (resend && customerEmail) {
+        try {
+          await resend.emails.send({
+            from: 'PausePulse <noreply@pausepulse.app>',
+            to: customerEmail,
+            subject: '🎉 Your PausePulse Pro License Key',
+            html: `
+              <div style="font-family: Inter, sans-serif; max-width: 500px; margin: 0 auto; padding: 32px; background: #0f172a; color: #e2e8f0; border-radius: 16px;">
+                <h1 style="color: #6366f1; margin-bottom: 8px;">Welcome to PausePulse Pro! 🎯</h1>
+                <p style="color: #94a3b8;">Thank you for your purchase. Here is your license key:</p>
+
+                <div style="background: #1e293b; border: 1px solid #6366f1; border-radius: 12px; padding: 20px; text-align: center; margin: 24px 0;">
+                  <span style="font-family: monospace; font-size: 22px; font-weight: bold; color: #a5b4fc; letter-spacing: 2px;">${licenseKey}</span>
+                </div>
+
+                <h3 style="color: #e2e8f0;">How to activate:</h3>
+                <ol style="color: #94a3b8; line-height: 1.8;">
+                  <li>Open PausePulse on your desktop</li>
+                  <li>Click the <strong style="color: #6366f1;">Activate License</strong> button</li>
+                  <li>Paste your key above and click <strong style="color: #6366f1;">Activate</strong></li>
+                  <li>Enjoy all Pro features! 🚀</li>
+                </ol>
+
+                <p style="color: #64748b; font-size: 12px; margin-top: 32px;">
+                  Plan: ${plan.charAt(0).toUpperCase() + plan.slice(1)} |
+                  Need help? Reply to this email.
+                </p>
+              </div>
+            `,
+          });
+        } catch (emailErr) {
+          console.error('Failed to send license key email:', emailErr);
+        }
+      }
+
+      console.log(`✅ License issued for plan=${plan} session=${session.id}`);
+    } else if (event.type === 'customer.subscription.deleted') {
+      const sub = event.data.object as Stripe.Subscription;
+      const email = typeof sub.metadata?.email === 'string' ? sub.metadata.email : undefined;
+      if (email) {
+        await prisma.licenseKey.updateMany({
+          where: { email },
+          data: { expiresAt: new Date() },
+        });
+      }
+      console.log(`ℹ️ Subscription cancelled event processed: ${sub.id}`);
     }
 
-    console.log(`✅ License issued: ${licenseKey} → ${customerEmail}`);
+    res.json({ received: true });
+  } catch (err: any) {
+    console.error('[Stripe Webhook Handler Error]:', err);
+    res.status(500).json({ error: 'Webhook processing failed.' });
   }
-
-  res.json({ received: true });
 });
 
 export default router;

@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 import { env } from '../config/env';
+import { prisma } from '../lib/prisma';
 import { authLimiter } from '../middleware/rateLimiter';
 import { validateBody, RegisterDTOSchema, LoginDTOSchema } from '../middleware/validate';
 
@@ -16,29 +17,56 @@ router.post(
   validateBody(RegisterDTOSchema),
   async (req: Request, res: Response): Promise<void> => {
     try {
-      // req.body is already validated and strictly whitelisted by DTO
       const { name, email, password, companyName } = req.body;
 
-      // Salt rounds 12 for strong OWASP-compliant hashing
-      const hashedPassword = await bcrypt.hash(password, 12);
+      const existing = await prisma.user.findUnique({ where: { email } });
+      if (existing) {
+        res.status(409).json({ error: 'An account with this email already exists.' });
+        return;
+      }
 
-      const userId = 'user_' + Date.now() + '_' + Math.random().toString(36).substring(2, 7);
+      // Salt rounds 12 for strong OWASP-compliant hashing
+      const passwordHash = await bcrypt.hash(password, 12);
+
+      let companyId: string | undefined;
+      if (companyName) {
+        const company = await prisma.company.create({
+          data: { name: companyName },
+        });
+        companyId = company.id;
+      }
+
+      const user = await prisma.user.create({
+        data: {
+          name,
+          email,
+          passwordHash,
+          role: 'EMPLOYEE',
+          companyId,
+        },
+        select: {
+          id: true,
+          name: true,
+          email: true,
+          role: true,
+          companyId: true,
+          points: true,
+          streakDays: true,
+        },
+      });
 
       const token = jwt.sign(
-        { userId, email, role: 'EMPLOYEE' },
+        { userId: user.id, email: user.email, role: user.role, companyId: user.companyId ?? undefined },
         env.JWT_SECRET,
-        { expiresIn: '7d' } // Shorter, safer expiration than 30d
+        { expiresIn: '7d' }
       );
 
       res.status(201).json({
         message: 'Registration successful',
         token,
         user: {
-          id: userId,
-          name,
-          email,
+          ...user,
           companyName: companyName || null,
-          role: 'EMPLOYEE',
         },
       });
     } catch (err: any) {
@@ -56,19 +84,16 @@ router.post(
     try {
       const { email, password } = req.body;
 
-      // In production, fetch user from DB:
-      // const user = await prisma.user.findUnique({ where: { email } });
-      // const isValid = user && await bcrypt.compare(password, user.passwordHash);
+      const user = await prisma.user.findUnique({ where: { email } });
+      const isValid = user ? await bcrypt.compare(password, user.passwordHash) : false;
 
-      // Demo validation:
-      if (!password || password.length < 6) {
+      if (!user || !isValid) {
         res.status(401).json({ error: 'Invalid email or password.' });
         return;
       }
 
-      const userId = 'usr_demo_101';
       const token = jwt.sign(
-        { userId, email, role: 'EMPLOYEE' },
+        { userId: user.id, email: user.email, role: user.role, companyId: user.companyId ?? undefined },
         env.JWT_SECRET,
         { expiresIn: '7d' }
       );
@@ -77,12 +102,12 @@ router.post(
         message: 'Login successful',
         token,
         user: {
-          id: userId,
-          name: email.split('@')[0],
-          email,
-          points: 240,
-          streakDays: 5,
-          role: 'EMPLOYEE',
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          points: user.points,
+          streakDays: user.streakDays,
+          role: user.role,
         },
       });
     } catch (err: any) {

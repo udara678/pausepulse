@@ -1,10 +1,3 @@
-import {
-  SmileySad,
-  SmileyMeh,
-  SmileyBlank,
-  Smiley,
-  Lightning,
-} from '@phosphor-icons/react';
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Clock,
@@ -12,14 +5,10 @@ import {
   Smile,
   Heart,
   Gamepad2,
-  Trophy,
-  BarChart3,
-  Sliders,
   Sun,
   Moon,
   Volume2,
   VolumeX,
-  Bell,
   Play,
   Pause,
   RotateCcw,
@@ -34,9 +23,7 @@ import {
   ArrowUpRight,
   ArrowLeft,
   ShieldAlert,
-  Download,
   Utensils,
-  Palette,
   Gift,
   Coffee,
   Minus,
@@ -53,9 +40,8 @@ import { GratitudeNote } from './components/activities/GratitudeNote';
 import { Energizer } from './components/activities/Energizer';
 import { LongExhaleBreathe } from './components/activities/LongExhaleBreathe';
 import { WalkTimer } from './components/activities/WalkTimer';
-import { UserStats, Settings, TimerMode, AppTheme, UserPlan, PLAN_LIMITS, AllTimersState, ModeTimerState, ActiveNavTab } from './types';
+import { UserStats, Settings, TimerMode, AppTheme, UserPlan, PLAN_LIMITS, AllTimersState, ActiveNavTab, CompletedActivityLog } from './types';
 import { soundEngine } from './utils/audio';
-import { SettingsModal } from './components/SettingsModal';
 import { FocusCheckpointModal } from './components/FocusCheckpointModal';
 import { HydrationCard } from './components/HydrationCard';
 import { GamificationPoints } from './components/GamificationPoints';
@@ -65,7 +51,6 @@ import { UpgradeModal } from './components/UpgradeModal';
 import { DetailedAnalytics } from './components/DetailedAnalytics';
 import { MoodCoach } from './components/MoodCoach';
 import { BubblePopGame } from './components/BubblePopGame';
-import { CompletedActivityLog } from './types';
 import { BackgroundColorMixer, getOrbColorPreview, getDynamicThemeTokens } from './components/BackgroundColorMixer';
 import { SettingsTab } from './components/SettingsTab';
 import { FuturisticSidebar } from './components/FuturisticSidebar';
@@ -291,25 +276,6 @@ class TabErrorBoundary extends React.Component<TabErrorBoundaryProps, TabErrorBo
   }
 }
 
-interface MoodOption {
-  id: string;
-  emoji: string;
-  label: string;
-  desc: string;
-  recommended: string;
-  durationSecs: number;
-  proOnly?: boolean;
-}
-
-const MOOD_DATA: MoodOption[] = [
-  { id: 'anxious', emoji: '😰', label: 'Anxious / Stressed', desc: 'High mental tension', recommended: '3-Phase Breathing (Inhale-Hold-Exhale)', durationSecs: 60, proOnly: false },
-  { id: 'tired', emoji: '🥱', label: 'Physically Tired', desc: 'Heavy eyes & fatigue', recommended: '60s Ergonomic Neck & Shoulder Stretch', durationSecs: 60, proOnly: false },
-  { id: 'blocked', emoji: '🤯', label: 'Mentally Blocked', desc: 'Stuck on problem', recommended: 'Look out window at a distant object for 2m', durationSecs: 120, proOnly: true },
-  { id: 'isolated', emoji: '🤝', label: 'Isolated / Distant', desc: 'Solo deep work gap', recommended: 'Pantry tea break or chat with a colleague', durationSecs: 120, proOnly: true },
-  { id: 'overloaded', emoji: '🌪️', label: 'Overwhelmed', desc: 'Too many tasks', recommended: 'Write top 1 tiny task and complete it first', durationSecs: 45, proOnly: true },
-  { id: 'bored', emoji: '😴', label: 'Bored / Lethargic', desc: 'Low motivation', recommended: 'Quick Stress Buster Bubble mini-game', durationSecs: 30, proOnly: true },
-];
-
 const DEFAULT_COMPANY_REWARDS = [
   { id: 'rew_1', title: '$20 Coffee Voucher', pointsRequired: 1000, type: 'VOUCHER' },
   { id: 'rew_2', title: 'Half-Day Wellness Leave', pointsRequired: 2500, type: 'PERK' },
@@ -341,25 +307,10 @@ const BREAK_ACTIVITIES = [
   { id: 'walk-timer', title: 'Walk Timer', desc: '3-min indoor pacing or stairs routine with posture tips', icon: '🚶', component: WalkTimer },
 ];
 
-const MOOD_CHECKIN_OPTIONS = [
-  { id: 'exhausted', icon: SmileySad, label: 'Exhausted', suggestedActivity: 'Desk Stretch', activityId: 'desk-stretch' },
-  { id: 'tired', icon: SmileyMeh, label: 'Tired', suggestedActivity: 'Long-Exhale Breathing', activityId: 'long-exhale' },
-  { id: 'neutral', icon: SmileyBlank, label: 'Okay', suggestedActivity: 'Eye Rest (20-20-20)', activityId: 'eye-rest' },
-  { id: 'good', icon: Smiley, label: 'Good', suggestedActivity: '3-Phase Breathing', activityId: 'breath' },
-  { id: 'energized', icon: Lightning, label: 'Energized', suggestedActivity: 'Deep Work Focus', activityId: 'focus' },
-];
-
 export default function App() {
   const appRootRef = useRef<HTMLDivElement>(null);
   const [activeTabState, setActiveTabState] = useState<ActiveNavTab>('HOME');
   const [activeBreakActivity, setActiveBreakActivity] = useState<string | null>(null);
-  const [selectedHomeMood, setSelectedHomeMood] = useState<string | null>(() => {
-    try {
-      return localStorage.getItem('pausepulse_home_mood') || null;
-    } catch {
-      return null;
-    }
-  });
 
   // Redirection resolver: redirects legacy routes to new Phase 2/3 structure
   const resolveTab = (tab: ActiveNavTab): ActiveNavTab => {
@@ -506,7 +457,6 @@ export default function App() {
     } catch {}
   };
 
-  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [isCheckpointOpen, setIsCheckpointOpen] = useState<boolean>(false);
   const [showWelcomeBackBanner, setShowWelcomeBackBanner] = useState<boolean>(false);
   const [levelUpToast, setLevelUpToast] = useState<string | null>(null);
@@ -605,12 +555,6 @@ export default function App() {
 
   // Bubble Game states
   const [gameScore, setGameScore] = useState<number>(0);
-
-  // Guided Mood Timer states
-  const [selectedMood, setSelectedMood] = useState<MoodOption>(MOOD_DATA[0]);
-  const [guidedTimerSecs, setGuidedTimerSecs] = useState<number>(60);
-  const [isGuidedRunning, setIsGuidedRunning] = useState<boolean>(false);
-  const [guidedCompleted, setGuidedCompleted] = useState<boolean>(false);
 
   // One-time claim flags per break session
   const [moodActivityClaimed, setMoodActivityClaimed] = useState<boolean>(false);
@@ -1386,14 +1330,6 @@ export default function App() {
     try {
       localStorage.setItem('pausepulse_settings', JSON.stringify(updated));
     } catch {}
-  };
-
-  const handleTriggerTestAlert = () => {
-    if (settings.soundEnabled) soundEngine.playTone(settings.selectedTone, settings.customSoundUrl);
-    window.electronAPI?.sendNotification?.(
-      'PausePulse Alert Test 🎯',
-      'Time to take a relaxing micro-break and drink water! 💧'
-    );
   };
 
   const handleClaimBonus = (
@@ -2881,15 +2817,8 @@ export default function App() {
       )}
 
       {/* ═══════════════════════════════════════════════
-           MODALS (Settings, Checkpoints & Upgrade Modal)
+           MODALS (Checkpoints & Upgrade Modal)
          ═══════════════════════════════════════════════ */}
-      <SettingsModal
-        isOpen={isSettingsOpen}
-        settings={settings}
-        onClose={() => setIsSettingsOpen(false)}
-        onSaveSettings={handleSaveSettings}
-      />
-
       <FocusCheckpointModal
         isOpen={isCheckpointOpen}
         theme={effectiveTheme}

@@ -42,35 +42,41 @@ const allowedOrigins = env.CORS_ORIGIN.split(',').map((o) => o.trim());
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. Electron file:// or curl in dev)
+      // Allow requests with no origin (e.g. Electron file:// or curl)
       if (!origin) return callback(null, true);
 
-      if (
-        allowedOrigins.includes(origin) ||
-        env.NODE_ENV === 'development' ||
-        origin.startsWith('http://localhost:') ||
-        origin.startsWith('http://127.0.0.1:')
-      ) {
+      const isDevLocalhost =
+        env.NODE_ENV !== 'production' &&
+        (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:'));
+
+      if (allowedOrigins.includes(origin) || isDevLocalhost) {
         callback(null, true);
       } else {
         callback(new Error('Blocked by CORS policy: Origin not allowed'));
       }
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'stripe-signature'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'stripe-signature', 'x-signature'],
     credentials: true,
     maxAge: 86400, // 24 hours preflight cache
   })
 );
 
 // ─── 3. Body Parsers (with size limits to prevent DoS) ──────────────────────
-// Stripe webhook requires raw body BEFORE express.json()
+// Stripe & billing webhooks require raw body BEFORE express.json() for HMAC verification
 app.use('/api/stripe/webhook', express.raw({ type: 'application/json', limit: '1mb' }));
+app.use('/api/v1/billing/webhook', express.raw({ type: 'application/json', limit: '1mb' }));
 app.use(express.json({ limit: '100kb' })); // Max payload 100kb prevents memory exhaustion DoS
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
-// ─── 4. Rate Limiting ──────────────────────────────────────────────────────
-app.use('/api/', globalLimiter);
+// ─── 4. Rate Limiting (exempt verified payment webhooks so retries are never blocked) ──
+app.use('/api/', (req, res, next) => {
+  if (req.path === '/stripe/webhook' || req.path === '/v1/billing/webhook') {
+    next();
+    return;
+  }
+  globalLimiter(req, res, next);
+});
 
 // ─── 5. API Routes ─────────────────────────────────────────────────────────
 app.use('/api/v1/auth', authRoutes);
@@ -90,8 +96,12 @@ app.get('/health', (_req: Request, res: Response) => {
   });
 });
 
-// ─── 6. Hardened Admin Dashboard (XSS Sanitized) ───────────────────────────
+// ─── 6. Hardened Admin Dashboard Preview (Development Only) ────────────────
 app.get('/admin', (_req: Request, res: Response) => {
+  if (env.NODE_ENV === 'production') {
+    res.status(404).json({ error: 'Not found.' });
+    return;
+  }
   res.send(`
 <!DOCTYPE html>
 <html lang="en">
