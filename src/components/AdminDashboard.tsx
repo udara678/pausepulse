@@ -103,8 +103,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     }
   }, [eapHelplineUrl]);
 
+  const [eapError, setEapError] = useState<string | null>(null);
+
   const handleSaveEap = () => {
-    onSaveEapUrl?.(localEapUrl);
+    const trimmed = localEapUrl.trim();
+    if (trimmed && !/^https?:\/\/.+/i.test(trimmed)) {
+      setEapError('URL must start with https:// or http://');
+      return;
+    }
+    setEapError(null);
+    onSaveEapUrl?.(trimmed);
     setEapSaved(true);
     setTimeout(() => setEapSaved(false), 2500);
   };
@@ -606,7 +614,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span>{eapSaved ? 'Saved!' : 'Save Helpline URL'}</span>
               </button>
             </div>
-            {eapHelplineUrl && (
+            {eapError && (
+              <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">{eapError}</p>
+            )}
+            {eapHelplineUrl && /^https?:\/\//i.test(eapHelplineUrl) && (
               <div className="text-[11px] text-[var(--text-muted)] flex items-center gap-1.5 pt-0.5">
                 <span>Active link for employees:</span>
                 <a

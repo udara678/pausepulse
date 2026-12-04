@@ -1,13 +1,48 @@
-import { app, BrowserWindow, ipcMain, Notification, powerMonitor, Tray, Menu, nativeImage } from 'electron';
+import { app, BrowserWindow, ipcMain, Notification, powerMonitor, Tray, Menu, nativeImage, shell } from 'electron';
 import * as path from 'path';
+import * as fs from 'fs';
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
 let idleCheckInterval: NodeJS.Timeout | null = null;
 
-const isDev = process.env.NODE_ENV === 'development' || !app.isPackaged;
+const isDev = !app.isPackaged && process.env.NODE_ENV !== 'production';
+
+// Ensure proper Windows notification branding & taskbar grouping
+if (process.platform === 'win32') {
+  app.setAppUserModelId('com.pausepulse.desktop');
+}
+
+// Enforce single running desktop instance
+const gotTheLock = app.requestSingleInstanceLock();
+if (!gotTheLock) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      showWindow();
+    }
+  });
+}
+
+function loadAppIcon() {
+  const candidates = isDev
+    ? [path.join(__dirname, '../public/logo.png'), path.join(__dirname, '../dist/logo.png')]
+    : [path.join(__dirname, '../dist/logo.png'), path.join(__dirname, '../public/logo.png')];
+
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      const img = nativeImage.createFromPath(candidate);
+      if (!img.isEmpty()) return img;
+    }
+  }
+  return nativeImage.createEmpty();
+}
 
 function createWindow() {
+  const appIcon = loadAppIcon();
+
   mainWindow = new BrowserWindow({
     width: 1120,
     height: 740,
@@ -18,11 +53,32 @@ function createWindow() {
     resizable: true,
     alwaysOnTop: false,
     skipTaskbar: false,
+    icon: appIcon.isEmpty() ? undefined : appIcon,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
       contextIsolation: true,
+      sandbox: true,
     },
+  });
+
+  // Open external links safely in the user's default browser
+  mainWindow.webContents.setWindowOpenHandler(({ url }) => {
+    if (/^https?:\/\//i.test(url)) {
+      shell.openExternal(url);
+    }
+    return { action: 'deny' };
+  });
+
+  mainWindow.webContents.on('will-navigate', (event, url) => {
+    const isLocalDev = isDev && /^http:\/\/(127\.0\.0\.1|localhost):5173/i.test(url);
+    const isLocalFile = url.startsWith('file://');
+    if (!isLocalDev && !isLocalFile) {
+      event.preventDefault();
+      if (/^https?:\/\//i.test(url)) {
+        shell.openExternal(url);
+      }
+    }
   });
 
   mainWindow.once('ready-to-show', () => {
@@ -32,7 +88,7 @@ function createWindow() {
 
   if (isDev) {
     const tryLoad = (retries = 20) => {
-      mainWindow?.loadURL('http://localhost:5173').catch(() => {
+      mainWindow?.loadURL('http://127.0.0.1:5173').catch(() => {
         if (retries > 0) {
           setTimeout(() => tryLoad(retries - 1), 1000);
         }
@@ -43,17 +99,13 @@ function createWindow() {
     mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
   }
 
-  // Fallback to guarantee window appears
+  // Fallback to guarantee window appears even if ready-to-show is delayed
   setTimeout(() => {
-    if (mainWindow && !mainWindow.isVisible()) {
+    if (mainWindow && !mainWindow.isDestroyed() && !mainWindow.isVisible()) {
       mainWindow.show();
       mainWindow.focus();
     }
-  }, 1000);
-
-  mainWindow.on('blur', () => {
-    // Keep window open during dev, can auto-hide in production tray mode
-  });
+  }, 3000);
 
   mainWindow.on('closed', () => {
     mainWindow = null;
@@ -61,8 +113,12 @@ function createWindow() {
 }
 
 function createTray() {
-  const icon = nativeImage.createEmpty();
-  tray = new Tray(icon);
+  const baseIcon = loadAppIcon();
+  const trayIcon = baseIcon.isEmpty()
+    ? nativeImage.createEmpty()
+    : baseIcon.resize({ width: 16, height: 16 });
+
+  tray = new Tray(trayIcon);
 
   const contextMenu = Menu.buildFromTemplate([
     { label: 'PausePulse Wellness Dashboard', click: () => showWindow() },
@@ -93,12 +149,14 @@ function showWindow() {
   mainWindow.focus();
 }
 
-function triggerBreakNotification(title: string, body: string) {
+function triggerBreakNotification(title: string, body: string, silent = false) {
   if (Notification.isSupported()) {
+    const appIcon = loadAppIcon();
     new Notification({
       title: `⚡ PausePulse: ${title}`,
       body,
-      silent: false,
+      silent: Boolean(silent),
+      icon: appIcon.isEmpty() ? undefined : appIcon,
     }).show();
   }
 }
@@ -118,6 +176,8 @@ function startIdleMonitor() {
 }
 
 app.whenReady().then(() => {
+  if (!gotTheLock) return;
+
   createWindow();
   createTray();
   startIdleMonitor();
@@ -126,8 +186,8 @@ app.whenReady().then(() => {
     return powerMonitor.getSystemIdleTime();
   });
 
-  ipcMain.handle('send-notification', (_event, { title, body }) => {
-    triggerBreakNotification(title, body);
+  ipcMain.handle('send-notification', (_event, payload: { title: string; body: string; silent?: boolean }) => {
+    triggerBreakNotification(payload.title, payload.body, Boolean(payload.silent));
     return true;
   });
 
@@ -155,5 +215,12 @@ app.on('window-all-closed', () => {
 });
 
 app.on('will-quit', () => {
-  if (idleCheckInterval) clearInterval(idleCheckInterval);
+  if (idleCheckInterval) {
+    clearInterval(idleCheckInterval);
+    idleCheckInterval = null;
+  }
+  if (tray) {
+    tray.destroy();
+    tray = null;
+  }
 });

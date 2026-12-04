@@ -359,6 +359,32 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             </button>
           ))}
         </div>
+
+        {/* Hydration Reminder Interval */}
+        <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-bold text-[var(--text)]">Hydration Reminder Interval</div>
+            <div className="text-[10px] text-[var(--text-muted)]">
+              Gentle water sip nudge every {settings.hydrationIntervalMins || 60} minutes until daily goal is met
+            </div>
+          </div>
+          <div className="flex items-center gap-1">
+            {[30, 45, 60, 90].map((mins) => (
+              <button
+                key={mins}
+                type="button"
+                onClick={() => updateSetting('hydrationIntervalMins', mins)}
+                className={`px-2.5 py-1 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  (settings.hydrationIntervalMins || 60) === mins
+                    ? 'bg-cyan-600 text-white border-cyan-500'
+                    : 'bg-[var(--surface-card)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)]'
+                }`}
+              >
+                {mins}m
+              </button>
+            ))}
+          </div>
+        </div>
       </div>
 
       {/* ── SECTION 3: NOTIFICATIONS & SOUND ── */}
@@ -669,7 +695,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                   : 'No company helpline URL configured by your HR administrator'}
               </div>
             </div>
-            {settings.eapHelplineUrl && (
+            {settings.eapHelplineUrl && /^https?:\/\//i.test(settings.eapHelplineUrl) && (
               <a
                 href={settings.eapHelplineUrl}
                 target="_blank"

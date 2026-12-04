@@ -41,6 +41,7 @@ import {
   Coffee,
   Minus,
   Square,
+  Eye,
 } from 'lucide-react';
 import { DeskStretch } from './components/activities/DeskStretch';
 import { EyeRest } from './components/activities/EyeRest';
@@ -589,6 +590,12 @@ export default function App() {
     currentMode: TimerMode;
     newMode: TimerMode;
   } | null>(null);
+  const [strictBreakWarning, setStrictBreakWarning] = useState<{
+    actionLabel: string;
+    onConfirm: () => void;
+  } | null>(null);
+  const [eyeRestReminderVisible, setEyeRestReminderVisible] = useState<boolean>(false);
+  const [hydrationReminderVisible, setHydrationReminderVisible] = useState<boolean>(false);
 
   // Breathing Interactive state machine (3-Phase: 4s Inhale -> 4s Hold -> 4s Exhale)
   const [breathPhase, setBreathPhase] = useState<'INHALE' | 'HOLD' | 'EXHALE'>('INHALE');
@@ -654,17 +661,26 @@ export default function App() {
     setStats((prev) => ({ ...prev, waterTargetMl: settings.waterTargetMl }));
   }, [settings.waterTargetMl]);
 
-  // System theme preference detection
+  // System theme & reduced-motion preference detection
   const [systemIsDark, setSystemIsDark] = useState<boolean>(() => {
     return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  });
+  const [osReducedMotion, setOsReducedMotion] = useState<boolean>(() => {
+    return typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const handler = (e: MediaQueryListEvent) => setSystemIsDark(e.matches);
-    mq.addEventListener('change', handler);
-    return () => mq.removeEventListener('change', handler);
+    const themeMq = window.matchMedia('(prefers-color-scheme: dark)');
+    const motionMq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const handleTheme = (e: MediaQueryListEvent) => setSystemIsDark(e.matches);
+    const handleMotion = (e: MediaQueryListEvent) => setOsReducedMotion(e.matches);
+    themeMq.addEventListener('change', handleTheme);
+    motionMq.addEventListener('change', handleMotion);
+    return () => {
+      themeMq.removeEventListener('change', handleTheme);
+      motionMq.removeEventListener('change', handleMotion);
+    };
   }, []);
 
   // Live current time state + automatic midnight daily stats rollover
@@ -756,9 +772,11 @@ export default function App() {
   // Refs for stable interval ticks without tearing down setInterval every second
   const timersRef = useRef<AllTimersState>(timers);
   const settingsRef = useRef<Settings>(settings);
+  const statsRef = useRef<UserStats>(stats);
   const completingModeRef = useRef<TimerMode | null>(null);
   timersRef.current = timers;
   settingsRef.current = settings;
+  statsRef.current = stats;
 
   const notifyDesktop = (title: string, body: string) => {
     const silent = !settingsRef.current.soundEnabled;
@@ -945,6 +963,60 @@ export default function App() {
     };
   }, []);
 
+  // 20-20-20 Eye Rest Reminder: triggers every settings.eyeRestIntervalMins of active Focus time
+  const activeFocusSecondsRef = useRef<number>(0);
+  useEffect(() => {
+    const intervalSecs = Math.max(5, settings.eyeRestIntervalMins || 20) * 60;
+    const timer = setInterval(() => {
+      if (timersRef.current.FOCUS.status === 'running') {
+        activeFocusSecondsRef.current += 1;
+        if (activeFocusSecondsRef.current >= intervalSecs) {
+          activeFocusSecondsRef.current = 0;
+          setEyeRestReminderVisible(true);
+          playAlertIfEnabled('chime');
+          notifyDesktop('20-20-20 Eye Rest 👁️', 'Look at something 20 feet away for 20 seconds to relax your eyes.');
+        }
+      }
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [settings.eyeRestIntervalMins]);
+
+  // Hydration Reminder: gentle water nudge every settings.hydrationIntervalMins until daily target met
+  useEffect(() => {
+    const intervalMs = Math.max(15, settings.hydrationIntervalMins || 60) * 60 * 1000;
+    const timer = setInterval(() => {
+      const currentStats = statsRef.current;
+      if (currentStats.waterIntakeMl < currentStats.waterTargetMl) {
+        setHydrationReminderVisible(true);
+        playAlertIfEnabled('splash');
+        notifyDesktop(
+          'Hydration Check 💧',
+          `You're at ${currentStats.waterIntakeMl}ml / ${currentStats.waterTargetMl}ml today. Time for a glass of water!`
+        );
+      }
+    }, intervalMs);
+    return () => clearInterval(timer);
+  }, [settings.hydrationIntervalMins]);
+
+  // Electron System Idle Detection: gently auto-pause running Focus timer after 5m OS inactivity
+  const wasSystemIdleRef = useRef<boolean>(false);
+  useEffect(() => {
+    const unsubscribe = window.electronAPI?.onIdleStateChange?.(({ isIdle }) => {
+      if (isIdle && !wasSystemIdleRef.current) {
+        wasSystemIdleRef.current = true;
+        if (timersRef.current.FOCUS.status === 'running') {
+          pauseModeDirectly('FOCUS');
+          showToastMessage('Auto-paused Focus timer after 5m system inactivity 💤', 5000);
+        }
+      } else if (!isIdle && wasSystemIdleRef.current) {
+        wasSystemIdleRef.current = false;
+      }
+    });
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe();
+    };
+  }, []);
+
   const announceModeStart = (modeToStart: TimerMode) => {
     playAlertIfEnabled();
     if (modeToStart === 'FOCUS') {
@@ -984,12 +1056,22 @@ export default function App() {
   };
 
   const handleStartTimer = (modeToStart: TimerMode) => {
-    // If another mode is currently running, prompt confirmation dialog
+    // If another mode is currently running, check Strict Break Mode or prompt switch dialog
     const currentlyRunning = (['FOCUS', 'BREAK', 'LUNCH'] as TimerMode[]).find(
       (m) => m !== modeToStart && timers[m].status === 'running'
     );
 
     if (currentlyRunning) {
+      if (currentlyRunning === 'BREAK' && settings.strictMode && timers.BREAK.remainingSec > 0) {
+        setStrictBreakWarning({
+          actionLabel: `Switch to ${modeToStart === 'FOCUS' ? 'Focus' : 'Lunch'}`,
+          onConfirm: () => {
+            setStrictBreakWarning(null);
+            setConfirmSwitch({ currentMode: currentlyRunning, newMode: modeToStart });
+          },
+        });
+        return;
+      }
       setConfirmSwitch({
         currentMode: currentlyRunning,
         newMode: modeToStart,
@@ -1042,11 +1124,23 @@ export default function App() {
     setConfirmSwitch(null);
   };
 
+  useEffect(() => {
+    if (!confirmSwitch && !strictBreakWarning) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        if (strictBreakWarning) setStrictBreakWarning(null);
+        else if (confirmSwitch) setConfirmSwitch(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [confirmSwitch, strictBreakWarning]);
+
   const handleCancelSwitch = () => {
     setConfirmSwitch(null);
   };
 
-  const handlePauseTimer = (modeToPause: TimerMode) => {
+  const pauseModeDirectly = (modeToPause: TimerMode) => {
     const now = Date.now();
     setTimers((prev) => {
       const current = prev[modeToPause];
@@ -1070,7 +1164,26 @@ export default function App() {
     });
   };
 
-  const handleResetTimer = (modeToReset: TimerMode) => {
+  const handlePauseTimer = (modeToPause: TimerMode) => {
+    if (
+      modeToPause === 'BREAK' &&
+      settings.strictMode &&
+      timers.BREAK.status === 'running' &&
+      timers.BREAK.remainingSec > 0
+    ) {
+      setStrictBreakWarning({
+        actionLabel: 'Pause Break Early',
+        onConfirm: () => {
+          setStrictBreakWarning(null);
+          pauseModeDirectly('BREAK');
+        },
+      });
+      return;
+    }
+    pauseModeDirectly(modeToPause);
+  };
+
+  const resetModeDirectly = (modeToReset: TimerMode) => {
     setTimers((prev) => {
       const current = prev[modeToReset];
       const next: AllTimersState = {
@@ -1090,6 +1203,25 @@ export default function App() {
     if (modeToReset === 'BREAK') {
       setBreakCompleted(false);
     }
+  };
+
+  const handleResetTimer = (modeToReset: TimerMode) => {
+    if (
+      modeToReset === 'BREAK' &&
+      settings.strictMode &&
+      timers.BREAK.status === 'running' &&
+      timers.BREAK.remainingSec > 0
+    ) {
+      setStrictBreakWarning({
+        actionLabel: 'Skip & Reset Break',
+        onConfirm: () => {
+          setStrictBreakWarning(null);
+          resetModeDirectly('BREAK');
+        },
+      });
+      return;
+    }
+    resetModeDirectly(modeToReset);
   };
 
   // Auto-pause breathing when navigating away from BREATHING tab
@@ -1363,7 +1495,7 @@ export default function App() {
   const circumference = 2 * Math.PI * circleRadius;
   const strokeDashoffset = circumference - (circumference * currentRemaining) / Math.max(currentDuration, 1);
 
-  const isReducedMotion = settings.reduceMotion || (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const isReducedMotion = settings.reduceMotion || osReducedMotion;
 
   // ── Phase 4: Per-page orb behavior ──────────────────────────
   const orbPageStyle = React.useMemo(() => {
@@ -1395,11 +1527,15 @@ export default function App() {
     };
   }, [activeTab, isDark]);
 
-  // Break overdue detection: focus timer is idle AND total focus mins exceeded the break interval
+  // Break overdue detection: user accumulated focus work beyond completed break pacing and isn't currently on break
   const isBreakOverdue = React.useMemo(() => {
-    const focusTimer = timers.FOCUS;
-    return focusTimer.status === 'running' && focusTimer.remainingSec < focusTimer.durationSec * 0.05;
-  }, [timers.FOCUS.status, timers.FOCUS.remainingSec, timers.FOCUS.durationSec]);
+    const intervalMins = Math.max(5, settings.breakIntervalMins || 25);
+    return (
+      timers.BREAK.status !== 'running' &&
+      !breakCompleted &&
+      stats.activeMinutes >= (stats.breaksCompleted + 1) * intervalMins
+    );
+  }, [timers.BREAK.status, breakCompleted, stats.activeMinutes, stats.breaksCompleted, settings.breakIntervalMins]);
 
   // Breathing scale: maps breathPhase + breathSecs to a smooth 0.95-1.08 scale
   const breathingScale = React.useMemo(() => {
@@ -1462,6 +1598,7 @@ export default function App() {
     <div
       ref={appRootRef}
       data-theme={effectiveTheme}
+      data-reduce-motion={isReducedMotion ? 'true' : 'false'}
       style={{
         backgroundColor: 'var(--bg)',
         backgroundImage: 'var(--sky-gradient)',
@@ -1470,7 +1607,7 @@ export default function App() {
       className="relative w-full h-screen flex flex-col font-['Inter',sans-serif] overflow-hidden select-none bg-[var(--bg)] text-[var(--text)] transition-colors duration-300"
     >
       {/* ═══════════════════════════════════════════════
-           GLOBAL ENERGY ORB (mounted once, never restarts)
+           GLOBAL ENERGY ORB (mounted once, unmounted for true GPU/battery saving when reduceMotion is on)
          ═══════════════════════════════════════════════ */}
       <div
         className={`fixed top-14 bottom-0 left-16 right-0 pointer-events-none z-0 overflow-hidden transition-all duration-[600ms] ease-in-out ${
@@ -1482,23 +1619,33 @@ export default function App() {
         }}
         aria-hidden="true"
       >
-        <div className="shader-frame absolute inset-0 overflow-hidden">
-          <GlobeCollection
-            variant="energy-orb"
-            speed={orbAnimProps.speed}
-            scale={orbAnimProps.scale}
-            smokeScale={1.00}
-            smokeStrength={1.00}
-            smokeSpeed={orbAnimProps.smokeSpeed}
-            hue={orbAnimProps.hue}
-            saturation={orbAnimProps.saturation}
-            glow={orbAnimProps.glow}
-            starDensity={1.00}
-            starSpeed={orbAnimProps.starSpeed}
-            starSize={1.00}
-            brightness={orbAnimProps.brightness}
-            opacity={1.00}
-          />
+        <div className="shader-frame absolute inset-0 overflow-hidden flex items-center justify-center">
+          {isReducedMotion ? (
+            <div
+              className="w-[460px] h-[460px] max-w-[80vw] max-h-[80vh] rounded-full"
+              style={{
+                background: `radial-gradient(circle at 42% 38%, ${getOrbColorPreview(orbAnimProps.hue, orbAnimProps.saturation)}, transparent 72%)`,
+                opacity: isDark ? 0.42 : 0.32,
+              }}
+            />
+          ) : (
+            <GlobeCollection
+              variant="energy-orb"
+              speed={orbAnimProps.speed}
+              scale={orbAnimProps.scale}
+              smokeScale={1.00}
+              smokeStrength={1.00}
+              smokeSpeed={orbAnimProps.smokeSpeed}
+              hue={orbAnimProps.hue}
+              saturation={orbAnimProps.saturation}
+              glow={orbAnimProps.glow}
+              starDensity={1.00}
+              starSpeed={orbAnimProps.starSpeed}
+              starSize={1.00}
+              brightness={orbAnimProps.brightness}
+              opacity={1.00}
+            />
+          )}
         </div>
       </div>
 
@@ -1515,7 +1662,7 @@ export default function App() {
           aria-label="PausePulse Home"
         >
           <img
-            src={isDark ? '/logo.png' : '/logo-light-mode.png'}
+            src={isDark ? './logo.png' : './logo-light-mode.png'}
             alt="PausePulse"
             className="h-9 w-auto object-contain transition-all duration-200 group-hover:scale-105 drop-shadow-[0_0_12px_rgba(99,102,241,0.35)]"
           />
@@ -1657,6 +1804,81 @@ export default function App() {
 
         {/* ── RIGHT MAIN VIEW ─────────────────────────── */}
         <main className="relative flex-1 min-h-0 flex flex-col overflow-y-auto p-6 transition-colors bg-transparent">
+          {/* Floating Live Wellness Reminders (20-20-20 Eye Rest & Hydration) */}
+          {(eyeRestReminderVisible || hydrationReminderVisible) && (
+            <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2.5rem)] pointer-events-auto">
+              {eyeRestReminderVisible && (
+                <div className="glass-modal p-3.5 rounded-2xl border border-indigo-500/40 shadow-2xl flex items-start gap-3 animate-in slide-in-from-top">
+                  <div className="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
+                    <Eye className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div>
+                      <div className="text-xs font-extrabold text-[var(--text)]">20-20-20 Eye Rest Time</div>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        Look at something 20 feet away for 20 seconds to reduce eye strain.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setEyeRestReminderVisible(false);
+                          setActiveTabState('BREAKS');
+                          setActiveBreakActivity('eye-rest');
+                        }}
+                        className="px-3 py-1 rounded-lg bg-[var(--accent)] text-[var(--accent-contrast)] text-[11px] font-bold hover:opacity-90 cursor-pointer"
+                      >
+                        Start 20s Eye Rest
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setEyeRestReminderVisible(false)}
+                        className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                      >
+                        Dismiss
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {hydrationReminderVisible && (
+                <div className="glass-modal p-3.5 rounded-2xl border border-cyan-500/40 shadow-2xl flex items-start gap-3 animate-in slide-in-from-top">
+                  <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
+                    <Droplets className="w-4 h-4" />
+                  </div>
+                  <div className="flex-1 min-w-0 space-y-2">
+                    <div>
+                      <div className="text-xs font-extrabold text-[var(--text)]">Hydration Reminder</div>
+                      <p className="text-[11px] text-[var(--text-muted)]">
+                        You&apos;re at {stats.waterIntakeMl}ml / {stats.waterTargetMl}ml today. Take a quick sip!
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          handleAddWater(250);
+                          setHydrationReminderVisible(false);
+                        }}
+                        className="px-3 py-1 rounded-lg bg-cyan-600 text-white text-[11px] font-bold hover:bg-cyan-500 cursor-pointer"
+                      >
+                        +1 Glass (250ml)
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setHydrationReminderVisible(false)}
+                        className="px-2.5 py-1 rounded-lg border border-[var(--border)] text-[11px] font-semibold text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                      >
+                        Later
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
 
 
           <TabErrorBoundary key={activeTab} onReset={() => setActiveTab('TIMER')}>
@@ -2569,6 +2791,51 @@ export default function App() {
           </TabErrorBoundary>
         </main>
       </div>
+
+      {/* ═══════════════════════════════════════════════
+           STRICT BREAK MODE GUARD DIALOG
+         ═══════════════════════════════════════════════ */}
+      {strictBreakWarning && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="strict-break-title"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setStrictBreakWarning(null);
+          }}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm animate-in fade-in"
+        >
+          <div className="glass-modal p-6 rounded-3xl max-w-md w-full shadow-2xl space-y-4 border border-rose-500/35 animate-in zoom-in-95">
+            <div className="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/35 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
+              <ShieldAlert className="w-6 h-6" />
+            </div>
+            <div className="text-center space-y-2">
+              <h3 id="strict-break-title" className="text-base font-bold text-[var(--text)]">
+                Strict Break Mode Active
+              </h3>
+              <p className="text-sm text-[var(--text-muted)]">
+                You still have <span className="font-mono font-bold text-[var(--text)]">{formatTime(timers.BREAK.remainingSec)}</span> left in your recovery break. Stepping away helps prevent eye strain and burnout.
+              </p>
+            </div>
+            <div className="flex items-center space-x-3 pt-2">
+              <button
+                type="button"
+                onClick={() => setStrictBreakWarning(null)}
+                className="flex-1 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg transition-all cursor-pointer"
+              >
+                Keep Resting
+              </button>
+              <button
+                type="button"
+                onClick={strictBreakWarning.onConfirm}
+                className="flex-1 py-2.5 rounded-xl border border-rose-500/35 text-xs font-bold text-rose-600 dark:text-rose-400 hover:bg-rose-500/15 transition-colors cursor-pointer"
+              >
+                {strictBreakWarning.actionLabel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* ═══════════════════════════════════════════════
            CONFIRMATION DIALOG: Switch Active Mode
