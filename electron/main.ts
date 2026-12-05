@@ -19,9 +19,22 @@ if (!gotTheLock) {
   app.quit();
 } else {
   app.on('second-instance', () => {
-    if (mainWindow) {
+    if (mainWindow && !mainWindow.isDestroyed()) {
       if (mainWindow.isMinimized()) mainWindow.restore();
       showWindow();
+      if (isDev) {
+        loadDevServer(10);
+      }
+    }
+  });
+}
+
+function loadDevServer(retries = 20, attempt = 0) {
+  if (!mainWindow || mainWindow.isDestroyed()) return;
+  const targetUrl = attempt % 2 === 0 ? 'http://127.0.0.1:5173' : 'http://localhost:5173';
+  mainWindow.loadURL(targetUrl).catch(() => {
+    if (retries > 0 && mainWindow && !mainWindow.isDestroyed()) {
+      setTimeout(() => loadDevServer(retries - 1, attempt + 1), 1000);
     }
   });
 }
@@ -62,6 +75,7 @@ function createWindow() {
     minHeight: 600,
     show: false,
     frame: false,
+    backgroundColor: '#090812',
     resizable: true,
     alwaysOnTop: false,
     skipTaskbar: false,
@@ -103,14 +117,13 @@ function createWindow() {
   });
 
   if (isDev) {
-    const tryLoad = (retries = 20) => {
-      mainWindow?.loadURL('http://127.0.0.1:5173').catch(() => {
-        if (retries > 0) {
-          setTimeout(() => tryLoad(retries - 1), 1000);
-        }
-      });
-    };
-    tryLoad();
+    loadDevServer(20);
+    mainWindow.webContents.on('did-fail-load', (_event, errorCode) => {
+      // Ignore user/navigation aborts (-3); retry when Vite dev server is restarting
+      if (errorCode !== -3) {
+        setTimeout(() => loadDevServer(5), 1000);
+      }
+    });
   } else {
     mainWindow.loadFile(path.join(__dirname, '../dist/index.html'));
   }
@@ -221,7 +234,13 @@ app.whenReady().then(() => {
     }
   });
   ipcMain.on('window-hide', () => mainWindow?.hide());
-  ipcMain.on('window-close', () => mainWindow?.hide());
+  ipcMain.on('window-close', () => {
+    if (isDev) {
+      app.quit();
+    } else {
+      mainWindow?.hide();
+    }
+  });
 
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) createWindow();

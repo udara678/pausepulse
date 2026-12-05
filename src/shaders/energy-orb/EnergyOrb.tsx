@@ -1,4 +1,4 @@
-import { memo, useEffect, useRef } from "react";
+import { useEffect, useRef } from "react";
 import { NXA_ENERGY_ORB_CONFIGURABLE_FRAGMENT_SHADER, NXA_ENERGY_ORB_VERTEX_SHADER } from "./energyOrbShaders";
 
 export type EnergyOrbProps = {
@@ -68,7 +68,7 @@ function fract(value: number) {
   return value - Math.floor(value);
 }
 
-export const EnergyOrb = memo(function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
+export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const starCanvasRef = useRef<HTMLCanvasElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -291,4 +291,4 @@ export const EnergyOrb = memo(function EnergyOrb({ className = "", ...props }: E
       <canvas ref={canvasRef} className="energy-orb__shader" aria-hidden="true" style={{ zIndex: 1, opacity: options.opacity, filter: `brightness(${options.brightness})`, transform: `scale(${options.scale})`, pointerEvents: "none" }} />
     </div>
   );
-});
+}

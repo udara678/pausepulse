@@ -1480,6 +1480,41 @@ export default function App() {
   }, [orbConfig, isDark, isReducedMotion]);
 
 
+  // Memoize the background orb element so 1-second timer ticks never re-render the WebGL canvas
+  const memoizedOrbElement = React.useMemo(() => {
+    if (isReducedMotion) {
+      return (
+        <div className="w-full h-full flex items-center justify-center">
+          <div
+            className="w-[460px] h-[460px] max-w-[80vw] max-h-[80vh] rounded-full"
+            style={{
+              background: `radial-gradient(circle at 42% 38%, ${getOrbColorPreview(orbAnimProps.hue, orbAnimProps.saturation)}, transparent 72%)`,
+              opacity: isDark ? 0.42 : 0.32,
+            }}
+          />
+        </div>
+      );
+    }
+    return (
+      <GlobeCollection
+        variant="energy-orb"
+        speed={orbAnimProps.speed}
+        scale={orbAnimProps.scale}
+        smokeScale={1.00}
+        smokeStrength={1.00}
+        smokeSpeed={orbAnimProps.smokeSpeed}
+        hue={orbAnimProps.hue}
+        saturation={orbAnimProps.saturation}
+        glow={orbAnimProps.glow}
+        starDensity={1.00}
+        starSpeed={orbAnimProps.starSpeed}
+        starSize={1.00}
+        brightness={orbAnimProps.brightness}
+        opacity={1.00}
+      />
+    );
+  }, [isReducedMotion, orbAnimProps, isDark]);
+
   // License gate
   if (licenseStatus === 'gate') {
     return (
@@ -1519,33 +1554,8 @@ export default function App() {
         }}
         aria-hidden="true"
       >
-        <div className="shader-frame absolute inset-0 overflow-hidden flex items-center justify-center">
-          {isReducedMotion ? (
-            <div
-              className="w-[460px] h-[460px] max-w-[80vw] max-h-[80vh] rounded-full"
-              style={{
-                background: `radial-gradient(circle at 42% 38%, ${getOrbColorPreview(orbAnimProps.hue, orbAnimProps.saturation)}, transparent 72%)`,
-                opacity: isDark ? 0.42 : 0.32,
-              }}
-            />
-          ) : (
-            <GlobeCollection
-              variant="energy-orb"
-              speed={orbAnimProps.speed}
-              scale={orbAnimProps.scale}
-              smokeScale={1.00}
-              smokeStrength={1.00}
-              smokeSpeed={orbAnimProps.smokeSpeed}
-              hue={orbAnimProps.hue}
-              saturation={orbAnimProps.saturation}
-              glow={orbAnimProps.glow}
-              starDensity={1.00}
-              starSpeed={orbAnimProps.starSpeed}
-              starSize={1.00}
-              brightness={orbAnimProps.brightness}
-              opacity={1.00}
-            />
-          )}
+        <div className="shader-frame absolute inset-0 overflow-hidden">
+          {memoizedOrbElement}
         </div>
       </div>
 
