@@ -26,21 +26,33 @@ if (!gotTheLock) {
   });
 }
 
-function loadAppIcon() {
-  const candidates = isDev
-    ? [path.join(__dirname, '../public/logo.png'), path.join(__dirname, '../dist/logo.png')]
-    : [path.join(__dirname, '../dist/logo.png'), path.join(__dirname, '../public/logo.png')];
+function resolveAppIconPath(): string | undefined {
+  const preferIco = process.platform === 'win32';
+  const names = preferIco ? ['app-icon.ico', 'app-icon.png'] : ['app-icon.png', 'app-icon.ico'];
+  const bases = isDev
+    ? [path.join(__dirname, '../public'), path.join(__dirname, '../dist')]
+    : [path.join(__dirname, '../dist'), path.join(__dirname, '../public')];
 
-  for (const candidate of candidates) {
-    if (fs.existsSync(candidate)) {
-      const img = nativeImage.createFromPath(candidate);
-      if (!img.isEmpty()) return img;
+  for (const base of bases) {
+    for (const name of names) {
+      const candidate = path.join(base, name);
+      if (fs.existsSync(candidate)) return candidate;
     }
+  }
+  return undefined;
+}
+
+function loadAppIcon() {
+  const iconPath = resolveAppIconPath();
+  if (iconPath) {
+    const img = nativeImage.createFromPath(iconPath);
+    if (!img.isEmpty()) return img;
   }
   return nativeImage.createEmpty();
 }
 
 function createWindow() {
+  const iconPath = resolveAppIconPath();
   const appIcon = loadAppIcon();
 
   mainWindow = new BrowserWindow({
@@ -53,7 +65,7 @@ function createWindow() {
     resizable: true,
     alwaysOnTop: false,
     skipTaskbar: false,
-    icon: appIcon.isEmpty() ? undefined : appIcon,
+    icon: iconPath || (appIcon.isEmpty() ? undefined : appIcon),
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
       nodeIntegration: false,
@@ -61,6 +73,10 @@ function createWindow() {
       sandbox: true,
     },
   });
+
+  if (iconPath && process.platform === 'win32') {
+    mainWindow.setIcon(iconPath);
+  }
 
   // Open external links safely in the user's default browser
   mainWindow.webContents.setWindowOpenHandler(({ url }) => {
@@ -113,18 +129,22 @@ function createWindow() {
 }
 
 function createTray() {
+  const iconPath = resolveAppIconPath();
   const baseIcon = loadAppIcon();
-  const trayIcon = baseIcon.isEmpty()
-    ? nativeImage.createEmpty()
-    : baseIcon.resize({ width: 16, height: 16 });
+  const traySource =
+    iconPath && process.platform === 'win32'
+      ? iconPath
+      : baseIcon.isEmpty()
+      ? nativeImage.createEmpty()
+      : baseIcon.resize({ width: 16, height: 16 });
 
-  tray = new Tray(trayIcon);
+  tray = new Tray(traySource);
 
   const contextMenu = Menu.buildFromTemplate([
-    { label: 'PausePulse Wellness Dashboard', click: () => showWindow() },
+    { label: 'Open PausePulse', click: () => showWindow() },
     { type: 'separator' },
-    { label: 'Take Micro Break', click: () => triggerBreakNotification('Micro Break Time', 'Time to step away from your screen for 3 minutes!') },
-    { label: 'Hydration Reminder', click: () => triggerBreakNotification('Hydration Check', 'Drink a fresh glass of water (250ml)! 💧') },
+    { label: 'Take a Short Break', click: () => triggerBreakNotification('Break Time', 'Step away from your screen for 3 minutes!') },
+    { label: 'Drink Water Reminder', click: () => triggerBreakNotification('Water Check', 'Drink a fresh glass of water (250ml)! 💧') },
     { type: 'separator' },
     { label: 'Quit PausePulse', click: () => app.quit() },
   ]);
