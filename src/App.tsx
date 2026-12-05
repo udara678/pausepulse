@@ -1463,57 +1463,21 @@ export default function App() {
     };
   }, [activeTab, isDark]);
 
-  // Break overdue detection: user accumulated focus work beyond completed break pacing and isn't currently on break
-  const isBreakOverdue = React.useMemo(() => {
-    const intervalMins = Math.max(5, settings.breakIntervalMins || 25);
-    return (
-      timers.BREAK.status !== 'running' &&
-      !breakCompleted &&
-      stats.activeMinutes >= (stats.breaksCompleted + 1) * intervalMins
-    );
-  }, [timers.BREAK.status, breakCompleted, stats.activeMinutes, stats.breaksCompleted, settings.breakIntervalMins]);
-
-  // Breathing scale: maps breathPhase + breathSecs to a smooth 0.95-1.08 scale
-  const breathingScale = React.useMemo(() => {
-    if (!isBreathingActive || activeTab !== 'BREATHING') return 1.0;
-    const progress = (4 - breathSecs) / 4; // 0 to 1 within each phase
-    if (breathPhase === 'INHALE') return 0.95 + progress * 0.13; // 0.95 -> 1.08
-    if (breathPhase === 'HOLD') return 1.08;
-    return 1.08 - progress * 0.13; // 1.08 -> 0.95
-  }, [isBreathingActive, activeTab, breathPhase, breathSecs]);
-
+  // Keep the 3D background orb animation completely steady when clicking buttons or switching timers
   const orbAnimProps = React.useMemo(() => {
-    const fullPages: ActiveNavTab[] = ['HOME', 'TIMER', 'BREAKS', 'BREATHING', 'GAMES', 'MOOD', 'HYDRATION', 'BACKGROUND_COLOR'];
-    const isFull = fullPages.includes(activeTab);
-    const isSubtle = ['ANALYTICS', 'REWARDS', 'SETTINGS', 'CALENDAR'].includes(activeTab);
-
-    // Speed: full pages get normal speed, subtle pages slower, HR portal near-static
-    let speed = isFull ? 1.0 : isSubtle ? 0.35 : 0.1;
-    if (isBreathingActive && activeTab === 'BREATHING') speed = 1.4;
-    // Slow pulse during focus (running timer)
-    if (timers.FOCUS.status === 'running' && activeTab === 'HOME') {
-      speed = 0.6; // gentle slow pulse
-    }
-    if (isReducedMotion) speed = 0;
-
-    // Scale: breathing sync
-    const scale = breathingScale;
-
-    // Hue: slightly warmer when break overdue
-    let hue = orbConfig.hue;
-    if (isBreakOverdue) hue = orbConfig.hue + 15; // shift toward warmer
+    const activeSpeed = isReducedMotion ? 0 : 1.0;
 
     return {
-      speed,
-      scale,
-      smokeSpeed: isReducedMotion ? 0 : (isFull ? 1.0 : isSubtle ? 0.3 : 0.05),
-      hue,
+      speed: activeSpeed,
+      scale: 1.0,
+      smokeSpeed: activeSpeed,
+      hue: orbConfig.hue,
       saturation: orbConfig.saturation,
       glow: orbConfig.glow * (isDark ? 1.0 : 0.7),
-      starSpeed: isReducedMotion ? 0 : (isFull ? 1.0 : isSubtle ? 0.2 : 0),
+      starSpeed: activeSpeed,
       brightness: isDark ? 1.0 : 1.15,
     };
-  }, [activeTab, isBreathingActive, breathingScale, isBreakOverdue, orbConfig, isDark, isReducedMotion, timers.FOCUS.status]);
+  }, [orbConfig, isDark, isReducedMotion]);
 
 
   // License gate
@@ -1546,7 +1510,7 @@ export default function App() {
            GLOBAL ENERGY ORB (mounted once, unmounted for true GPU/battery saving when reduceMotion is on)
          ═══════════════════════════════════════════════ */}
       <div
-        className={`fixed top-14 bottom-0 left-16 right-0 pointer-events-none z-0 overflow-hidden transition-all duration-[600ms] ease-in-out ${
+        className={`fixed top-14 bottom-0 left-16 right-0 pointer-events-none z-0 overflow-hidden transition-[opacity,filter] duration-[600ms] ease-in-out ${
           orbPageStyle.blur ? 'orb-blurred' : ''
         }`}
         style={{
@@ -1873,30 +1837,29 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* Welcome Back Checkpoint Banner */}
-                {showWelcomeBackBanner && stats.lastCheckpointNote && (
-                  <div className="w-full p-3 rounded-2xl glass-2 border border-[var(--border)] flex items-center justify-between shadow-sm">
-                    <div className="flex items-center space-x-2.5">
-                      <Bookmark className="w-4 h-4 text-[var(--accent)] shrink-0" />
-                      <div>
-                        <span className="text-[10px] font-bold text-[var(--accent)] uppercase tracking-wider">
-                          Last Saved Note:
-                        </span>
-                        <p className="text-xs font-semibold text-[var(--text)]">"{stats.lastCheckpointNote}"</p>
-                      </div>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => setShowWelcomeBackBanner(false)}
-                      className="p-1 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
-                    >
-                      <X className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                )}
-
                 {/* 2. Center Countdown Timer: Over orb with draining progress ring, unobstructed */}
-                <div className="flex flex-col items-center justify-center min-h-[380px] sm:min-h-[420px] py-6">
+                <div className="relative flex flex-col items-center justify-center min-h-[380px] sm:min-h-[420px] py-6">
+                  {/* Welcome Back Saved Note (positioned as non-shifting overlay at top so timer ring never moves) */}
+                  {showWelcomeBackBanner && stats.lastCheckpointNote && (
+                    <div className="absolute top-0 left-0 right-0 z-20 w-full p-2.5 rounded-2xl glass-2 border border-[var(--border)] flex items-center justify-between shadow-sm">
+                      <div className="flex items-center space-x-2.5 min-w-0">
+                        <Bookmark className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                        <div className="min-w-0">
+                          <span className="text-[10px] font-bold text-[var(--accent)] uppercase tracking-wider">
+                            Last Saved Note:
+                          </span>
+                          <p className="text-xs font-semibold text-[var(--text)] truncate">"{stats.lastCheckpointNote}"</p>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setShowWelcomeBackBanner(false)}
+                        className="p-1 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  )}
                   <div className="relative inline-flex items-center justify-center">
                     <svg width="220" height="220" viewBox="0 0 160 160" className="transform -rotate-90">
                       {/* Background track */}

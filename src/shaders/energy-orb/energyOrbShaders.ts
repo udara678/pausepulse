@@ -52,7 +52,7 @@ export const NXA_ENERGY_ORB_FRAGMENT_SHADER = [
 export const NXA_ENERGY_ORB_CONFIGURABLE_FRAGMENT_SHADER = [
   "precision highp float;",
   "uniform float uT;uniform vec2 uR;",
-  "uniform float uSmokeScale;uniform float uSmokeStrength;uniform float uSmokeSpeed;",
+  "uniform float uSmokeScale;uniform float uSmokeStrength;uniform float uSmokeTime;",
   "uniform float uHue;uniform float uSaturation;uniform float uGlow;",
   "float hash(vec3 p){p=fract(p*0.3183099+vec3(0.1,0.2,0.3));p*=17.0;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}",
   "float noise(vec3 x){vec3 i=floor(x);vec3 f=fract(x);f=f*f*(3.0-2.0*f);",
@@ -76,7 +76,7 @@ export const NXA_ENERGY_ORB_CONFIGURABLE_FRAGMENT_SHADER = [
   "   float ca=uT*0.15;",
   "   mat3 rot=mat3(cos(ca),0.,sin(ca),0.,1.,0.,-sin(ca),0.,cos(ca));",
   "   vec3 sp=rot*n;",
-  "   float smokeTime=uT*uSmokeSpeed;",
+  "   float smokeTime=uSmokeTime;",
   "   float f1=fbm(sp*(2.6*uSmokeScale)+vec3(0.0,smokeTime*0.12,0.0));",
   "   float f2=fbm(sp*(4.5*uSmokeScale)-vec3(smokeTime*0.08,0.0,smokeTime*0.05)+f1*1.8);",
   "   float veil=smoothstep(0.35,0.75,f2);",

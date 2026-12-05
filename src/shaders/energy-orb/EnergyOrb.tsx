@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { memo, useEffect, useRef } from "react";
 import { NXA_ENERGY_ORB_CONFIGURABLE_FRAGMENT_SHADER, NXA_ENERGY_ORB_VERTEX_SHADER } from "./energyOrbShaders";
 
 export type EnergyOrbProps = {
@@ -68,7 +68,7 @@ function fract(value: number) {
   return value - Math.floor(value);
 }
 
-export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
+export const EnergyOrb = memo(function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
   const hostRef = useRef<HTMLDivElement>(null);
   const starCanvasRef = useRef<HTMLCanvasElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -115,7 +115,7 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
       resolution: gl.getUniformLocation(program, "uR"),
       smokeScale: gl.getUniformLocation(program, "uSmokeScale"),
       smokeStrength: gl.getUniformLocation(program, "uSmokeStrength"),
-      smokeSpeed: gl.getUniformLocation(program, "uSmokeSpeed"),
+      smokeTime: gl.getUniformLocation(program, "uSmokeTime"),
       hue: gl.getUniformLocation(program, "uHue"),
       saturation: gl.getUniformLocation(program, "uSaturation"),
       glow: gl.getUniformLocation(program, "uGlow"),
@@ -132,7 +132,11 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
     let starDpr = 1;
     let frame = 0;
     let visible = true;
-    const startedAt = performance.now();
+    // Monotonic accumulated simulation clocks so changing speed props NEVER jumps position
+    let orbTime = 0;
+    let smokeTime = 0;
+    let starTime = 0;
+    let prevSimNow = performance.now();
 
     const resize = () => {
       const bounds = host.getBoundingClientRect();
@@ -157,7 +161,7 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
       }
     };
 
-    const drawStars = (elapsed: number) => {
+    const drawStars = (particleTime: number) => {
       const options = optionsRef.current;
       starContext.setTransform(1, 0, 0, 1, 0, 0);
       starContext.clearRect(0, 0, starCanvas.width, starCanvas.height);
@@ -167,13 +171,13 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
 
       starContext.setTransform(starDpr, 0, 0, starDpr, 0, 0);
       starContext.globalCompositeOperation = "screen";
-      const particleTime = reducedMotion ? 0 : elapsed * Math.max(0, options.starSpeed);
+      const effectiveStarTime = reducedMotion ? 0 : particleTime;
       const colorHue = fract((252 + options.hue) / 360) * 360;
       for (let index = 0; index < count; index += 1) {
         const star = stars[index];
-        const x = fract(star.x + particleTime * 0.0022 * star.drift) * width;
-        const y = fract(star.y - particleTime * 0.0008 * star.depth + 1) * height;
-        const twinkle = reducedMotion ? 0.78 : 0.58 + Math.sin(particleTime * (0.8 + star.depth) + star.phase) * 0.24;
+        const x = fract(star.x + effectiveStarTime * 0.0022 * star.drift) * width;
+        const y = fract(star.y - effectiveStarTime * 0.0008 * star.depth + 1) * height;
+        const twinkle = reducedMotion ? 0.78 : 0.58 + Math.sin(effectiveStarTime * (0.8 + star.depth) + star.phase) * 0.24;
         const alpha = Math.max(0.08, twinkle * (0.22 + star.depth * 0.48));
         const radius = Math.max(0.35, star.size * star.depth * Math.max(0.25, options.starSize));
         starContext.fillStyle = `hsla(${colorHue}, 84%, ${72 + star.depth * 20}%, ${alpha})`;
@@ -197,15 +201,17 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
       }
       lastFrameTime = now;
 
+      const dt = Math.min(0.1, Math.max(0, (now - prevSimNow) * 0.001));
+      prevSimNow = now;
+
       // If prefers-reduced-motion, render once then stop
       if (reducedMotion) {
-        const elapsed = (now - startedAt) * 0.001;
-        drawStars(elapsed);
+        drawStars(0);
         const options = optionsRef.current;
         gl.uniform1f(uniforms.time, 0);
         gl.uniform1f(uniforms.smokeScale, Math.max(0.01, options.smokeScale));
         gl.uniform1f(uniforms.smokeStrength, Math.max(0, options.smokeStrength));
-        gl.uniform1f(uniforms.smokeSpeed, 0);
+        gl.uniform1f(uniforms.smokeTime, 0);
         gl.uniform1f(uniforms.hue, options.hue * Math.PI / 180);
         gl.uniform1f(uniforms.saturation, Math.max(0, options.saturation));
         gl.uniform1f(uniforms.glow, Math.max(0, options.glow));
@@ -215,12 +221,19 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
       }
 
       const options = optionsRef.current;
-      const elapsed = (now - startedAt) * 0.001;
-      drawStars(elapsed);
-      gl.uniform1f(uniforms.time, elapsed * options.speed);
+      const curSpeed = Math.max(0, options.speed);
+      const curSmokeSpeed = Math.max(0, options.smokeSpeed);
+      const curStarSpeed = Math.max(0, options.starSpeed);
+
+      orbTime += dt * curSpeed;
+      smokeTime += dt * curSpeed * curSmokeSpeed;
+      starTime += dt * curStarSpeed;
+
+      drawStars(starTime);
+      gl.uniform1f(uniforms.time, orbTime);
       gl.uniform1f(uniforms.smokeScale, Math.max(0.01, options.smokeScale));
       gl.uniform1f(uniforms.smokeStrength, Math.max(0, options.smokeStrength));
-      gl.uniform1f(uniforms.smokeSpeed, Math.max(0, options.smokeSpeed));
+      gl.uniform1f(uniforms.smokeTime, smokeTime);
       gl.uniform1f(uniforms.hue, options.hue * Math.PI / 180);
       gl.uniform1f(uniforms.saturation, Math.max(0, options.saturation));
       gl.uniform1f(uniforms.glow, Math.max(0, options.glow));
@@ -230,6 +243,7 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
     };
 
     const start = () => {
+      prevSimNow = performance.now();
       if (!frame && visible && !document.hidden) frame = requestAnimationFrame(render);
     };
     const stop = () => {
@@ -277,4 +291,4 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
       <canvas ref={canvasRef} className="energy-orb__shader" aria-hidden="true" style={{ zIndex: 1, opacity: options.opacity, filter: `brightness(${options.brightness})`, transform: `scale(${options.scale})`, pointerEvents: "none" }} />
     </div>
   );
-}
+});
