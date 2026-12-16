@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
   ChevronLeft,
   ChevronRight,
@@ -11,9 +11,14 @@ import {
   X,
   Save,
   RotateCcw,
-  AlarmClock,
+  Globe,
 } from 'lucide-react';
 import { AppTheme } from '../types';
+import {
+  COUNTRY_TIMEZONES,
+  getUtcOffsetLabel,
+  getSystemTimeZone,
+} from '../config/timeZones';
 
 // ─── Types ───────────────────────────────────────────────────────────────────
 
@@ -26,6 +31,11 @@ interface DayNote {
 
 type NoteColor = 'purple' | 'cyan' | 'amber' | 'rose' | 'emerald';
 
+interface SavedTimeZonePref {
+  countryCode: string; // 'AUTO' or ISO code from COUNTRY_TIMEZONES
+  timeZone: string;    // IANA zone (ignored when countryCode === 'AUTO')
+}
+
 const NOTE_COLORS: { id: NoteColor; label: string; bg: string; border: string; text: string; swatch: string }[] = [
   { id: 'purple', label: 'Purple', bg: 'bg-purple-500/15 dark:bg-purple-500/20', border: 'border-purple-500/40 dark:border-purple-500/50', text: 'text-purple-950 dark:text-purple-200', swatch: 'bg-purple-500' },
   { id: 'cyan',   label: 'Cyan',   bg: 'bg-cyan-500/15 dark:bg-cyan-500/20',     border: 'border-cyan-500/40 dark:border-cyan-500/50',     text: 'text-cyan-950 dark:text-cyan-200',     swatch: 'bg-cyan-500'   },
@@ -35,32 +45,32 @@ const NOTE_COLORS: { id: NoteColor; label: string; bg: string; border: string; t
 ];
 
 const STORAGE_KEY = 'pausepulse_calendar_notes';
-const CLOCK_OFFSET_KEY = 'pausepulse_calendar_clock_offset_ms';
+const TIMEZONE_PREF_KEY = 'pausepulse_calendar_timezone_v1';
 
-function loadClockOffset(): number | null {
+function loadTimeZonePref(): SavedTimeZonePref {
   try {
-    const raw = localStorage.getItem(CLOCK_OFFSET_KEY);
-    if (raw === null) return null;
-    const parsed = Number(raw);
-    return Number.isFinite(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveClockOffset(offsetMs: number | null) {
-  try {
-    if (offsetMs === null) {
-      localStorage.removeItem(CLOCK_OFFSET_KEY);
-    } else {
-      localStorage.setItem(CLOCK_OFFSET_KEY, String(offsetMs));
+    const raw = localStorage.getItem(TIMEZONE_PREF_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as SavedTimeZonePref;
+      if (parsed && typeof parsed.countryCode === 'string') {
+        if (parsed.countryCode === 'AUTO') {
+          return { countryCode: 'AUTO', timeZone: getSystemTimeZone() };
+        }
+        const country = COUNTRY_TIMEZONES.find(c => c.code === parsed.countryCode);
+        if (country) {
+          const validZone = country.zones.find(z => z.iana === parsed.timeZone) || country.zones[0];
+          return { countryCode: country.code, timeZone: validZone.iana };
+        }
+      }
     }
   } catch {}
+  return { countryCode: 'AUTO', timeZone: getSystemTimeZone() };
 }
 
-function toDatetimeLocalValue(d: Date): string {
-  const pad = (n: number) => String(n).padStart(2, '0');
-  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}`;
+function saveTimeZonePref(pref: SavedTimeZonePref) {
+  try {
+    localStorage.setItem(TIMEZONE_PREF_KEY, JSON.stringify(pref));
+  } catch {}
 }
 
 function loadNotes(): Record<string, DayNote[]> {
@@ -82,19 +92,80 @@ function dateKey(year: number, month: number, day: number) {
   return `${year}-${String(month + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
 }
 
-function formatTime12(d: Date) {
-  const h = d.getHours();
-  const m = d.getMinutes();
-  const s = d.getSeconds();
-  const ampm = h >= 12 ? 'PM' : 'AM';
-  const hh = h % 12 || 12;
-  return `${String(hh).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')} ${ampm}`;
+interface ZonedDateInfo {
+  year: number;
+  month: number; // 0-indexed (0..11)
+  day: number;
+  timeString: string;
+  dateString: string;
 }
 
-function formatDate(d: Date) {
-  return d.toLocaleDateString('en-US', {
-    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
-  });
+function getZonedDateInfo(date: Date, timeZone: string): ZonedDateInfo {
+  try {
+    const numParts = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: 'numeric',
+      day: 'numeric',
+    }).formatToParts(date);
+
+    const year = Number(numParts.find(p => p.type === 'year')?.value) || date.getFullYear();
+    const month = (Number(numParts.find(p => p.type === 'month')?.value) || date.getMonth() + 1) - 1;
+    const day = Number(numParts.find(p => p.type === 'day')?.value) || date.getDate();
+
+    const timeString = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      hour12: true,
+    }).format(date);
+
+    const dateString = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      weekday: 'long',
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    }).format(date);
+
+    return { year, month, day, timeString, dateString };
+  } catch {
+    return {
+      year: date.getFullYear(),
+      month: date.getMonth(),
+      day: date.getDate(),
+      timeString: date.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true }),
+      dateString: date.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' }),
+    };
+  }
+}
+
+function formatNoteTimestamp(iso: string, timeZone: string): string {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return '';
+  try {
+    return d.toLocaleString('en-US', {
+      timeZone,
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  } catch {
+    return d.toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  }
+}
+
+function getFriendlyZoneName(iana: string): string {
+  const parts = iana.split('/');
+  const city = parts[parts.length - 1] || iana;
+  return city.replace(/_/g, ' ');
 }
 
 const MONTH_NAMES = [
@@ -110,69 +181,85 @@ interface CalendarTabProps {
 }
 
 export const CalendarTab: React.FC<CalendarTabProps> = () => {
-  // ── Live clock with persistent, still-ticking manual offset override ────────
-  const [manualOffsetMs, setManualOffsetMs] = useState<number | null>(() => loadClockOffset());
-  const isManualMode = manualOffsetMs !== null;
-  const [now, setNow] = useState<Date>(() => {
-    const off = loadClockOffset();
-    return off !== null ? new Date(Date.now() + off) : new Date();
-  });
+  // ── Country & Time Zone selection (persisted, live-ticking clock) ──────────
+  const [tzPref, setTzPref] = useState<SavedTimeZonePref>(() => loadTimeZonePref());
+  const [now, setNow] = useState<Date>(() => new Date());
 
-  const [manualInput, setManualInput] = useState<string>(() => {
-    const off = loadClockOffset();
-    return off !== null ? toDatetimeLocalValue(new Date(Date.now() + off)) : '';
-  });
-  const [manualError, setManualError] = useState('');
+  const systemTimeZone = useMemo(() => getSystemTimeZone(), []);
+  const isAutoMode = tzPref.countryCode === 'AUTO';
+  const activeTimeZone = isAutoMode ? systemTimeZone : tzPref.timeZone;
 
-  // Always tick every second — in auto mode uses system clock; in manual mode ticks from manual offset
+  const selectedCountry = useMemo(
+    () => COUNTRY_TIMEZONES.find(c => c.code === tzPref.countryCode) || null,
+    [tzPref.countryCode]
+  );
+
+  // Tick every second using real UTC clock; Intl renders it in the chosen time zone
   useEffect(() => {
-    const tick = () => {
-      setNow(manualOffsetMs !== null ? new Date(Date.now() + manualOffsetMs) : new Date());
-    };
-    tick();
-    const id = setInterval(tick, 1000);
+    const id = setInterval(() => setNow(new Date()), 1000);
     return () => clearInterval(id);
-  }, [manualOffsetMs]);
+  }, []);
 
-  // ── Calendar navigation & full selected date (prevents invalid dates like Feb 31) ─
-  const [viewYear, setViewYear] = useState(now.getFullYear());
-  const [viewMonth, setViewMonth] = useState(now.getMonth());
+  const zonedNow = useMemo(() => getZonedDateInfo(now, activeTimeZone), [now, activeTimeZone]);
+  const minuteBucket = Math.floor(now.getTime() / 60000);
+  const activeOffsetLabel = useMemo(
+    () => getUtcOffsetLabel(new Date(minuteBucket * 60000), activeTimeZone),
+    [minuteBucket, activeTimeZone]
+  );
+  const selectedCountryZoneOffsets = useMemo(() => {
+    if (!selectedCountry) return {} as Record<string, string>;
+    const refDate = new Date(minuteBucket * 60000);
+    const map: Record<string, string> = {};
+    for (const z of selectedCountry.zones) {
+      map[z.iana] = getUtcOffsetLabel(refDate, z.iana);
+    }
+    return map;
+  }, [selectedCountry, minuteBucket]);
+
+  // ── Calendar navigation & full selected date ────────────────────────────────
+  const [viewYear, setViewYear] = useState(zonedNow.year);
+  const [viewMonth, setViewMonth] = useState(zonedNow.month);
   const [selectedDate, setSelectedDate] = useState<{ year: number; month: number; day: number }>({
-    year: now.getFullYear(),
-    month: now.getMonth(),
-    day: now.getDate(),
+    year: zonedNow.year,
+    month: zonedNow.month,
+    day: zonedNow.day,
   });
 
-  const handleManualSet = () => {
-    if (!manualInput) {
-      setManualError('Please choose a date and time first.');
-      return;
-    }
-    const parsed = new Date(manualInput);
-    if (isNaN(parsed.getTime())) {
-      setManualError('Invalid date/time format.');
-      return;
-    }
-    const offset = parsed.getTime() - Date.now();
-    setManualOffsetMs(offset);
-    saveClockOffset(offset);
-    setNow(parsed);
-    setViewYear(parsed.getFullYear());
-    setViewMonth(parsed.getMonth());
-    setSelectedDate({ year: parsed.getFullYear(), month: parsed.getMonth(), day: parsed.getDate() });
-    setManualError('');
+  const syncCalendarToZone = (timeZone: string) => {
+    const info = getZonedDateInfo(new Date(), timeZone);
+    setViewYear(info.year);
+    setViewMonth(info.month);
+    setSelectedDate({ year: info.year, month: info.month, day: info.day });
   };
 
-  const handleResumeAuto = () => {
-    const realNow = new Date();
-    setManualOffsetMs(null);
-    saveClockOffset(null);
-    setNow(realNow);
-    setViewYear(realNow.getFullYear());
-    setViewMonth(realNow.getMonth());
-    setSelectedDate({ year: realNow.getFullYear(), month: realNow.getMonth(), day: realNow.getDate() });
-    setManualInput('');
-    setManualError('');
+  const handleCountryChange = (countryCode: string) => {
+    if (countryCode === 'AUTO') {
+      const next: SavedTimeZonePref = { countryCode: 'AUTO', timeZone: systemTimeZone };
+      setTzPref(next);
+      saveTimeZonePref(next);
+      syncCalendarToZone(systemTimeZone);
+      return;
+    }
+
+    const country = COUNTRY_TIMEZONES.find(c => c.code === countryCode);
+    if (!country) return;
+    const defaultZone = country.zones[0].iana;
+    const next: SavedTimeZonePref = { countryCode: country.code, timeZone: defaultZone };
+    setTzPref(next);
+    saveTimeZonePref(next);
+    syncCalendarToZone(defaultZone);
+  };
+
+  const handleTimeZoneChange = (ianaZone: string) => {
+    if (isAutoMode) return;
+    const next: SavedTimeZonePref = { countryCode: tzPref.countryCode, timeZone: ianaZone };
+    setTzPref(next);
+    saveTimeZonePref(next);
+    syncCalendarToZone(ianaZone);
+  };
+
+  const handleResetAuto = () => {
+    handleCountryChange('AUTO');
   };
 
   const prevMonth = () => {
@@ -184,9 +271,9 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
     else setViewMonth(m => m + 1);
   };
   const goToday = () => {
-    setViewYear(now.getFullYear());
-    setViewMonth(now.getMonth());
-    setSelectedDate({ year: now.getFullYear(), month: now.getMonth(), day: now.getDate() });
+    setViewYear(zonedNow.year);
+    setViewMonth(zonedNow.month);
+    setSelectedDate({ year: zonedNow.year, month: zonedNow.month, day: zonedNow.day });
   };
 
   // ── Calendar grid ───────────────────────────────────────────────────────────
@@ -268,63 +355,92 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
   );
 
   const isToday = (day: number) =>
-    day === now.getDate() && viewMonth === now.getMonth() && viewYear === now.getFullYear();
+    day === zonedNow.day && viewMonth === zonedNow.month && viewYear === zonedNow.year;
 
   return (
     <div className="relative z-10 w-full max-w-5xl mx-auto space-y-4">
-      {/* ── Header: Live Clock ──────────────────────────────────────────── */}
-      <div className="glass-panel rounded-3xl border border-[var(--border)] p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-3">
+      {/* ── Header: Live Clock + Country & Time Zone Dropdowns ─────────── */}
+      <div className="glass-panel rounded-3xl border border-[var(--border)] p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex items-center gap-3 min-w-0">
           <div className="w-10 h-10 rounded-2xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 flex items-center justify-center shrink-0">
             <Clock className="w-5 h-5 text-[var(--accent)]" />
           </div>
-          <div>
-            <div className="text-xl font-black font-mono tracking-tight text-[var(--text)]">
-              {formatTime12(now)}
+          <div className="min-w-0">
+            <div className="text-xl font-black font-mono tracking-tight text-[var(--text)] tabular-nums">
+              {zonedNow.timeString}
             </div>
-            <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
-              {formatDate(now)}
-              {isManualMode && (
-                <span className="ml-2 text-amber-600 dark:text-amber-400 font-bold uppercase tracking-wider text-[9px]">
-                  ● Custom Time
-                </span>
-              )}
+            <div className="text-[11px] text-[var(--text-muted)] mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+              <span>{zonedNow.dateString}</span>
+              <span className="text-[10px] font-bold text-[var(--accent)]">
+                ● {isAutoMode ? `Auto (${activeOffsetLabel || systemTimeZone})` : `${selectedCountry?.name} (${activeOffsetLabel})`}
+              </span>
             </div>
           </div>
         </div>
 
-        {/* Manual date/time setter */}
-        <div className="flex items-center gap-2 flex-wrap">
-          {isManualMode ? (
+        {/* Country & Time Zone selectors */}
+        <div className="flex items-end gap-2.5 flex-wrap">
+          <label className="flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1 pl-0.5">
+              <Globe className="w-3 h-3" />
+              Country
+            </span>
+            <select
+              aria-label="Select country"
+              value={tzPref.countryCode}
+              onChange={(e) => handleCountryChange(e.target.value)}
+              className="px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] text-xs font-semibold focus:outline-none focus:border-[var(--accent)] cursor-pointer transition-colors min-w-[165px]"
+            >
+              <option value="AUTO">Auto (My Device)</option>
+              {COUNTRY_TIMEZONES.map((country) => (
+                <option key={country.code} value={country.code}>
+                  {country.name}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          <label className="flex flex-col gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] pl-0.5">
+              Time Zone
+            </span>
+            <select
+              aria-label="Select time zone"
+              value={activeTimeZone}
+              disabled={isAutoMode}
+              onChange={(e) => handleTimeZoneChange(e.target.value)}
+              title={isAutoMode ? 'Choose a country first to change time zone' : 'Choose a time zone'}
+              className={`px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] text-xs font-semibold focus:outline-none focus:border-[var(--accent)] transition-colors min-w-[200px] max-w-[260px] ${
+                isAutoMode ? 'opacity-70 cursor-not-allowed' : 'cursor-pointer'
+              }`}
+            >
+              {isAutoMode || !selectedCountry ? (
+                <option value={systemTimeZone}>
+                  Auto — {getFriendlyZoneName(systemTimeZone)} {activeOffsetLabel ? `(${activeOffsetLabel})` : ''}
+                </option>
+              ) : (
+                selectedCountry.zones.map((zone) => {
+                  const offset = selectedCountryZoneOffsets[zone.iana] || '';
+                  return (
+                    <option key={zone.iana} value={zone.iana}>
+                      {zone.label} {offset ? `(${offset})` : ''}
+                    </option>
+                  );
+                })
+              )}
+            </select>
+          </label>
+
+          {!isAutoMode && (
             <button
               type="button"
-              onClick={handleResumeAuto}
+              onClick={handleResetAuto}
+              title="Switch back to automatic device time"
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-500/25 transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
-              Use Auto Time
+              Auto
             </button>
-          ) : null}
-          <div className="flex items-center gap-1.5">
-            <AlarmClock className="w-3.5 h-3.5 text-[var(--text-muted)] shrink-0" />
-            <input
-              type="datetime-local"
-              aria-label="Set manual date and time"
-              value={manualInput}
-              onChange={e => { setManualInput(e.target.value); setManualError(''); }}
-              className="px-2.5 py-1.5 rounded-xl border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)] text-xs font-mono focus:outline-none focus:border-[var(--accent)] transition-colors"
-            />
-            <button
-              type="button"
-              onClick={handleManualSet}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold transition-all cursor-pointer"
-            >
-              <Check className="w-3.5 h-3.5" />
-              Set
-            </button>
-          </div>
-          {manualError && (
-            <p className="text-xs text-rose-600 dark:text-rose-400 font-medium w-full">{manualError}</p>
           )}
         </div>
       </div>
@@ -578,10 +694,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                             {note.text}
                           </p>
                           <p className="text-[10px] text-[var(--text-muted)]/60 mt-1.5 font-mono">
-                            {new Date(note.createdAt).toLocaleString('en-US', {
-                              month: 'short', day: 'numeric',
-                              hour: '2-digit', minute: '2-digit',
-                            })}
+                            {formatNoteTimestamp(note.createdAt, activeTimeZone)}
                           </p>
                         </div>
                         <div className="flex items-center gap-1 shrink-0">
