@@ -16,6 +16,14 @@ const stripe = env.STRIPE_SECRET_KEY
     })
   : null;
 
+function extractStripeId(val: unknown): string | null {
+  if (typeof val === 'string' && val.length > 0) return val;
+  if (val && typeof val === 'object' && 'id' in val && typeof (val as any).id === 'string') {
+    return (val as any).id;
+  }
+  return null;
+}
+
 // ─── POST /api/stripe/create-checkout ──────────────────────────────────────
 router.post(
   '/create-checkout',
@@ -48,6 +56,9 @@ router.post(
         success_url: `${env.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${env.FRONTEND_URL}/#pricing`,
         metadata: { plan },
+        subscription_data: {
+          metadata: { plan },
+        },
       });
 
       res.json({ url: session.url });
@@ -85,8 +96,17 @@ router.post('/webhook', async (req, res): Promise<void> => {
   try {
     if (event.type === 'checkout.session.completed') {
       const session = event.data.object as Stripe.Checkout.Session;
+
+      // Only issue licenses for actually paid checkout sessions
+      if (session.payment_status && session.payment_status !== 'paid' && session.payment_status !== 'no_payment_required') {
+        res.json({ received: true, skipped: 'unpaid' });
+        return;
+      }
+
       const customerEmail = session.customer_email || session.customer_details?.email || '';
       const plan = session.metadata?.plan || 'monthly';
+      const stripeCustomerId = extractStripeId(session.customer);
+      const stripeSubscriptionId = extractStripeId(session.subscription);
 
       // Idempotency guard: avoid issuing duplicate license keys on Stripe webhook retries
       const existing = await prisma.licenseKey.findFirst({
@@ -98,14 +118,18 @@ router.post('/webhook', async (req, res): Promise<void> => {
       }
 
       const licenseKey = `PP-${uuidv4().toUpperCase().replace(/-/g, '').substring(0, 16)}`;
-      const durationDays = plan === 'yearly' || plan === 'team' ? 365 : 30;
+      const durationDays = plan === 'yearly' || plan === 'team' ? 367 : 32; // +2 day renewal buffer
+      const maxDevices = plan === 'team' ? 25 : 3;
 
       await prisma.licenseKey.create({
         data: {
           key: licenseKey,
           email: customerEmail,
           plan,
+          maxDevices,
           stripeSessionId: session.id,
+          stripeCustomerId,
+          stripeSubscriptionId,
           expiresAt: new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000),
         },
       });
@@ -115,10 +139,10 @@ router.post('/webhook', async (req, res): Promise<void> => {
           await resend.emails.send({
             from: 'PausePulse <noreply@pausepulse.app>',
             to: customerEmail,
-            subject: '🎉 Your PausePulse Pro License Key',
+            subject: 'Your PausePulse License Key',
             html: `
               <div style="font-family: Inter, sans-serif; max-width: 500px; margin: 0 auto; padding: 32px; background: #0f172a; color: #e2e8f0; border-radius: 16px;">
-                <h1 style="color: #6366f1; margin-bottom: 8px;">Welcome to PausePulse Pro! 🎯</h1>
+                <h1 style="color: #6366f1; margin-bottom: 8px;">Welcome to PausePulse!</h1>
                 <p style="color: #94a3b8;">Thank you for your purchase. Here is your license key:</p>
 
                 <div style="background: #1e293b; border: 1px solid #6366f1; border-radius: 12px; padding: 20px; text-align: center; margin: 24px 0;">
@@ -128,14 +152,12 @@ router.post('/webhook', async (req, res): Promise<void> => {
                 <h3 style="color: #e2e8f0;">How to activate:</h3>
                 <ol style="color: #94a3b8; line-height: 1.8;">
                   <li>Open PausePulse on your desktop</li>
-                  <li>Click the <strong style="color: #6366f1;">Activate License</strong> button</li>
+                  <li>Open the <strong style="color: #6366f1;">Upgrade / Activate License</strong> dialog</li>
                   <li>Paste your key above and click <strong style="color: #6366f1;">Activate</strong></li>
-                  <li>Enjoy all Pro features! 🚀</li>
                 </ol>
 
                 <p style="color: #64748b; font-size: 12px; margin-top: 32px;">
-                  Plan: ${plan.charAt(0).toUpperCase() + plan.slice(1)} |
-                  Need help? Reply to this email.
+                  Plan: ${plan.charAt(0).toUpperCase() + plan.slice(1)} | Max Devices: ${maxDevices}
                 </p>
               </div>
             `,
@@ -145,17 +167,80 @@ router.post('/webhook', async (req, res): Promise<void> => {
         }
       }
 
-      console.log(`✅ License issued for plan=${plan} session=${session.id}`);
-    } else if (event.type === 'customer.subscription.deleted') {
-      const sub = event.data.object as Stripe.Subscription;
-      const email = typeof sub.metadata?.email === 'string' ? sub.metadata.email : undefined;
-      if (email) {
+      console.log(`[Stripe] License issued for plan=${plan} session=${session.id}`);
+    } else if (event.type === 'invoice.paid') {
+      // Extend subscription expiry on successful renewal payment
+      const invoice = event.data.object as any;
+      const subscriptionId =
+        extractStripeId(invoice.subscription) ||
+        extractStripeId(invoice.parent?.subscription_details?.subscription);
+      const customerId = extractStripeId(invoice.customer);
+
+      const linePeriodEnd = invoice.lines?.data?.[0]?.period?.end;
+      const nextExpiry = typeof linePeriodEnd === 'number'
+        ? new Date((linePeriodEnd + 2 * 24 * 60 * 60) * 1000) // +2 day grace buffer
+        : new Date(Date.now() + 32 * 24 * 60 * 60 * 1000);
+
+      if (subscriptionId) {
         await prisma.licenseKey.updateMany({
-          where: { email },
-          data: { expiresAt: new Date() },
+          where: { stripeSubscriptionId: subscriptionId },
+          data: { expiresAt: nextExpiry, revokedAt: null },
+        });
+      } else if (customerId) {
+        await prisma.licenseKey.updateMany({
+          where: { stripeCustomerId: customerId },
+          data: { expiresAt: nextExpiry, revokedAt: null },
         });
       }
-      console.log(`ℹ️ Subscription cancelled event processed: ${sub.id}`);
+      console.log(`[Stripe] Renewal processed for subscription=${subscriptionId || customerId}`);
+    } else if (event.type === 'customer.subscription.updated') {
+      const sub = event.data.object as Stripe.Subscription;
+      const status = sub.status;
+      const currentPeriodEnd = (sub as any).current_period_end;
+
+      if (status === 'canceled' || status === 'unpaid') {
+        await prisma.licenseKey.updateMany({
+          where: { stripeSubscriptionId: sub.id },
+          data: { revokedAt: new Date(), expiresAt: new Date() },
+        });
+      } else if (status === 'active' && typeof currentPeriodEnd === 'number') {
+        await prisma.licenseKey.updateMany({
+          where: { stripeSubscriptionId: sub.id },
+          data: {
+            revokedAt: null,
+            expiresAt: new Date((currentPeriodEnd + 2 * 24 * 60 * 60) * 1000),
+          },
+        });
+      }
+    } else if (event.type === 'customer.subscription.deleted') {
+      const sub = event.data.object as Stripe.Subscription;
+      const customerId = extractStripeId(sub.customer);
+      const now = new Date();
+
+      const updated = await prisma.licenseKey.updateMany({
+        where: {
+          OR: [
+            { stripeSubscriptionId: sub.id },
+            ...(customerId ? [{ stripeCustomerId: customerId }] : []),
+          ],
+        },
+        data: { revokedAt: now, expiresAt: now },
+      });
+      console.log(`[Stripe] Subscription deleted (${sub.id}); revoked ${updated.count} license(s)`);
+    } else if (event.type === 'charge.refunded') {
+      const charge = event.data.object as Stripe.Charge;
+      // Revoke access on full refund
+      if (charge.refunded) {
+        const customerId = extractStripeId(charge.customer);
+        if (customerId) {
+          const now = new Date();
+          const updated = await prisma.licenseKey.updateMany({
+            where: { stripeCustomerId: customerId },
+            data: { revokedAt: now, expiresAt: now },
+          });
+          console.log(`[Stripe] Full refund processed for customer=${customerId}; revoked ${updated.count} license(s)`);
+        }
+      }
     }
 
     res.json({ received: true });

@@ -12,6 +12,7 @@ const envSchema = z
     FRONTEND_URL: z.string().url().default('http://localhost:5000'),
     CORS_ORIGIN: z.string().default('http://localhost:5173,http://localhost:5000,http://127.0.0.1:5173'),
     JWT_SECRET: z.string().min(16, 'JWT_SECRET must be at least 16 characters long').optional(),
+    LICENSE_SIGNING_PRIVATE_KEY: z.string().min(32, 'LICENSE_SIGNING_PRIVATE_KEY is invalid').optional(),
     STRIPE_SECRET_KEY: z.string().optional(),
     STRIPE_WEBHOOK_SECRET: z.string().optional(),
     STRIPE_PRICE_ID_MONTHLY: z.string().optional(),
@@ -27,6 +28,13 @@ const envSchema = z
         code: z.ZodIssueCode.custom,
         path: ['JWT_SECRET'],
         message: 'FATAL: JWT_SECRET environment variable is required in production!',
+      });
+    }
+    if (data.NODE_ENV === 'production' && !data.LICENSE_SIGNING_PRIVATE_KEY) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ['LICENSE_SIGNING_PRIVATE_KEY'],
+        message: 'FATAL: LICENSE_SIGNING_PRIVATE_KEY environment variable is required in production!',
       });
     }
   });
@@ -48,6 +56,7 @@ const rawData = parsedEnv.success
       FRONTEND_URL: process.env.FRONTEND_URL || 'http://localhost:5000',
       CORS_ORIGIN: process.env.CORS_ORIGIN || 'http://localhost:5173,http://localhost:5000,http://127.0.0.1:5173',
       JWT_SECRET: process.env.JWT_SECRET || DEV_FALLBACK_JWT_SECRET,
+      LICENSE_SIGNING_PRIVATE_KEY: process.env.LICENSE_SIGNING_PRIVATE_KEY,
       STRIPE_SECRET_KEY: process.env.STRIPE_SECRET_KEY,
       STRIPE_WEBHOOK_SECRET: process.env.STRIPE_WEBHOOK_SECRET,
       STRIPE_PRICE_ID_MONTHLY: process.env.STRIPE_PRICE_ID_MONTHLY,

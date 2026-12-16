@@ -14,4 +14,11 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('idle-state-changed', listener);
     return () => ipcRenderer.removeListener('idle-state-changed', listener);
   },
+  // Verified license & billing IPC (executed in Electron main process)
+  getEntitlement: () => ipcRenderer.invoke('entitlement:get'),
+  refreshEntitlement: () => ipcRenderer.invoke('entitlement:refresh'),
+  activateLicense: (key: string) => ipcRenderer.invoke('entitlement:activate', key),
+  deactivateLicense: () => ipcRenderer.invoke('entitlement:deactivate'),
+  startCheckout: (plan: 'monthly' | 'yearly' | 'team') =>
+    ipcRenderer.invoke('entitlement:checkout', plan),
 });

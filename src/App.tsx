@@ -44,8 +44,9 @@ import { GratitudeNote } from './components/activities/GratitudeNote';
 import { Energizer } from './components/activities/Energizer';
 import { LongExhaleBreathe } from './components/activities/LongExhaleBreathe';
 import { WalkTimer } from './components/activities/WalkTimer';
-import { UserStats, Settings, TimerMode, AppTheme, UserPlan, PLAN_LIMITS, AllTimersState, ActiveNavTab, CompletedActivityLog } from './types';
+import { UserStats, Settings, TimerMode, AppTheme, UserPlan, PLAN_LIMITS, AllTimersState, ActiveNavTab, CompletedActivityLog, VerifiedEntitlement } from './types';
 import { soundEngine } from './utils/audio';
+import { getEntitlement, refreshEntitlement } from './utils/entitlementClient';
 import { FocusCheckpointModal } from './components/FocusCheckpointModal';
 import { HydrationCard } from './components/HydrationCard';
 import { GamificationPoints } from './components/GamificationPoints';
@@ -62,9 +63,6 @@ import { CalendarTab } from './components/CalendarTab';
 import { GlobeCollection } from '@designcodeio/threeui';
 import '@designcodeio/threeui/style.css';
 
-const TRIAL_STARTED_KEY = 'pausepulse_trial_started';
-const LICENSE_KEY_STORE = 'pausepulse_license';
-const USER_PLAN_STORE = 'pausepulse_user_plan';
 const TIMERS_STORAGE_KEY = 'pausepulse_independent_timers_v1';
 const STATS_STORAGE_KEY = 'pausepulse_stats_v1';
 const DAILY_HISTORY_KEY = 'pausepulse_daily_history_v1';
@@ -407,14 +405,9 @@ export default function App() {
   // Track claimed break activity IDs within the current focus/break epoch to prevent infinite farming
   const [claimedActivityIds, setClaimedActivityIds] = useState<string[]>([]);
 
-  // Plan State (Trial, Pro, or Team) with safe validation
-  const [userPlan, setUserPlan] = useState<UserPlan>(() => {
-    try {
-      const stored = localStorage.getItem(USER_PLAN_STORE);
-      if (stored === 'trial' || stored === 'pro' || stored === 'team') return stored;
-    } catch {}
-    return 'trial';
-  });
+  // Verified Server-Backed Entitlement State (never trusts unsigned localStorage plan strings)
+  const [entitlement, setEntitlement] = useState<VerifiedEntitlement | null>(null);
+  const userPlan: UserPlan = entitlement?.status === 'active' ? entitlement.plan : 'trial';
 
   // Upgrade Modal State
   const [isUpgradeModalOpen, setIsUpgradeModalOpen] = useState<boolean>(false);
@@ -567,15 +560,19 @@ export default function App() {
   // Increments on each completed Focus session to automatically reset all break activity claim points
   const [sessionEpoch, setSessionEpoch] = useState<number>(0);
 
-  // Plan selection / upgrade handler
-  const handleSelectPlan = (newPlan: UserPlan) => {
-    setUserPlan(newPlan);
-    try {
-      localStorage.setItem(USER_PLAN_STORE, newPlan);
-    } catch {
-      // Ignore
+  // Apply server-verified entitlement update (only called after Ed25519/server verification)
+  const handleEntitlementUpdated = (next: VerifiedEntitlement) => {
+    setEntitlement(next);
+    if (next.status === 'active' && next.plan !== 'trial') {
+      showToastMessage(
+        `Verified ${next.plan === 'team' ? 'Team' : 'Pro'} license active`,
+        3500
+      );
+    } else if (next.status === 'revoked') {
+      showToastMessage('Subscription cancelled or revoked — returned to Free Trial', 5000);
+    } else if (next.status === 'expired') {
+      showToastMessage('License expired — returned to Free Trial', 5000);
     }
-    showToastMessage(`Switched active plan to: ${newPlan.toUpperCase()}`, 3000);
   };
 
   const openUpgradeModal = (feature?: string) => {
@@ -583,25 +580,41 @@ export default function App() {
     setIsUpgradeModalOpen(true);
   };
 
-  // Check license / trial on startup
+  // Verify entitlement with Electron main process / backend server on startup + periodic re-check
   useEffect(() => {
-    const savedKey = localStorage.getItem(LICENSE_KEY_STORE);
-    const trialStart = localStorage.getItem(TRIAL_STARTED_KEY);
+    let active = true;
 
-    if (savedKey) {
+    getEntitlement().then((verified) => {
+      if (!active) return;
+      setEntitlement(verified);
       setLicenseStatus('unlocked');
-      return;
-    }
-
-    if (trialStart) {
-      const daysUsed = (Date.now() - new Date(trialStart).getTime()) / (1000 * 60 * 60 * 24);
-      if (daysUsed < 7) {
-        setLicenseStatus('unlocked');
-        return;
+      if (verified.status === 'revoked') {
+        showToastMessage('Your license was revoked — returned to Free Trial', 5000);
+      } else if (verified.status === 'expired') {
+        showToastMessage('Your license has expired — returned to Free Trial', 5000);
       }
-    }
+    });
 
-    setLicenseStatus('unlocked'); // Default unlocked
+    // Periodically re-verify active licenses against the server (every 6 hours)
+    const recheckTimer = setInterval(() => {
+      refreshEntitlement().then((verified) => {
+        if (!active) return;
+        setEntitlement(verified);
+        if (verified.status === 'revoked' || verified.status === 'expired') {
+          showToastMessage(
+            verified.status === 'revoked'
+              ? 'License revoked — returned to Free Trial'
+              : 'License expired — returned to Free Trial',
+            5000
+          );
+        }
+      });
+    }, 6 * 60 * 60 * 1000);
+
+    return () => {
+      active = false;
+      clearInterval(recheckTimer);
+    };
   }, []);
 
   // Sync settings target
@@ -1524,9 +1537,11 @@ export default function App() {
     return (
       <LicenseGate
         theme={effectiveTheme}
-        onActivated={(_plan) => setLicenseStatus('unlocked')}
+        onActivated={(verified) => {
+          setEntitlement(verified);
+          setLicenseStatus('unlocked');
+        }}
         onTrial={() => {
-          localStorage.setItem(TRIAL_STARTED_KEY, new Date().toISOString());
           setLicenseStatus('unlocked');
         }}
       />
@@ -2837,9 +2852,10 @@ export default function App() {
         isOpen={isUpgradeModalOpen}
         theme={effectiveTheme}
         currentPlan={userPlan}
+        entitlement={entitlement}
         targetFeature={upgradeTargetFeature}
         onClose={() => setIsUpgradeModalOpen(false)}
-        onSelectPlan={handleSelectPlan}
+        onEntitlementUpdated={handleEntitlementUpdated}
       />
     </div>
   );

@@ -113,6 +113,19 @@ export interface CompletedActivityLog {
   timestamp: number;
 }
 
+export interface VerifiedEntitlement {
+  plan: UserPlan;
+  status: 'active' | 'trial' | 'expired' | 'revoked';
+  email?: string;
+  keyPrefix?: string;
+  expiresAt?: string | null;
+  offlineGrace?: boolean;
+  deviceId: string;
+  maxDevices?: number;
+  activeDevices?: number;
+  error?: string;
+}
+
 declare global {
   interface Window {
     electronAPI?: {
@@ -123,6 +136,11 @@ declare global {
       hideWindow: () => void;
       closeWindow: () => void;
       onIdleStateChange: (callback: (data: { idleTime: number; isIdle: boolean }) => void) => (() => void) | void;
+      getEntitlement?: () => Promise<VerifiedEntitlement>;
+      refreshEntitlement?: () => Promise<VerifiedEntitlement>;
+      activateLicense?: (key: string) => Promise<VerifiedEntitlement>;
+      deactivateLicense?: () => Promise<VerifiedEntitlement>;
+      startCheckout?: (plan: 'monthly' | 'yearly' | 'team') => Promise<{ ok: boolean; error?: string }>;
     };
   }
 }

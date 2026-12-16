@@ -77,6 +77,30 @@ export const VerifyLicenseDTOSchema = z
       .min(10, 'License key too short')
       .max(40, 'License key too long')
       .regex(/^[A-Za-z0-9_-]+$/, 'License key contains invalid characters'),
+    deviceId: z
+      .string()
+      .trim()
+      .min(16, 'Device ID is required')
+      .max(128, 'Device ID too long')
+      .regex(/^[A-Za-z0-9_-]+$/, 'Device ID contains invalid characters'),
+    deviceName: z.string().trim().max(80).optional(),
+  })
+  .strict();
+
+export const DeactivateLicenseDTOSchema = z
+  .object({
+    key: z
+      .string()
+      .trim()
+      .min(10, 'License key too short')
+      .max(40, 'License key too long')
+      .regex(/^[A-Za-z0-9_-]+$/, 'License key contains invalid characters'),
+    deviceId: z
+      .string()
+      .trim()
+      .min(16, 'Device ID is required')
+      .max(128, 'Device ID too long')
+      .regex(/^[A-Za-z0-9_-]+$/, 'Device ID contains invalid characters'),
   })
   .strict();
 

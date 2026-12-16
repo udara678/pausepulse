@@ -60,11 +60,20 @@ interface HRData {
 }
 
 const REWARDS_CACHE_KEY = 'pausepulse_hr_rewards_cache';
+const HR_AUTH_TOKEN_KEY = 'pausepulse_hr_auth_token';
+const HR_AUTH_USER_KEY = 'pausepulse_hr_auth_user';
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || 'http://127.0.0.1:5000';
+
+interface AuthenticatedAdminUser {
+  id: string;
+  name: string;
+  email: string;
+  role: 'EMPLOYEE' | 'HR_ADMIN' | 'SUPER_ADMIN';
+}
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   theme,
   userPlan = 'trial',
-  onToggleTheme,
   onBackToApp,
   onUpgradeClick,
   eapHelplineUrl,
@@ -73,6 +82,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const isDark = theme === 'dark';
   const [data, setData] = useState<HRData | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
+  const [authToken, setAuthToken] = useState<string | null>(() => {
+    try {
+      return sessionStorage.getItem(HR_AUTH_TOKEN_KEY);
+    } catch {
+      return null;
+    }
+  });
+  const [authUser, setAuthUser] = useState<AuthenticatedAdminUser | null>(() => {
+    try {
+      const raw = sessionStorage.getItem(HR_AUTH_USER_KEY);
+      return raw ? JSON.parse(raw) : null;
+    } catch {
+      return null;
+    }
+  });
+  const [loginEmail, setLoginEmail] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [authError, setAuthError] = useState<string | null>(null);
+  const [signingIn, setSigningIn] = useState(false);
+
   const [localEapUrl, setLocalEapUrl] = useState<string>(eapHelplineUrl || '');
   const [eapSaved, setEapSaved] = useState<boolean>(false);
 
@@ -96,8 +125,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setTimeout(() => setEapSaved(false), 2500);
   };
 
-  // Role: HR_ADMIN can Add/Edit/Delete rewards; EMPLOYEE can only view rewards
-  const [userRole, setUserRole] = useState<'HR_ADMIN' | 'EMPLOYEE'>('HR_ADMIN');
+  // Role is derived strictly from server-authenticated JWT user, never a UI toggle
+  const userRole: 'HR_ADMIN' | 'EMPLOYEE' =
+    authUser && (authUser.role === 'HR_ADMIN' || authUser.role === 'SUPER_ADMIN')
+      ? 'HR_ADMIN'
+      : 'EMPLOYEE';
 
   // Reward Form States (for both Add and Edit)
   const [showRewardModal, setShowRewardModal] = useState<boolean>(false);
@@ -114,54 +146,99 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     setTimeout(() => setToastMessage(null), 3000);
   };
 
-  const fetchHRData = async () => {
-    setLoading(true);
+  const handleSignOut = () => {
+    setAuthToken(null);
+    setAuthUser(null);
+    setData(null);
+    setAuthError(null);
     try {
-      const res = await fetch('http://localhost:5000/api/v1/hr/dashboard');
+      sessionStorage.removeItem(HR_AUTH_TOKEN_KEY);
+      sessionStorage.removeItem(HR_AUTH_USER_KEY);
+    } catch {}
+  };
+
+  const handleSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setSigningIn(true);
+    setAuthError(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/auth/login`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: loginEmail.trim(),
+          password: loginPassword,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || !json.token || !json.user) {
+        setAuthError(json.error || 'Invalid email or password.');
+        setSigningIn(false);
+        return;
+      }
+
+      if (json.user.role !== 'HR_ADMIN' && json.user.role !== 'SUPER_ADMIN') {
+        setAuthError('Access denied: This account does not have Team Admin privileges.');
+        setSigningIn(false);
+        return;
+      }
+
+      try {
+        sessionStorage.setItem(HR_AUTH_TOKEN_KEY, json.token);
+        sessionStorage.setItem(HR_AUTH_USER_KEY, JSON.stringify(json.user));
+      } catch {}
+      setAuthToken(json.token);
+      setAuthUser(json.user);
+      setLoginPassword('');
+    } catch {
+      setAuthError('Cannot reach authentication server. Start the backend server or check your connection.');
+    } finally {
+      setSigningIn(false);
+    }
+  };
+
+  const fetchHRData = async (tokenOverride?: string | null) => {
+    const activeToken = tokenOverride !== undefined ? tokenOverride : authToken;
+    if (!activeToken) {
+      setData(null);
+      setLoading(false);
+      return;
+    }
+
+    setLoading(true);
+    setAuthError(null);
+    try {
+      const res = await fetch(`${API_BASE}/api/v1/hr/dashboard`, {
+        headers: {
+          Authorization: `Bearer ${activeToken}`,
+        },
+      });
       if (res.ok) {
         const json = await res.json();
-        // Load custom cached rewards if any
         const cached = localStorage.getItem(REWARDS_CACHE_KEY);
         if (cached) {
           json.rewardsActive = JSON.parse(cached);
         }
         setData(json);
+      } else if (res.status === 401 || res.status === 403) {
+        const errJson = await res.json().catch(() => ({}));
+        handleSignOut();
+        setAuthError(errJson.error || 'Your session expired or lacks Team Admin permissions.');
       } else {
-        throw new Error('API offline');
+        setAuthError('Unable to load Team Portal metrics from the server.');
+        setData(null);
       }
     } catch {
-      // Fallback mock HR data
-      const defaultRewards: RewardItem[] = [
-        { id: 'rew_1', title: '$20 Coffee Gift Card', pointsRequired: 1000, type: 'VOUCHER' },
-        { id: 'rew_2', title: 'Half-Day Paid Time Off', pointsRequired: 2500, type: 'PERK' },
-        { id: 'rew_3', title: 'Desk Comfort Kit', pointsRequired: 3500, type: 'HARDWARE' },
-        { id: 'rew_4', title: '$50 Health & Fitness Gift', pointsRequired: 5000, type: 'VOUCHER' },
-      ];
-
-      const cached = localStorage.getItem(REWARDS_CACHE_KEY);
-      const rewardsToUse = cached ? JSON.parse(cached) : defaultRewards;
-
-      setData({
-        companyName: 'Acme Technologies Inc.',
-        totalSeats: 25,
-        activeSeats: 18,
-        teamWellnessScore: 88,
-        monthlyHydrationAvgMl: 1950,
-        anonymizedStats: {
-          averageBreaksPerDay: 4.8,
-          averageFocusSessionMins: 26,
-          totalBreaksCompletedThisMonth: 1240,
-        },
-        rewardsActive: rewardsToUse,
-      });
+      setAuthError('Cannot connect to the Team Portal server. Please check your connection.');
+      setData(null);
     } finally {
       setLoading(false);
     }
   };
 
   useEffect(() => {
-    fetchHRData();
-  }, []);
+    fetchHRData(authToken);
+  }, [authToken]);
 
   const saveRewardsToCache = (rewards: RewardItem[]) => {
     try {
@@ -305,72 +382,57 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {/* Role Permission Switcher */}
-          <div className="p-1 rounded-xl border border-[var(--border)] glass-pill flex space-x-1">
-            <button
-              type="button"
-              onClick={() => {
-                setUserRole('HR_ADMIN');
-                showToast('Switched to Admin View — You can add or edit rewards');
-              }}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
-                userRole === 'HR_ADMIN'
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-              }`}
-              title="Admin: Can add, edit, and delete company rewards"
-            >
-              <UserCheck size={14} weight="duotone" />
-              <span>Admin View</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setUserRole('EMPLOYEE');
-                showToast('Switched to Member View — Read-only');
-              }}
-              className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all flex items-center gap-1 cursor-pointer ${
-                userRole === 'EMPLOYEE'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-              }`}
-              title="Member: View rewards only"
-            >
-              <LockSimple size={13} weight="duotone" />
-              <span>Member View</span>
-            </button>
-          </div>
+          {/* Verified Server Role Badge & Sign Out */}
+          {authToken && authUser && (
+            <div className="flex items-center gap-2">
+              <span className="px-2.5 py-1 rounded-xl border border-indigo-500/30 bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5">
+                <UserCheck size={14} weight="duotone" />
+                <span>{authUser.role === 'SUPER_ADMIN' ? 'Super Admin' : 'Team Admin'}</span>
+              </span>
+              <button
+                type="button"
+                onClick={handleSignOut}
+                className="px-2.5 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text-muted)] hover:text-rose-600 dark:hover:text-rose-400 transition-colors cursor-pointer"
+              >
+                Sign Out
+              </button>
+            </div>
+          )}
 
           {/* Export CSV Report Button */}
-          <button
-            type="button"
-            onClick={handleExportCSV}
-            className={`px-3 py-1.5 rounded-xl border flex items-center space-x-1.5 text-xs font-bold transition-all cursor-pointer ${
-              userPlan === 'team'
-                ? 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/35 hover:bg-emerald-600/25'
-                : 'glass-pill border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-2)]'
-            }`}
-            title={userPlan === 'team' ? 'Export CSV Wellness Report' : 'Export CSV (Team Plan Feature)'}
-          >
-            <DownloadSimple size={14} weight="bold" />
-            <span>Export CSV</span>
-            {userPlan && userPlan !== 'team' && (
-              <span className="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 font-bold ml-1">
-                <LockSimple size={10} weight="duotone" />
-                Team
-              </span>
-            )}
-          </button>
+          {authToken && data && (
+            <button
+              type="button"
+              onClick={handleExportCSV}
+              className={`px-3 py-1.5 rounded-xl border flex items-center space-x-1.5 text-xs font-bold transition-all cursor-pointer ${
+                userPlan === 'team'
+                  ? 'bg-emerald-600/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/35 hover:bg-emerald-600/25'
+                  : 'glass-pill border-[var(--border)] text-[var(--text)] hover:bg-[var(--surface-2)]'
+              }`}
+              title={userPlan === 'team' ? 'Export CSV Wellness Report' : 'Export CSV (Team Plan Feature)'}
+            >
+              <DownloadSimple size={14} weight="bold" />
+              <span>Export CSV</span>
+              {userPlan && userPlan !== 'team' && (
+                <span className="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.5 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 font-bold ml-1">
+                  <LockSimple size={10} weight="duotone" />
+                  Team
+                </span>
+              )}
+            </button>
+          )}
 
-          <button
-            type="button"
-            onClick={fetchHRData}
-            className="p-2 rounded-xl border border-[var(--border)] glass-pill text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-all cursor-pointer"
-            title="Refresh HR Data"
-            aria-label="Refresh HR Data"
-          >
-            <ArrowsClockwise size={15} weight="bold" className={loading ? 'animate-spin' : ''} />
-          </button>
+          {authToken && (
+            <button
+              type="button"
+              onClick={() => fetchHRData()}
+              className="p-2 rounded-xl border border-[var(--border)] glass-pill text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-all cursor-pointer"
+              title="Refresh HR Data"
+              aria-label="Refresh HR Data"
+            >
+              <ArrowsClockwise size={15} weight="bold" className={loading ? 'animate-spin' : ''} />
+            </button>
+          )}
         </div>
       </div>
 
@@ -382,11 +444,105 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </div>
       )}
 
-      {loading ? (
+      {userPlan !== 'team' ? (
+        <div className="glass-panel p-8 rounded-3xl border border-[var(--border)] text-center space-y-4 shadow-md">
+          <div className="flex justify-center">
+            <IconBadge icon={LockSimple} tone="amber" size="xl" />
+          </div>
+          <div>
+            <h2 className="text-base font-black text-[var(--text)]">Team Plan Required</h2>
+            <p className="text-xs text-[var(--text-muted)] mt-1 max-w-sm mx-auto">
+              The Team & Rewards Portal requires an active, server-verified Team license.
+            </p>
+          </div>
+          {onUpgradeClick && (
+            <button
+              type="button"
+              onClick={onUpgradeClick}
+              className="px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-md cursor-pointer"
+            >
+              Upgrade or Activate Team License
+            </button>
+          )}
+        </div>
+      ) : !authToken ? (
+        <div className="glass-panel p-6 rounded-3xl border border-[var(--border)] max-w-md mx-auto w-full space-y-4 shadow-md">
+          <div className="text-center space-y-1.5">
+            <div className="flex justify-center mb-2">
+              <IconBadge icon={ShieldCheck} tone="indigo" size="lg" />
+            </div>
+            <h2 className="text-base font-black text-[var(--text)]">Team Admin Sign-In</h2>
+            <p className="text-xs text-[var(--text-muted)]">
+              Sign in with your server-verified HR Admin account to access team metrics and manage rewards.
+            </p>
+          </div>
+
+          <form onSubmit={handleSignIn} className="space-y-3">
+            <div>
+              <label className="text-[11px] font-bold block mb-1 text-[var(--text)]">Admin Email</label>
+              <input
+                type="email"
+                required
+                value={loginEmail}
+                onChange={(e) => setLoginEmail(e.target.value)}
+                placeholder="admin@company.com"
+                className="w-full rounded-xl px-3 py-2 text-xs border border-[var(--border)] glass-pill text-[var(--text)] focus:outline-hidden focus:border-[var(--accent)]"
+              />
+            </div>
+            <div>
+              <label className="text-[11px] font-bold block mb-1 text-[var(--text)]">Password</label>
+              <input
+                type="password"
+                required
+                value={loginPassword}
+                onChange={(e) => setLoginPassword(e.target.value)}
+                placeholder="Enter your password"
+                className="w-full rounded-xl px-3 py-2 text-xs border border-[var(--border)] glass-pill text-[var(--text)] focus:outline-hidden focus:border-[var(--accent)]"
+              />
+            </div>
+
+            {authError && (
+              <div className="p-2.5 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-600 dark:text-rose-400 text-[11px] font-semibold">
+                {authError}
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={signingIn}
+              className="w-full py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-md cursor-pointer disabled:opacity-50"
+            >
+              {signingIn ? 'Verifying Credentials…' : 'Sign In to Team Portal'}
+            </button>
+          </form>
+        </div>
+      ) : loading ? (
         <div className="flex-1 flex items-center justify-center py-12">
           <div className="text-center space-y-2">
             <ArrowsClockwise size={30} weight="bold" className="text-indigo-500 animate-spin mx-auto" />
             <p className="text-xs text-[var(--text-muted)]">Loading HR Admin Analytics...</p>
+          </div>
+        </div>
+      ) : !data ? (
+        <div className="glass-panel p-6 rounded-3xl border border-[var(--border)] max-w-md mx-auto w-full text-center space-y-3 shadow-md">
+          <p className="text-xs font-semibold text-rose-600 dark:text-rose-400">
+            {authError || 'Could not load Team Portal data from server.'}
+          </p>
+          <div className="flex items-center justify-center gap-2">
+            <button
+              type="button"
+              onClick={() => fetchHRData()}
+              className="px-4 py-2 rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] text-xs font-bold cursor-pointer"
+            >
+              Retry
+            </button>
+            <button
+              type="button"
+              onClick={handleSignOut}
+              className="px-4 py-2 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] cursor-pointer"
+            >
+              Sign Out
+            </button>
           </div>
         </div>
       ) : (

@@ -1,6 +1,12 @@
 import { app, BrowserWindow, ipcMain, Notification, powerMonitor, Tray, Menu, nativeImage, shell } from 'electron';
 import * as path from 'path';
 import * as fs from 'fs';
+import {
+  getVerifiedEntitlement,
+  activateLicenseKey,
+  deactivateCurrentLicense,
+  startStripeCheckout,
+} from './entitlement';
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -85,8 +91,27 @@ function createWindow() {
       nodeIntegration: false,
       contextIsolation: true,
       sandbox: true,
+      devTools: isDev,
     },
   });
+
+  // Harden production builds: block DevTools shortcuts and prevent DevTools from opening
+  if (!isDev) {
+    mainWindow.webContents.on('before-input-event', (event, input) => {
+      const key = (input.key || '').toLowerCase();
+      const ctrlOrCmd = input.control || input.meta;
+      const isDevToolsShortcut =
+        key === 'f12' ||
+        (ctrlOrCmd && input.shift && (key === 'i' || key === 'j' || key === 'c')) ||
+        (ctrlOrCmd && key === 'u');
+      if (isDevToolsShortcut) {
+        event.preventDefault();
+      }
+    });
+    mainWindow.webContents.on('devtools-opened', () => {
+      mainWindow?.webContents.closeDevTools();
+    });
+  }
 
   if (iconPath && process.platform === 'win32') {
     mainWindow.setIcon(iconPath);
@@ -223,6 +248,15 @@ app.whenReady().then(() => {
     triggerBreakNotification(payload.title, payload.body, Boolean(payload.silent));
     return true;
   });
+
+  // Hardened main-process license & entitlement IPC (Ed25519 verified + safeStorage encrypted)
+  ipcMain.handle('entitlement:get', () => getVerifiedEntitlement(false));
+  ipcMain.handle('entitlement:refresh', () => getVerifiedEntitlement(true));
+  ipcMain.handle('entitlement:activate', (_event, key: string) => activateLicenseKey(key));
+  ipcMain.handle('entitlement:deactivate', () => deactivateCurrentLicense());
+  ipcMain.handle('entitlement:checkout', (_event, plan: 'monthly' | 'yearly' | 'team') =>
+    startStripeCheckout(plan)
+  );
 
   ipcMain.on('window-minimize', () => mainWindow?.minimize());
   ipcMain.on('window-maximize', () => {

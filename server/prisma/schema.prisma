@@ -78,12 +78,30 @@ model Reward {
 }
 
 model LicenseKey {
-  id              String    @id @default(uuid())
-  key             String    @unique
-  email           String
-  plan            String    @default("monthly") // monthly | yearly | team
-  activatedAt     DateTime?
-  expiresAt       DateTime?
-  stripeSessionId String?
-  createdAt       DateTime  @default(now())
+  id                   String              @id @default(uuid())
+  key                  String              @unique
+  email                String
+  plan                 String              @default("monthly") // monthly | yearly | team
+  maxDevices           Int                 @default(3)
+  activatedAt          DateTime?
+  expiresAt            DateTime?
+  revokedAt            DateTime?
+  stripeSessionId      String?             @unique
+  stripeCustomerId     String?
+  stripeSubscriptionId String?             @unique
+  createdAt            DateTime            @default(now())
+
+  activations          LicenseActivation[]
+}
+
+model LicenseActivation {
+  id         String     @id @default(uuid())
+  licenseId  String
+  license    LicenseKey @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+  deviceId   String
+  deviceName String?
+  lastSeenAt DateTime   @default(now())
+  createdAt  DateTime   @default(now())
+
+  @@unique([licenseId, deviceId])
 }
