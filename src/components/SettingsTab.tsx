@@ -22,9 +22,13 @@ import {
   MusicNotes,
   Trash,
   ArrowUpRight,
+  Scales,
+  ShieldCheck,
 } from '@phosphor-icons/react';
 import { Settings, AppTheme, SoundTone } from '../types';
 import { IconBadge } from './ui/IconBadge';
+import { LegalModal } from './LegalModal';
+import { LEGAL_INFO, LegalDocId } from '../config/legal';
 import { ToggleSwitch } from './common/ToggleSwitch';
 import { soundEngine } from '../utils/audio';
 import { BackgroundColorMixer, SUITABLE_COLOR_PRESETS, getOrbColorPreview } from './BackgroundColorMixer';
@@ -62,6 +66,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     : (settings.theme === 'light' ? 'light' : 'dark');
   const [savedFeedback, setSavedFeedback] = useState<boolean>(false);
   const [audioUploadError, setAudioUploadError] = useState<string | null>(null);
+  const [legalDocOpen, setLegalDocOpen] = useState<LegalDocId | null>(null);
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -713,10 +718,60 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
           <div className="p-3 rounded-2xl glass-pill flex items-center justify-between">
             <span className="text-xs text-[var(--text-muted)]">License</span>
-            <span className="text-xs font-semibold text-[var(--text)]">MIT License</span>
+            <span className="text-xs font-semibold text-[var(--text)]">Commercial License</span>
           </div>
         </div>
+
+        {/* Legal & Policies Links */}
+        <div className="pt-2 border-t border-[var(--border)]/60 space-y-2">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Legal & Policies
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('terms')}
+              className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Scales size={14} weight="duotone" className="text-indigo-500" />
+              <span>Terms</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('privacy')}
+              className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <ShieldCheck size={14} weight="duotone" className="text-emerald-500" />
+              <span>Privacy</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('refund')}
+              className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <ArrowCounterClockwise size={14} weight="duotone" className="text-amber-500" />
+              <span>14d Refunds</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('disclaimer')}
+              className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <Heart size={14} weight="duotone" className="text-rose-500" />
+              <span>Health Note</span>
+            </button>
+          </div>
+          <p className="text-[10px] text-[var(--text-muted)] pt-0.5">
+            © {LEGAL_INFO.copyrightYear} {LEGAL_INFO.companyName}. Billing & refunds handled securely by {LEGAL_INFO.paymentProvider} ({LEGAL_INFO.refundWindowDays}-day refund policy).
+          </p>
+        </div>
       </div>
+
+      <LegalModal
+        isOpen={legalDocOpen !== null}
+        initialDoc={legalDocOpen || 'terms'}
+        onClose={() => setLegalDocOpen(null)}
+      />
     </div>
   );
 };

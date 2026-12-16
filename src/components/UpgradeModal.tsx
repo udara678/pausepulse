@@ -13,6 +13,8 @@ import {
 } from '@phosphor-icons/react';
 import { AppTheme, UserPlan, VerifiedEntitlement } from '../types';
 import { IconBadge } from './ui/IconBadge';
+import { LegalModal } from './LegalModal';
+import { LEGAL_INFO, LegalDocId } from '../config/legal';
 import {
   activateLicense,
   deactivateLicense,
@@ -45,6 +47,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   const [refreshing, setRefreshing] = useState(false);
   const [checkoutPlan, setCheckoutPlan] = useState<'monthly' | 'team' | null>(null);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error' | 'info'; message: string } | null>(null);
+  const [legalDocOpen, setLegalDocOpen] = useState<LegalDocId | null>(null);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -419,7 +422,46 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
             </div>
           )}
         </div>
+
+        {/* Legal & Paddle Merchant of Record Footer */}
+        <div className="text-center text-[10px] text-[var(--text-muted)] space-y-1 pt-1">
+          <p>
+            Orders are processed by <strong>{LEGAL_INFO.paymentProvider}</strong> ({LEGAL_INFO.refundWindowDays}-day refund policy).
+          </p>
+          <p className="flex items-center justify-center gap-2 flex-wrap">
+            <span>By purchasing or activating, you agree to our</span>
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('terms')}
+              className="underline text-[var(--accent)] hover:opacity-80 cursor-pointer"
+            >
+              Terms of Service
+            </button>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('privacy')}
+              className="underline text-[var(--accent)] hover:opacity-80 cursor-pointer"
+            >
+              Privacy Policy
+            </button>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('refund')}
+              className="underline text-[var(--accent)] hover:opacity-80 cursor-pointer"
+            >
+              Refund Policy
+            </button>
+          </p>
+        </div>
       </div>
+
+      <LegalModal
+        isOpen={legalDocOpen !== null}
+        initialDoc={legalDocOpen || 'terms'}
+        onClose={() => setLegalDocOpen(null)}
+      />
     </div>
   );
 };

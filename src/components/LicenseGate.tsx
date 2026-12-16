@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { ShieldCheck, Key, CircleNotch, CheckCircle, XCircle, Sparkle, ArrowSquareOut } from '@phosphor-icons/react';
 import { AppTheme, VerifiedEntitlement } from '../types';
 import { IconBadge } from './ui/IconBadge';
+import { LegalModal } from './LegalModal';
+import { LegalDocId } from '../config/legal';
 import { activateLicense, getEntitlement } from '../utils/entitlementClient';
 
 interface LicenseGateProps {
@@ -14,6 +16,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({ theme, onActivated, on
   const [keyInput, setKeyInput] = useState('');
   const [status, setStatus] = useState<'idle' | 'checking' | 'success' | 'error'>('idle');
   const [errorMsg, setErrorMsg] = useState('');
+  const [legalDocOpen, setLegalDocOpen] = useState<LegalDocId | null>(null);
 
   const isDark = theme === 'dark';
 
@@ -166,8 +169,40 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({ theme, onActivated, on
             Get a license — from $4.99/mo
             <ArrowSquareOut size={13} weight="bold" />
           </a>
+
+          <div className="flex items-center justify-center gap-2 pt-1 text-[10px] text-slate-400">
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('terms')}
+              className="hover:text-indigo-400 underline cursor-pointer"
+            >
+              Terms
+            </button>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('privacy')}
+              className="hover:text-indigo-400 underline cursor-pointer"
+            >
+              Privacy
+            </button>
+            <span>·</span>
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('refund')}
+              className="hover:text-indigo-400 underline cursor-pointer"
+            >
+              14-Day Refund Policy
+            </button>
+          </div>
         </div>
       </div>
+
+      <LegalModal
+        isOpen={legalDocOpen !== null}
+        initialDoc={legalDocOpen || 'terms'}
+        onClose={() => setLegalDocOpen(null)}
+      />
     </div>
   );
 };
