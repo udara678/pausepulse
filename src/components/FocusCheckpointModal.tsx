@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { Bookmark, Check, ArrowRight } from 'lucide-react';
+import { BookmarkSimple, Check, ArrowRight } from '@phosphor-icons/react';
 import { AppTheme } from '../types';
+import { IconBadge } from './ui/IconBadge';
 
 interface FocusCheckpointModalProps {
   isOpen: boolean;
@@ -52,10 +53,8 @@ export const FocusCheckpointModal: React.FC<FocusCheckpointModalProps> = ({
       <div
         className="w-full max-w-sm max-h-[90vh] overflow-y-auto rounded-3xl p-5 shadow-2xl border border-[var(--border)] glass-modal text-[var(--text)] space-y-4 animate-in zoom-in-95"
       >
-        <div className="flex items-center space-x-2">
-          <div className="w-8 h-8 rounded-xl bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
-            <Bookmark className="w-4 h-4" />
-          </div>
+        <div className="flex items-center space-x-2.5">
+          <IconBadge icon={BookmarkSimple} tone="indigo" size="sm" />
           <div>
             <h2 id="checkpoint-modal-title" className="text-xs font-bold tracking-tight flex items-center gap-1.5 text-[var(--text)]">
               Save Quick Note <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 font-semibold border border-emerald-500/30">+10 pts</span>
@@ -111,9 +110,9 @@ export const FocusCheckpointModal: React.FC<FocusCheckpointModalProps> = ({
               type="submit"
               className="flex items-center space-x-1.5 px-3.5 py-1.5 rounded-xl bg-gradient-to-r from-indigo-600 to-cyan-500 hover:from-indigo-500 hover:to-cyan-400 text-white text-xs font-bold shadow-md shadow-indigo-500/20 transition-all active:scale-95 cursor-pointer"
             >
-              <Check className="w-3.5 h-3.5" />
+              <Check size={14} weight="bold" />
               <span>Save & Start Break</span>
-              <ArrowRight className="w-3.5 h-3.5 ml-0.5" />
+              <ArrowRight size={14} weight="bold" className="ml-0.5" />
             </button>
           </div>
         </form>

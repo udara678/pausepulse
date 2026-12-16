@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Key, Loader, CheckCircle, XCircle, Sparkles, ExternalLink } from 'lucide-react';
+import { ShieldCheck, Key, CircleNotch, CheckCircle, XCircle, Sparkle, ArrowSquareOut } from '@phosphor-icons/react';
 import { AppTheme } from '../types';
+import { IconBadge } from './ui/IconBadge';
 
 interface LicenseGateProps {
   theme: AppTheme;
@@ -102,8 +103,8 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({ theme, onActivated, on
       >
         {/* Header */}
         <div className="text-center space-y-2">
-          <div className="w-14 h-14 rounded-2xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center mx-auto">
-            <ShieldCheck className="w-7 h-7 text-indigo-400" />
+          <div className="flex justify-center">
+            <IconBadge icon={ShieldCheck} tone="indigo" size="xl" />
           </div>
           <h1 className={`text-lg font-black tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
             Activate PausePulse
@@ -119,7 +120,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({ theme, onActivated, on
             License Key
           </label>
           <div className="relative">
-            <Key className={`absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 ${isDark ? 'text-slate-500' : 'text-slate-400'}`} />
+            <Key size={16} weight="duotone" className={`absolute left-3 top-1/2 -translate-y-1/2 ${isDark ? 'text-slate-500' : 'text-slate-400'}`} />
             <input
               type="text"
               value={keyInput}
@@ -141,13 +142,13 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({ theme, onActivated, on
           {/* Status Messages */}
           {status === 'error' && (
             <div className="flex items-center gap-1.5 text-rose-400 text-[11px]">
-              <XCircle className="w-3.5 h-3.5 flex-shrink-0" />
+              <XCircle size={15} weight="duotone" className="flex-shrink-0" />
               <span>{errorMsg}</span>
             </div>
           )}
           {status === 'success' && (
             <div className="flex items-center gap-1.5 text-emerald-400 text-[11px]">
-              <CheckCircle className="w-3.5 h-3.5" />
+              <CheckCircle size={15} weight="duotone" />
               <span>License activated! Loading PausePulse Pro…</span>
             </div>
           )}
@@ -162,17 +163,17 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({ theme, onActivated, on
         >
           {status === 'checking' ? (
             <>
-              <Loader className="w-4 h-4 animate-spin" />
+              <CircleNotch size={16} weight="bold" className="animate-spin" />
               <span>Verifying…</span>
             </>
           ) : status === 'success' ? (
             <>
-              <CheckCircle className="w-4 h-4" />
+              <CheckCircle size={16} weight="duotone" />
               <span>Activated!</span>
             </>
           ) : (
             <>
-              <ShieldCheck className="w-4 h-4" />
+              <ShieldCheck size={16} weight="duotone" />
               <span>Activate License</span>
             </>
           )}
@@ -214,9 +215,9 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({ theme, onActivated, on
             rel="noopener noreferrer"
             className="flex items-center justify-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 transition-colors"
           >
-            <Sparkles className="w-3 h-3" />
+            <Sparkle size={13} weight="duotone" />
             Get a license — from $4.99/mo
-            <ExternalLink className="w-3 h-3" />
+            <ArrowSquareOut size={13} weight="bold" />
           </a>
         </div>
       </div>

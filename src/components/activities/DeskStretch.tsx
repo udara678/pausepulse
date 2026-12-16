@@ -1,15 +1,16 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  RotateCcw,
+  ArrowCounterClockwise,
   ArrowUp,
   Heart,
-  Circle,
-  Rotate3d,
-  PersonStanding,
-  CheckCircle2,
-  ChevronRight,
-  SkipForward,
-} from 'lucide-react';
+  ArrowsClockwise,
+  PersonArmsSpread,
+  PersonSimpleTaiChi,
+  CheckCircle,
+  CaretRight,
+  FastForward,
+} from '@phosphor-icons/react';
+import { IconBadge } from '../ui/IconBadge';
 
 export type AppTheme = 'dark' | 'light';
 
@@ -28,7 +29,7 @@ const STEPS: Step[] = [
   {
     title: 'Neck Roll',
     instruction: 'Slowly roll your head to the left, then to the right. Keep movements smooth and gentle.',
-    Icon: RotateCcw,
+    Icon: ArrowCounterClockwise,
   },
   {
     title: 'Shoulder Shrug',
@@ -43,17 +44,17 @@ const STEPS: Step[] = [
   {
     title: 'Wrist Circles',
     instruction: 'Hold both arms in front of you. Slowly circle your wrists one way, then the other way.',
-    Icon: Circle,
+    Icon: ArrowsClockwise,
   },
   {
     title: 'Seated Back Twist',
     instruction: 'Put your right hand on your left knee and gently turn to the left. Then switch sides.',
-    Icon: Rotate3d,
+    Icon: PersonSimpleTaiChi,
   },
   {
     title: 'Lean Forward',
     instruction: 'Move your chair back a little, then gently lean forward toward the floor with a relaxed back.',
-    Icon: PersonStanding,
+    Icon: PersonArmsSpread,
   },
 ];
 
@@ -149,11 +150,7 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
         className="flex flex-col items-center justify-center gap-6 py-10 px-6 text-center"
         style={{ color: 'var(--text)' }}
       >
-        <CheckCircle2
-          size={64}
-          style={{ color: skipped ? 'var(--text-muted)' : 'var(--success)' }}
-          strokeWidth={1.5}
-        />
+        <IconBadge icon={CheckCircle} tone={skipped ? 'slate' : 'emerald'} size="xl" />
         <div>
           <h2 className="text-2xl font-bold mb-1">
             {skipped ? 'Stretch Skipped' : 'Stretch Complete!'}
@@ -190,7 +187,7 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
               type="button"
               onClick={handleClaim}
               disabled={skipped || claimed}
-              className="px-6 py-3 rounded-xl font-semibold text-sm transition-all"
+              className="inline-flex items-center gap-1.5 px-6 py-3 rounded-xl font-semibold text-sm transition-all"
               style={{
                 background: skipped || claimed ? 'var(--surface-2)' : 'var(--accent)',
                 color: claimed ? 'var(--success)' : skipped ? 'var(--text-muted)' : 'var(--accent-contrast)',
@@ -198,7 +195,8 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
                 opacity: skipped ? 0.6 : 1,
               }}
             >
-              {claimed ? 'Claimed ✓' : 'Claim +30 pts'}
+              {claimed && <CheckCircle size={16} weight="duotone" />}
+              {claimed ? 'Claimed' : 'Claim +30 pts'}
             </button>
             {showTooltip && skipped && (
               <div
@@ -250,7 +248,7 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
             border: '1px solid var(--border)',
           }}
         >
-          <SkipForward size={12} />
+          <FastForward size={13} weight="duotone" />
           Skip
         </button>
       </div>
@@ -291,7 +289,7 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
 
           {/* Icon + timer inside */}
           <div className="flex flex-col items-center gap-0.5 z-10">
-            <StepIcon size={22} style={{ color: 'var(--accent)' }} strokeWidth={1.8} />
+            <StepIcon size={24} weight="duotone" style={{ color: 'var(--accent)' }} />
             <span className="text-lg font-bold leading-none tabular-nums" style={{ color: 'var(--text)' }}>
               {timeLeft}
             </span>
@@ -317,7 +315,7 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
         }}
       >
         {stepIndex < STEPS.length - 1 ? 'Next Step' : 'Finish'}
-        <ChevronRight size={16} />
+        <CaretRight size={16} weight="bold" />
       </button>
     </div>
   );

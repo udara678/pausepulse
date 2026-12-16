@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Eye, CheckCircle2, Play, Pause, RotateCcw } from 'lucide-react';
+import { Eye, CheckCircle, Play, Pause, ArrowCounterClockwise } from '@phosphor-icons/react';
+import { IconBadge } from '../ui/IconBadge';
 
 export type AppTheme = 'dark' | 'light';
 
@@ -74,7 +75,7 @@ export function EyeRest({ onComplete }: EyeRestProps) {
         className="flex flex-col items-center justify-center gap-6 py-10 px-6 text-center"
         style={{ color: 'var(--text)' }}
       >
-        <CheckCircle2 size={64} strokeWidth={1.5} style={{ color: 'var(--success)' }} />
+        <IconBadge icon={CheckCircle} tone="emerald" size="xl" />
         <div>
           <h2 className="text-2xl font-bold mb-1">Eyes Refreshed!</h2>
           <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
@@ -84,7 +85,7 @@ export function EyeRest({ onComplete }: EyeRestProps) {
         <button
           onClick={handleClaim}
           disabled={claimed}
-          className="px-6 py-3 rounded-xl font-semibold text-sm transition-all"
+          className="inline-flex items-center gap-1.5 px-6 py-3 rounded-xl font-semibold text-sm transition-all"
           style={{
             background: claimed ? 'var(--surface-2)' : 'var(--accent)',
             color: claimed ? 'var(--success)' : 'var(--accent-contrast)',
@@ -92,7 +93,8 @@ export function EyeRest({ onComplete }: EyeRestProps) {
             cursor: claimed ? 'not-allowed' : 'pointer',
           }}
         >
-          {claimed ? 'Claimed ✓' : 'Claim +30 pts'}
+          {claimed && <CheckCircle size={16} weight="duotone" />}
+          {claimed ? 'Claimed' : 'Claim +30 pts'}
         </button>
       </div>
     );
@@ -116,7 +118,7 @@ export function EyeRest({ onComplete }: EyeRestProps) {
             boxShadow: '0 0 28px 4px color-mix(in srgb, var(--accent) 18%, transparent)',
           }}
         >
-          <Eye size={52} strokeWidth={1.4} style={{ color: 'var(--accent)' }} />
+          <Eye size={52} weight="duotone" style={{ color: 'var(--accent)' }} />
         </div>
 
         <div>
@@ -135,7 +137,7 @@ export function EyeRest({ onComplete }: EyeRestProps) {
             color: 'var(--accent-contrast)',
           }}
         >
-          <Play size={15} fill="currentColor" />
+          <Play size={15} weight="fill" />
           Start Timer
         </button>
       </div>
@@ -192,7 +194,7 @@ export function EyeRest({ onComplete }: EyeRestProps) {
 
         {/* Center content */}
         <div className="flex flex-col items-center gap-1 z-10">
-          <Eye size={26} strokeWidth={1.5} style={{ color: 'var(--accent)' }} />
+          <Eye size={28} weight="duotone" style={{ color: 'var(--accent)' }} />
           <span
             className="text-2xl font-bold tabular-nums leading-none"
             style={{ color: 'var(--text)' }}
@@ -218,7 +220,7 @@ export function EyeRest({ onComplete }: EyeRestProps) {
           onClick={() => setPhase(phase === 'running' ? 'paused' : 'running')}
           className="flex items-center gap-1.5 px-4 py-2 rounded-xl border border-[var(--border)] glass-pill text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer transition-all"
         >
-          {phase === 'running' ? <Pause size={14} /> : <Play size={14} />}
+          {phase === 'running' ? <Pause size={14} weight="fill" /> : <Play size={14} weight="fill" />}
           <span>{phase === 'running' ? 'Pause' : 'Resume'}</span>
         </button>
         <button
@@ -230,7 +232,7 @@ export function EyeRest({ onComplete }: EyeRestProps) {
           }}
           className="flex items-center gap-1.5 px-3.5 py-2 rounded-xl border border-[var(--border)] glass-pill text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] cursor-pointer transition-all"
         >
-          <RotateCcw size={14} />
+          <ArrowCounterClockwise size={14} weight="bold" />
           <span>Reset</span>
         </button>
       </div>

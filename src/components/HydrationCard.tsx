@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Droplets, Plus, GlassWater } from 'lucide-react';
+import { Drop, Plus, CheckCircle } from '@phosphor-icons/react';
 import { AppTheme } from '../types';
+import { IconBadge } from './ui/IconBadge';
 
 interface HydrationCardProps {
   currentMl: number;
@@ -38,15 +39,14 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
 
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3 relative z-10">
         <div className="flex items-center space-x-2.5">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shadow-md shadow-cyan-500/10">
-            <Droplets className="w-5 h-5 animate-pulse" />
-          </div>
+          <IconBadge icon={Drop} tone="cyan" size="md" />
           <div>
             <h2 className="text-xs font-bold flex items-center gap-1.5">
               <span className="text-[var(--text)] font-extrabold">Daily Water</span>
               {isGoalMet && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/30">
-                  Goal Reached! 💧
+                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/30">
+                  <CheckCircle size={12} weight="duotone" />
+                  Goal Reached
                 </span>
               )}
             </h2>
@@ -81,7 +81,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
       <div className="relative z-10 space-y-2">
         <div className="flex items-center justify-between">
           <span className={`text-[11px] font-bold flex items-center gap-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-            <GlassWater className="w-3.5 h-3.5 text-cyan-500" />
+            <Drop size={14} weight="duotone" className="text-cyan-500" />
             <span>Add Water:</span>
           </span>
 
@@ -115,7 +115,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
               }`}
               title="Add Custom Amount"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus size={14} weight="bold" />
             </button>
           </div>
         </div>

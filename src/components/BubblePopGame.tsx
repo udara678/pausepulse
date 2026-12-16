@@ -14,7 +14,8 @@ import React, {
   useRef,
   useCallback,
 } from 'react';
-import { Sparkles, RotateCcw } from 'lucide-react';
+import { Sparkle, ArrowCounterClockwise, CirclesThreePlus, Flame, CheckCircle } from '@phosphor-icons/react';
+import { IconBadge } from './ui/IconBadge';
 import { soundEngine } from '../utils/audio';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -305,10 +306,11 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
 
       {/* ── Header ─────────────────────────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-        <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <IconBadge icon={CirclesThreePlus} tone="violet" size="sm" />
           <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 900, letterSpacing: '-0.03em',
-            color: isDark ? '#f1f5f9' : '#1e1b4b', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <span>🫧</span> Bubble Pop
+            color: isDark ? '#f1f5f9' : '#1e1b4b' }}>
+            Bubble Pop
           </h2>
         </div>
 
@@ -317,8 +319,10 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
           <div style={{
             fontSize: '0.72rem', fontWeight: 800, letterSpacing: '.05em',
             color: comboCount >= 5 ? '#ef4444' : comboCount >= 3 ? '#f59e0b' : '#a78bfa',
+            display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
           }}>
-            🔥 {comboCount}× COMBO
+            <Flame size={15} weight="duotone" />
+            <span>{comboCount}× COMBO</span>
           </div>
         )}
       </div>
@@ -382,7 +386,7 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
           color: isDark ? '#94a3b8' : '#6b7280',
           fontSize: '0.73rem', fontWeight: 700, cursor: 'pointer',
         }}>
-          <RotateCcw size={12} /> New Wave
+          <ArrowCounterClockwise size={13} weight="bold" /> New Wave
         </button>
 
         <span style={{ fontSize: '0.72rem', color: isDark ? '#94a3b8' : '#475569', fontFamily: 'monospace', fontWeight: 700 }}>
@@ -416,7 +420,11 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
             }),
           }}
         >
-          {gameSessionClaimed ? '✓ Claimed' : <><Sparkles size={12} /> Claim +30 pts</>}
+          {gameSessionClaimed ? (
+            <><CheckCircle size={13} weight="duotone" /> Claimed</>
+          ) : (
+            <><Sparkle size={13} weight="duotone" /> Claim +30 pts</>
+          )}
         </button>
       </div>
 

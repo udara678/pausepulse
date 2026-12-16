@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Palette, RotateCcw, Sparkles, ChevronDown, ChevronUp, Sliders } from 'lucide-react';
+import { Palette, ArrowCounterClockwise, CaretDown, CaretUp, SlidersHorizontal } from '@phosphor-icons/react';
 import { AppTheme } from '../types';
 
 export interface SuitableColorPreset {
@@ -288,7 +288,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
               boxShadow: `0 0 12px ${rgbWithAlpha(currentColorRgb, 0.35)}`,
             }}
           >
-            <Palette className="w-3.5 h-3.5" />
+            <Palette size={15} weight="duotone" />
           </div>
 
           <div className="flex items-center space-x-2 min-w-0">
@@ -321,7 +321,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
               className="px-2 py-1 rounded-lg text-[10px] font-bold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1 cursor-pointer"
               title="Reset to default Purple"
             >
-              <RotateCcw className="w-3 h-3" />
+              <ArrowCounterClockwise size={12} weight="bold" />
               <span className="hidden sm:inline">Reset</span>
             </button>
           )}
@@ -334,7 +334,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
             }`}
             title="More color options"
           >
-            <Sliders className="w-3 h-3" />
+            <SlidersHorizontal size={14} weight="duotone" />
           </button>
 
           <button
@@ -343,7 +343,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
             className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
             title={isExpanded ? 'Hide color picker' : 'Show color picker'}
           >
-            {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
+            {isExpanded ? <CaretUp size={14} weight="bold" /> : <CaretDown size={14} weight="bold" />}
           </button>
         </div>
       </div>

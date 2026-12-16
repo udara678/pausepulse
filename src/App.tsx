@@ -1,35 +1,39 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
   Clock,
-  Droplets,
-  Smile,
-  Heart,
-  Gamepad2,
+  Timer,
+  Drop,
+  Smiley,
+  Wind,
+  GameController,
   Sun,
-  Moon,
-  Volume2,
-  VolumeX,
+  MoonStars,
+  SpeakerHigh,
+  SpeakerSlash,
   Play,
   Pause,
-  RotateCcw,
+  ArrowCounterClockwise,
   CheckCircle,
-  Bookmark,
+  BookmarkSimple,
   X,
-  Target,
-  Sparkles,
-  Zap,
+  Sparkle,
   Crown,
-  Lock,
   ArrowUpRight,
   ArrowLeft,
-  ShieldAlert,
-  Utensils,
+  ShieldWarning,
+  ForkKnife,
   Gift,
   Coffee,
   Minus,
   Square,
   Eye,
-} from 'lucide-react';
+  Flame,
+  Brain,
+  Heartbeat,
+  Palette,
+  Warning,
+} from '@phosphor-icons/react';
+import { IconBadge, getActivityVisual, getRewardVisual } from './components/ui/IconBadge';
 import { DeskStretch } from './components/activities/DeskStretch';
 import { EyeRest } from './components/activities/EyeRest';
 import { Grounding54321 } from './components/activities/Grounding54321';
@@ -45,7 +49,7 @@ import { soundEngine } from './utils/audio';
 import { FocusCheckpointModal } from './components/FocusCheckpointModal';
 import { HydrationCard } from './components/HydrationCard';
 import { GamificationPoints } from './components/GamificationPoints';
-import { AdminDashboard, getRewardIcon } from './components/AdminDashboard';
+import { AdminDashboard } from './components/AdminDashboard';
 import { LicenseGate } from './components/LicenseGate';
 import { UpgradeModal } from './components/UpgradeModal';
 import { DetailedAnalytics } from './components/DetailedAnalytics';
@@ -252,8 +256,8 @@ class TabErrorBoundary extends React.Component<TabErrorBoundaryProps, TabErrorBo
     if (this.state.hasError) {
       return (
         <div className="p-8 max-w-md mx-auto my-12 rounded-3xl border border-rose-500/35 glass-modal text-center space-y-4 shadow-2xl">
-          <div className="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto text-xl font-bold">
-            ⚠️
+          <div className="flex justify-center">
+            <IconBadge icon={Warning} tone="rose" size="lg" />
           </div>
           <h3 className="text-base font-bold text-[var(--text)]">Temporary Render Error</h3>
           <p className="text-xs text-rose-700 dark:text-rose-300 font-mono">
@@ -295,16 +299,16 @@ interface RedeemedRewardRecord {
 const REDEEMED_REWARDS_KEY = 'pausepulse_redeemed_rewards_v1';
 
 const BREAK_ACTIVITIES = [
-  { id: 'desk-stretch', title: 'Desk Stretch', desc: '2-min easy stretches for your neck, shoulders, wrists, and back', icon: '🧘', component: DeskStretch },
-  { id: 'eye-rest', title: '20s Eye Rest', desc: 'Look at something far away for 20 seconds to rest tired eyes', icon: '👁️', component: EyeRest },
-  { id: 'grounding', title: '5-4-3-2-1 Calm Down', desc: '2.5-min calm exercise using what you can see, hear, and touch', icon: '🌿', component: Grounding54321 },
-  { id: 'long-exhale', title: 'Slow Breath Out', desc: '40s slow breathing (4s in, 6s out) to let go of stress', icon: '🌬️', component: LongExhaleBreathe },
-  { id: 'energizer', title: 'Quick Energy Boost', desc: '1-min light body movements to wake up when feeling sleepy', icon: '⚡', component: Energizer },
-  { id: 'brain-dump', title: 'Clear Your Mind', desc: '2-min private note pad to write down busy thoughts', icon: '📝', component: BrainDump },
-  { id: 'gratitude-note', title: '3 Good Things', desc: 'Write down three good things from today to lift your mood', icon: '💖', component: GratitudeNote },
-  { id: 'task-triage', title: 'Pick Top 1 Task', desc: 'List your tasks and pick the single most important one first', icon: '🎯', component: TaskTriage },
-  { id: 'kudos-note', title: 'Thank Someone', desc: 'Write a quick thank-you message to a teammate or friend', icon: '💌', component: KudosNote },
-  { id: 'walk-timer', title: 'Short Walk', desc: '3-min walk timer with simple tips while you step away', icon: '🚶', component: WalkTimer },
+  { id: 'desk-stretch', title: 'Desk Stretch', desc: '2-min easy stretches for your neck, shoulders, wrists, and back', component: DeskStretch },
+  { id: 'eye-rest', title: '20s Eye Rest', desc: 'Look at something far away for 20 seconds to rest tired eyes', component: EyeRest },
+  { id: 'grounding', title: '5-4-3-2-1 Calm Down', desc: '2.5-min calm exercise using what you can see, hear, and touch', component: Grounding54321 },
+  { id: 'long-exhale', title: 'Slow Breath Out', desc: '40s slow breathing (4s in, 6s out) to let go of stress', component: LongExhaleBreathe },
+  { id: 'energizer', title: 'Quick Energy Boost', desc: '1-min light body movements to wake up when feeling sleepy', component: Energizer },
+  { id: 'brain-dump', title: 'Clear Your Mind', desc: '2-min private note pad to write down busy thoughts', component: BrainDump },
+  { id: 'gratitude-note', title: '3 Good Things', desc: 'Write down three good things from today to lift your mood', component: GratitudeNote },
+  { id: 'task-triage', title: 'Pick Top 1 Task', desc: 'List your tasks and pick the single most important one first', component: TaskTriage },
+  { id: 'kudos-note', title: 'Thank Someone', desc: 'Write a quick thank-you message to a teammate or friend', component: KudosNote },
+  { id: 'walk-timer', title: 'Short Walk', desc: '3-min walk timer with simple tips while you step away', component: WalkTimer },
 ];
 
 export default function App() {
@@ -397,7 +401,7 @@ export default function App() {
       } catch {}
       return next;
     });
-    showToastMessage(`Redeemed "${reward.title}"! Code: ${code} 🎉`, 5000);
+    showToastMessage(`Redeemed "${reward.title}"! Code: ${code}`, 5000);
   };
 
   // Track claimed break activity IDs within the current focus/break epoch to prevent infinite farming
@@ -571,7 +575,7 @@ export default function App() {
     } catch {
       // Ignore
     }
-    showToastMessage(`Switched active plan to: ${newPlan.toUpperCase()}! 🚀`, 3000);
+    showToastMessage(`Switched active plan to: ${newPlan.toUpperCase()}`, 3000);
   };
 
   const openUpgradeModal = (feature?: string) => {
@@ -755,7 +759,7 @@ export default function App() {
     if (completedMode === 'FOCUS') {
       const focusMins = Math.round(timersRef.current.FOCUS.durationSec / 60);
       setIsCheckpointOpen(true);
-      notifyDesktop('Focus Session Complete! 🎯', 'Great job! Time for a well-deserved break.');
+      notifyDesktop('Focus Session Complete', 'Great job! Time for a well-deserved break.');
       setStats((prev) => ({
         ...prev,
         ...touchActivityStreak(prev),
@@ -818,7 +822,7 @@ export default function App() {
         return next;
       });
       setBreakCompleted(true);
-      notifyDesktop('Break Finished! 🎉', 'Ready to dive back into focused work?');
+      notifyDesktop('Break Finished', 'Ready to dive back into focused work?');
       setStats((prev) => ({
         ...prev,
         ...touchActivityStreak(prev),
@@ -841,7 +845,7 @@ export default function App() {
         } catch {}
         return next;
       });
-      notifyDesktop('Lunch Break Finished! 🍽️', 'Hope you had a great meal! Welcome back.');
+      notifyDesktop('Lunch Break Finished', 'Hope you had a great meal! Welcome back.');
     }
   };
 
@@ -918,7 +922,7 @@ export default function App() {
           activeFocusSecondsRef.current = 0;
           setEyeRestReminderVisible(true);
           playAlertIfEnabled('chime');
-          notifyDesktop('20-20-20 Eye Rest 👁️', 'Look at something 20 feet away for 20 seconds to relax your eyes.');
+          notifyDesktop('20-20-20 Eye Rest', 'Look at something 20 feet away for 20 seconds to relax your eyes.');
         }
       }
     }, 1000);
@@ -934,7 +938,7 @@ export default function App() {
         setHydrationReminderVisible(true);
         playAlertIfEnabled('splash');
         notifyDesktop(
-          'Hydration Check 💧',
+          'Hydration Check',
           `You're at ${currentStats.waterIntakeMl}ml / ${currentStats.waterTargetMl}ml today. Time for a glass of water!`
         );
       }
@@ -950,7 +954,7 @@ export default function App() {
         wasSystemIdleRef.current = true;
         if (timersRef.current.FOCUS.status === 'running') {
           pauseModeDirectly('FOCUS');
-          showToastMessage('Auto-paused Focus timer after 5m system inactivity 💤', 5000);
+          showToastMessage('Auto-paused Focus timer after 5m system inactivity', 5000);
         }
       } else if (!isIdle && wasSystemIdleRef.current) {
         wasSystemIdleRef.current = false;
@@ -964,13 +968,13 @@ export default function App() {
   const announceModeStart = (modeToStart: TimerMode) => {
     playAlertIfEnabled();
     if (modeToStart === 'FOCUS') {
-      notifyDesktop('Focus Session Started! ⚡', 'Deep work mode active. Stay focused!');
+      notifyDesktop('Focus Session Started', 'Deep work mode active. Stay focused!');
       if (stats.lastCheckpointNote) setShowWelcomeBackBanner(true);
     } else if (modeToStart === 'BREAK') {
-      notifyDesktop('Break Time Started! 🧘', `Take a ${Math.round(timersRef.current.BREAK.durationSec / 60)}-minute break now!`);
+      notifyDesktop('Break Time Started', `Take a ${Math.round(timersRef.current.BREAK.durationSec / 60)}-minute break now!`);
       setBreakCompleted(false);
     } else if (modeToStart === 'LUNCH') {
-      notifyDesktop('Lunch Break Started 🍽️', `Enjoy your ${Math.round(timersRef.current.LUNCH.durationSec / 60)}-minute meal break!`);
+      notifyDesktop('Lunch Break Started', `Enjoy your ${Math.round(timersRef.current.LUNCH.durationSec / 60)}-minute meal break!`);
     }
   };
 
@@ -1253,9 +1257,9 @@ export default function App() {
     });
     setBreakCompleted(false);
     if (bonusPts > 0) {
-      showToastMessage('Checkpoint saved (+10 pts) — Break started! 🧘');
+      showToastMessage('Checkpoint saved (+10 pts) — Break started');
     } else {
-      showToastMessage('Checkpoint saved — Break started! 🧘');
+      showToastMessage('Checkpoint saved — Break started');
     }
   };
 
@@ -1272,7 +1276,7 @@ export default function App() {
     }));
     updateDailyHistory({ waterMl: clampedMl });
     notifyDesktop(
-      'Hydration Logged! 💧',
+      'Hydration Logged',
       bonusPts > 0
         ? `Awesome! Logged ${clampedMl}ml of water (+${bonusPts} points)`
         : `Logged ${clampedMl}ml of water — daily hydration points goal reached!`
@@ -1610,16 +1614,16 @@ export default function App() {
             title="Click to view plan features or switch plans"
           >
             {userPlan === 'team' ? (
-              <Crown className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" />
+              <Crown size={15} weight="duotone" className="text-amber-600 dark:text-amber-400" />
             ) : userPlan === 'pro' ? (
-              <Zap className="w-3.5 h-3.5 fill-indigo-500 dark:fill-indigo-400 text-indigo-600 dark:text-indigo-400" />
+              <Crown size={15} weight="duotone" className="text-[var(--accent)]" />
             ) : (
-              <Sparkles className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+              <Sparkle size={15} weight="duotone" className="text-emerald-600 dark:text-emerald-400" />
             )}
             <span className="uppercase text-[10px] tracking-wider">
               {userPlan === 'team' ? 'Team Plan' : userPlan === 'pro' ? 'Pro Monthly' : 'Free Trial'}
             </span>
-            <ArrowUpRight className="w-3 h-3 opacity-60" />
+            <ArrowUpRight size={12} weight="bold" className="opacity-65" />
           </button>
 
           {/* Light / Dark Mode Toggle Button */}
@@ -1631,9 +1635,9 @@ export default function App() {
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
             {isDark ? (
-              <Sun className="w-3.5 h-3.5 text-amber-400" />
+              <Sun size={15} weight="duotone" className="text-amber-400" />
             ) : (
-              <Moon className="w-3.5 h-3.5 text-[var(--accent)]" />
+              <MoonStars size={15} weight="duotone" className="text-[var(--accent)]" />
             )}
           </button>
 
@@ -1650,9 +1654,9 @@ export default function App() {
             aria-label={settings.soundEnabled ? 'Mute audio' : 'Unmute audio'}
           >
             {settings.soundEnabled ? (
-              <Volume2 className="w-3.5 h-3.5" />
+              <SpeakerHigh size={15} weight="duotone" />
             ) : (
-              <VolumeX className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+              <SpeakerSlash size={15} weight="duotone" className="text-rose-600 dark:text-rose-400" />
             )}
           </button>
 
@@ -1666,7 +1670,7 @@ export default function App() {
                 title="Minimize window"
                 aria-label="Minimize window"
               >
-                <Minus className="w-3.5 h-3.5" />
+                <Minus size={14} weight="bold" />
               </button>
               <button
                 type="button"
@@ -1675,7 +1679,7 @@ export default function App() {
                 title="Maximize or restore window"
                 aria-label="Maximize or restore window"
               >
-                <Square className="w-3 h-3" />
+                <Square size={12} weight="bold" />
               </button>
               <button
                 type="button"
@@ -1684,7 +1688,7 @@ export default function App() {
                 title="Hide to system tray"
                 aria-label="Close window to tray"
               >
-                <X className="w-3.5 h-3.5" />
+                <X size={14} weight="bold" />
               </button>
             </div>
           )}
@@ -1719,9 +1723,7 @@ export default function App() {
             <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2.5rem)] pointer-events-auto">
               {eyeRestReminderVisible && (
                 <div className="glass-modal p-3.5 rounded-2xl border border-indigo-500/40 shadow-2xl flex items-start gap-3 animate-in slide-in-from-top">
-                  <div className="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-500/30 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0">
-                    <Eye className="w-4 h-4" />
-                  </div>
+                  <IconBadge icon={Eye} tone="sky" size="md" />
                   <div className="flex-1 min-w-0 space-y-2">
                     <div>
                       <div className="text-xs font-extrabold text-[var(--text)]">20-20-20 Eye Rest Time</div>
@@ -1755,9 +1757,7 @@ export default function App() {
 
               {hydrationReminderVisible && (
                 <div className="glass-modal p-3.5 rounded-2xl border border-cyan-500/40 shadow-2xl flex items-start gap-3 animate-in slide-in-from-top">
-                  <div className="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0">
-                    <Droplets className="w-4 h-4" />
-                  </div>
+                  <IconBadge icon={Drop} tone="cyan" size="md" />
                   <div className="flex-1 min-w-0 space-y-2">
                     <div>
                       <div className="text-xs font-extrabold text-[var(--text)]">Hydration Reminder</div>
@@ -1817,7 +1817,7 @@ export default function App() {
                           : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
-                      <Target className="w-3.5 h-3.5" />
+                      <Timer size={15} weight={displayedMode === 'FOCUS' ? 'fill' : 'duotone'} />
                       <span>Focus</span>
                     </button>
                     <button
@@ -1829,7 +1829,7 @@ export default function App() {
                           : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
-                      <Coffee className="w-3.5 h-3.5" />
+                      <Coffee size={15} weight={displayedMode === 'BREAK' ? 'fill' : 'duotone'} />
                       <span>Break</span>
                     </button>
                     <button
@@ -1841,7 +1841,7 @@ export default function App() {
                           : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
-                      <Utensils className="w-3.5 h-3.5" />
+                      <ForkKnife size={15} weight={displayedMode === 'LUNCH' ? 'fill' : 'duotone'} />
                       <span>Lunch</span>
                     </button>
                   </div>
@@ -1853,7 +1853,7 @@ export default function App() {
                   {showWelcomeBackBanner && stats.lastCheckpointNote && (
                     <div className="absolute top-0 left-0 right-0 z-20 w-full p-2.5 rounded-2xl glass-2 border border-[var(--border)] flex items-center justify-between shadow-sm">
                       <div className="flex items-center space-x-2.5 min-w-0">
-                        <Bookmark className="w-4 h-4 text-[var(--accent)] shrink-0" />
+                        <BookmarkSimple size={16} weight="duotone" className="text-[var(--accent)] shrink-0" />
                         <div className="min-w-0">
                           <span className="text-[10px] font-bold text-[var(--accent)] uppercase tracking-wider">
                             Last Saved Note:
@@ -1866,7 +1866,7 @@ export default function App() {
                         onClick={() => setShowWelcomeBackBanner(false)}
                         className="p-1 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0"
                       >
-                        <X className="w-3.5 h-3.5" />
+                        <X size={14} weight="bold" />
                       </button>
                     </div>
                   )}
@@ -1931,7 +1931,7 @@ export default function App() {
                         onClick={() => handleStartTimer(displayedMode)}
                         className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/25 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                       >
-                        <Play className="w-4 h-4 fill-current" />
+                        <Play size={15} weight="fill" />
                         <span>
                           {timers[displayedMode].status === 'paused'
                             ? 'Resume'
@@ -1947,7 +1947,7 @@ export default function App() {
                         onClick={() => handlePauseTimer(displayedMode)}
                         className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/25 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                       >
-                        <Pause className="w-4 h-4" />
+                        <Pause size={15} weight="fill" />
                         <span>Pause</span>
                       </button>
                     )}
@@ -1958,7 +1958,7 @@ export default function App() {
                       onClick={() => handleResetTimer(displayedMode)}
                       className="px-4 py-2.5 rounded-xl text-xs font-bold glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
                     >
-                      <RotateCcw className="w-3.5 h-3.5" />
+                      <ArrowCounterClockwise size={14} weight="bold" />
                       <span>Reset</span>
                     </button>
 
@@ -1971,7 +1971,7 @@ export default function App() {
                           if (!breakCompleted || breakClaimed) return;
                           setBreakClaimed(true);
                           setStats((prev) => ({ ...prev, ...touchActivityStreak(prev), points: prev.points + 50 }));
-                          showToastMessage('Claimed +50 pts for completing break! 🎉');
+                          showToastMessage('Claimed +50 pts for completing break!');
                         }}
                         className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
                           breakClaimed
@@ -1981,8 +1981,8 @@ export default function App() {
                             : 'glass-pill text-[var(--text-muted)] cursor-not-allowed opacity-60'
                         }`}
                       >
-                        <CheckCircle className="w-4 h-4" />
-                        <span>{breakClaimed ? 'Claimed ✓' : breakCompleted ? 'Claim (+50 pts)' : 'Complete break'}</span>
+                        <CheckCircle size={15} weight="duotone" />
+                        <span>{breakClaimed ? 'Claimed' : breakCompleted ? 'Claim (+50 pts)' : 'Complete break'}</span>
                       </button>
                     )}
 
@@ -1993,7 +1993,7 @@ export default function App() {
                         onClick={() => setIsCheckpointOpen(true)}
                         className="px-4 py-2.5 rounded-xl text-xs font-bold glass-pill text-[var(--accent)] hover:bg-[var(--surface-2)] transition-all cursor-pointer flex items-center gap-1.5"
                       >
-                        <Bookmark className="w-3.5 h-3.5" />
+                        <BookmarkSimple size={14} weight="duotone" />
                         <span>Save Note</span>
                       </button>
                     )}
@@ -2003,23 +2003,32 @@ export default function App() {
                 {/* 3. Compact Stats Row: Positioned cleanly below the glowing orb */}
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 pb-6">
                   {/* Focus Time */}
-                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] text-center shadow-md">
-                    <div className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.activeMinutes}m</div>
-                    <div className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">Focus time</div>
+                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col items-center justify-center text-center shadow-md gap-1">
+                    <div className="flex items-center gap-1.5">
+                      <Timer size={18} weight="duotone" className="text-indigo-500 dark:text-indigo-400" />
+                      <span className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.activeMinutes}m</span>
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)] font-medium">Focus time</div>
                   </div>
 
                   {/* Breaks */}
-                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] text-center shadow-md">
-                    <div className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.breaksCompleted}</div>
-                    <div className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">Breaks done</div>
+                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col items-center justify-center text-center shadow-md gap-1">
+                    <div className="flex items-center gap-1.5">
+                      <Coffee size={18} weight="duotone" className="text-emerald-500 dark:text-emerald-400" />
+                      <span className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.breaksCompleted}</span>
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)] font-medium">Breaks done</div>
                   </div>
 
                   {/* Water with +1 glass button */}
                   <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col justify-between items-center text-center shadow-md">
-                    <div className="text-sm font-bold tabular-nums text-[var(--text)]">
-                      💧 {Math.floor(stats.waterIntakeMl / 250)}/{Math.round(stats.waterTargetMl / 250)}{' '}
-                      <span className="text-[10px] text-[var(--text-muted)] font-normal">
-                        glasses ({stats.waterIntakeMl}ml)
+                    <div className="text-sm font-bold tabular-nums text-[var(--text)] flex items-center justify-center gap-1">
+                      <Drop size={16} weight="duotone" className="text-cyan-500 dark:text-cyan-400 shrink-0" />
+                      <span>
+                        {Math.floor(stats.waterIntakeMl / 250)}/{Math.round(stats.waterTargetMl / 250)}{' '}
+                        <span className="text-[10px] text-[var(--text-muted)] font-normal">
+                          glasses ({stats.waterIntakeMl}ml)
+                        </span>
                       </span>
                     </div>
                     <button
@@ -2032,9 +2041,12 @@ export default function App() {
                   </div>
 
                   {/* Streak */}
-                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] text-center shadow-md">
-                    <div className="text-xl font-bold tabular-nums text-amber-600 dark:text-amber-400">🔥 {stats.streakDays}d</div>
-                    <div className="text-[11px] text-[var(--text-muted)] font-medium mt-0.5">Day streak</div>
+                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col items-center justify-center text-center shadow-md gap-1">
+                    <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
+                      <Flame size={19} weight="duotone" />
+                      <span className="text-xl font-bold tabular-nums">{stats.streakDays}d</span>
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)] font-medium">Day streak</div>
                   </div>
                 </div>
               </div>
@@ -2049,7 +2061,7 @@ export default function App() {
                   onClick={() => setActiveTab('HOME')}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowLeft size={14} weight="bold" />
                   <span>Back to Home</span>
                 </button>
                 <span className="text-xs font-bold text-[var(--accent)] font-mono">+20 pts per log</span>
@@ -2079,11 +2091,18 @@ export default function App() {
                           onClick={() => setActiveBreakActivity(null)}
                           className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                         >
-                          <ArrowLeft className="w-3.5 h-3.5" />
+                          <ArrowLeft size={14} weight="bold" />
                           <span>Back to Breaks Hub</span>
                         </button>
-                        <span className="text-xs font-bold text-[var(--accent)] font-mono">
-                          {claimedActivityIds.includes(currentAct.id) ? 'Claimed this session ✓' : '+30 pts reward'}
+                        <span className="text-xs font-bold text-[var(--accent)] font-mono flex items-center gap-1">
+                          {claimedActivityIds.includes(currentAct.id) ? (
+                            <>
+                              <CheckCircle size={14} weight="duotone" />
+                              <span>Claimed this session</span>
+                            </>
+                          ) : (
+                            '+30 pts reward'
+                          )}
                         </span>
                       </div>
                       <div className="glass-panel p-6 rounded-3xl border border-[var(--border)]">
@@ -2106,15 +2125,17 @@ export default function App() {
               ) : (
                 <div className="space-y-4">
                   {/* Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-1 border-b border-[var(--border)]/40">
-                    <div>
-                      <h2 className="text-lg sm:text-xl font-black tracking-tight text-[var(--text)] flex items-center gap-2">
-                        <Coffee className="w-5 h-5 text-[var(--accent)]" />
-                        <span>Breaks & Rest Activities</span>
-                      </h2>
-                      <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                        Quick, easy activities to rest your eyes, stretch your body, and clear your mind.
-                      </p>
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-[var(--border)]/40">
+                    <div className="flex items-center gap-3">
+                      <IconBadge icon={Coffee} tone="accent" size="md" />
+                      <div>
+                        <h2 className="text-lg sm:text-xl font-black tracking-tight text-[var(--text)]">
+                          Breaks & Rest Activities
+                        </h2>
+                        <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                          Quick, easy activities to rest your eyes, stretch your body, and clear your mind.
+                        </p>
+                      </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
                       <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl glass-2 border border-[var(--border)] text-[var(--accent)]">
@@ -2131,7 +2152,7 @@ export default function App() {
                       <div className="space-y-2">
                         <div className="flex items-center justify-between px-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                            <Sparkles className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            <Sparkle size={14} weight="duotone" className="text-[var(--accent)]" />
                             <span>Main Break Tools</span>
                           </span>
                           <span className="text-[10px] text-[var(--text-muted)] font-mono">3 tools</span>
@@ -2143,9 +2164,7 @@ export default function App() {
                             onClick={() => setActiveTab('MOOD')}
                             className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-pink-500/60 hover:bg-pink-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
                           >
-                            <div className="w-9 h-9 rounded-xl bg-pink-500/15 border border-pink-500/30 text-pink-600 dark:text-pink-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                              <Smile className="w-4 h-4" />
-                            </div>
+                            <IconBadge icon={Smiley} tone="pink" size="md" className="group-hover:scale-105" />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <h3 className="text-xs font-bold text-[var(--text)]">Mood Check-in</h3>
@@ -2164,9 +2183,7 @@ export default function App() {
                             onClick={() => setActiveTab('BREATHING')}
                             className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-cyan-500/60 hover:bg-cyan-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
                           >
-                            <div className="w-9 h-9 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                              <Heart className="w-4 h-4" />
-                            </div>
+                            <IconBadge icon={Wind} tone="cyan" size="md" className="group-hover:scale-105" />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <h3 className="text-xs font-bold text-[var(--text)]">Calm Breathing</h3>
@@ -2185,9 +2202,7 @@ export default function App() {
                             onClick={() => setActiveTab('GAMES')}
                             className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-amber-500/60 hover:bg-amber-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
                           >
-                            <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0 group-hover:scale-105 transition-transform">
-                              <Gamepad2 className="w-4 h-4" />
-                            </div>
+                            <IconBadge icon={GameController} tone="amber" size="md" className="group-hover:scale-105" />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <h3 className="text-xs font-bold text-[var(--text)] flex items-center gap-1">
@@ -2214,7 +2229,7 @@ export default function App() {
                       <div className="space-y-2">
                         <div className="flex items-center justify-between px-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                            <Zap className="w-3.5 h-3.5 text-[var(--accent)]" />
+                            <Heartbeat size={14} weight="duotone" className="text-[var(--accent)]" />
                             <span>Body & Eye Rest</span>
                           </span>
                           <span className="text-[10px] text-[var(--text-muted)] font-mono">4 activities</span>
@@ -2223,29 +2238,30 @@ export default function App() {
                         <div className="space-y-2">
                           {BREAK_ACTIVITIES.filter((a) =>
                             ['desk-stretch', 'eye-rest', 'energizer', 'walk-timer'].includes(a.id)
-                          ).map((act) => (
-                            <button
-                              key={act.id}
-                              type="button"
-                              onClick={() => setActiveBreakActivity(act.id)}
-                              className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-2.5 group"
-                            >
-                              <span className="text-lg shrink-0 p-1.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] group-hover:scale-110 transition-transform">
-                                {act.icon}
-                              </span>
-                              <div className="flex-1 min-w-0">
-                                <div className="flex items-center justify-between gap-1">
-                                  <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
-                                  <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
-                                    {claimedActivityIds.includes(act.id) ? 'Done ✓' : '+30 pts'}
-                                  </span>
+                          ).map((act) => {
+                            const visual = getActivityVisual(act.id);
+                            return (
+                              <button
+                                key={act.id}
+                                type="button"
+                                onClick={() => setActiveBreakActivity(act.id)}
+                                className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-2.5 group"
+                              >
+                                <IconBadge icon={visual.icon} tone={visual.tone} size="md" className="group-hover:scale-105" />
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center justify-between gap-1">
+                                    <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
+                                    <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
+                                      {claimedActivityIds.includes(act.id) ? 'Done' : '+30 pts'}
+                                    </span>
+                                  </div>
+                                  <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
+                                    {act.desc}
+                                  </p>
                                 </div>
-                                <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
-                                  {act.desc}
-                                </p>
-                              </div>
-                            </button>
-                          ))}
+                              </button>
+                            );
+                          })}
                         </div>
                       </div>
                     </div>
@@ -2257,7 +2273,7 @@ export default function App() {
                     <div className="w-full md:w-[250px] lg:w-[300px] xl:w-[350px] shrink-0 space-y-2">
                       <div className="flex items-center justify-between px-1">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                          <Target className="w-3.5 h-3.5 text-[var(--accent)]" />
+                          <Brain size={14} weight="duotone" className="text-[var(--accent)]" />
                           <span>Calm Your Mind</span>
                         </span>
                         <span className="text-[10px] text-[var(--text-muted)] font-mono">6 activities</span>
@@ -2266,29 +2282,30 @@ export default function App() {
                       <div className="space-y-2">
                         {BREAK_ACTIVITIES.filter((a) =>
                           ['grounding', 'long-exhale', 'brain-dump', 'gratitude-note', 'task-triage', 'kudos-note'].includes(a.id)
-                        ).map((act) => (
-                          <button
-                            key={act.id}
-                            type="button"
-                            onClick={() => setActiveBreakActivity(act.id)}
-                            className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-2.5 group"
-                          >
-                            <span className="text-lg shrink-0 p-1.5 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] group-hover:scale-110 transition-transform">
-                              {act.icon}
-                            </span>
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-1">
-                                <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
-                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
-                                  {claimedActivityIds.includes(act.id) ? 'Done ✓' : '+30 pts'}
-                                </span>
+                        ).map((act) => {
+                          const visual = getActivityVisual(act.id);
+                          return (
+                            <button
+                              key={act.id}
+                              type="button"
+                              onClick={() => setActiveBreakActivity(act.id)}
+                              className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-2.5 group"
+                            >
+                              <IconBadge icon={visual.icon} tone={visual.tone} size="md" className="group-hover:scale-105" />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-1">
+                                  <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
+                                  <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
+                                    {claimedActivityIds.includes(act.id) ? 'Done' : '+30 pts'}
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
+                                  {act.desc}
+                                </p>
                               </div>
-                              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
-                                {act.desc}
-                              </p>
-                            </div>
-                          </button>
-                        ))}
+                            </button>
+                          );
+                        })}
                       </div>
                     </div>
                   </div>
@@ -2306,7 +2323,7 @@ export default function App() {
                   onClick={() => setActiveTab('BREAKS')}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowLeft size={14} weight="bold" />
                   <span>Back to Breaks Hub</span>
                 </button>
                 <span className="text-xs font-bold text-[var(--accent)] font-mono">+30 pts per activity</span>
@@ -2341,15 +2358,16 @@ export default function App() {
                   onClick={() => setActiveTab('BREAKS')}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowLeft size={14} weight="bold" />
                   <span>Back to Breaks Hub</span>
                 </button>
                 <span className="text-xs font-bold text-[var(--accent)] font-mono">+30 pts reward</span>
               </div>
               <div className="text-center space-y-6 glass-panel p-6 rounded-3xl">
-                <div>
+                <div className="flex flex-col items-center gap-1.5">
+                  <IconBadge icon={Wind} tone="cyan" size="md" />
                   <h2 className="text-lg font-black tracking-tight text-[var(--text)]">Calm Breathing</h2>
-                  <p className="text-xs text-[var(--text-muted)]">Breathe in 4s ➔ Hold 4s ➔ Breathe out 4s</p>
+                  <p className="text-xs text-[var(--text-muted)]">Breathe in 4s · Hold 4s · Breathe out 4s</p>
                 </div>
 
                 {/* 3 Step Indicator Pills */}
@@ -2400,7 +2418,7 @@ export default function App() {
                     onClick={() => setIsBreathingActive(!isBreathingActive)}
                     className="px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg transition-all cursor-pointer flex items-center space-x-1.5"
                   >
-                    {isBreathingActive ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4" />}
+                    {isBreathingActive ? <Pause size={15} weight="fill" /> : <Play size={15} weight="fill" />}
                     <span>{isBreathingActive ? 'Pause Breathing' : 'Start Guided Breathing'}</span>
                   </button>
 
@@ -2412,17 +2430,17 @@ export default function App() {
                       setBreathSecs(4);
                       setBreathCycles(0);
                     }}
-                    className="px-4 py-2.5 rounded-xl text-xs font-bold border border-[var(--border)] glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] transition-all cursor-pointer"
+                    className="px-4 py-2.5 rounded-xl text-xs font-bold border border-[var(--border)] glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] transition-all cursor-pointer inline-flex items-center gap-1.5"
                   >
-                    <RotateCcw className="w-3.5 h-3.5 inline mr-1" />
-                    Reset
+                    <ArrowCounterClockwise size={14} weight="bold" />
+                    <span>Reset</span>
                   </button>
 
                   <button
                     type="button"
                     disabled={breathCycles < 1 || breathSessionClaimed}
                     onClick={() => handleClaimBonus(30, '3-Phase Breathing', 'breath')}
-                    className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all ${
+                    className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all inline-flex items-center gap-1.5 ${
                       breathSessionClaimed
                         ? 'glass-pill text-[var(--success)] border border-[var(--success)]/40 cursor-not-allowed'
                         : breathCycles >= 1
@@ -2430,8 +2448,12 @@ export default function App() {
                         : 'glass-pill text-[var(--text-muted)] cursor-not-allowed opacity-60'
                     }`}
                   >
-                    <Sparkles className="w-3.5 h-3.5 inline mr-1" />
-                    <span>{breathSessionClaimed ? 'Claimed ✓' : 'Claim +30 Pts'}</span>
+                    {breathSessionClaimed ? (
+                      <CheckCircle size={14} weight="duotone" />
+                    ) : (
+                      <Sparkle size={14} weight="duotone" />
+                    )}
+                    <span>{breathSessionClaimed ? 'Claimed' : 'Claim +30 Pts'}</span>
                   </button>
                 </div>
               </div>
@@ -2447,15 +2469,15 @@ export default function App() {
                   onClick={() => setActiveTab('BREAKS')}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                 >
-                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <ArrowLeft size={14} weight="bold" />
                   <span>Back to Breaks Hub</span>
                 </button>
                 <span className="text-xs font-bold text-[var(--accent)] font-mono">+30 pts reward</span>
               </div>
               {!PLAN_LIMITS[userPlan].bubbleGame ? (
                 <div className="p-8 rounded-3xl border border-[var(--border)] glass-panel text-center space-y-4">
-                  <div className="w-14 h-14 rounded-2xl bg-[var(--accent)]/20 border border-[var(--border)] flex items-center justify-center mx-auto text-[var(--accent)]">
-                    <Gamepad2 className="w-7 h-7" />
+                  <div className="flex justify-center">
+                    <IconBadge icon={GameController} tone="amber" size="xl" />
                   </div>
                   <div>
                     <h3 className="text-base font-black text-[var(--text)]">Bubble Pop Game is a Pro Feature</h3>
@@ -2512,14 +2534,16 @@ export default function App() {
               {/* Bottom: Company Rewards */}
               <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <h3 className="text-sm font-bold text-[var(--text)] flex items-center gap-2">
-                      <Gift className="w-4 h-4 text-[var(--accent)]" />
-                      <span>Company Rewards</span>
-                    </h3>
-                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                      Earn points from focus sessions, drinking water, and breaks to claim rewards.
-                    </p>
+                  <div className="flex items-center gap-2.5">
+                    <IconBadge icon={Gift} tone="accent" size="sm" />
+                    <div>
+                      <h3 className="text-sm font-bold text-[var(--text)]">
+                        Company Rewards
+                      </h3>
+                      <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                        Earn points from focus sessions, drinking water, and breaks to claim rewards.
+                      </p>
+                    </div>
                   </div>
                   <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 shrink-0">
                     {stats.points.toLocaleString()} pts available
@@ -2536,6 +2560,7 @@ export default function App() {
                     const reqPts = Math.max(1, Number(reward.pointsRequired) || 1000);
                     const isUnlocked = stats.points >= reqPts;
                     const progress = Math.min(Math.round((stats.points / reqPts) * 100), 100);
+                    const rewardVisual = getRewardVisual(reward.type, reward.title);
                     return (
                       <div
                         key={reward.id}
@@ -2547,9 +2572,7 @@ export default function App() {
                       >
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <div className="flex items-center gap-2.5">
-                            <div className="w-8 h-8 rounded-xl bg-[var(--surface-2)] border border-[var(--border)] flex items-center justify-center shrink-0">
-                              {getRewardIcon(reward.type, reward.title)}
-                            </div>
+                            <IconBadge icon={rewardVisual.icon} tone={rewardVisual.tone} size="md" />
                             <div>
                               <span className="text-[10px] font-bold px-2 py-0.5 rounded-md font-mono uppercase bg-[var(--surface-2)] text-[var(--text-muted)] border border-[var(--border)]">
                                 {reward.type}
@@ -2571,7 +2594,16 @@ export default function App() {
                           </div>
                           <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] font-mono">
                             <span>{progress}% done</span>
-                            <span>{isUnlocked ? 'Ready to claim ✨' : `${(reqPts - stats.points).toLocaleString()} pts needed`}</span>
+                            <span className={isUnlocked ? 'text-[var(--accent)] font-bold inline-flex items-center gap-1' : ''}>
+                              {isUnlocked ? (
+                                <>
+                                  <Sparkle size={12} weight="duotone" />
+                                  <span>Ready to claim</span>
+                                </>
+                              ) : (
+                                `${(reqPts - stats.points).toLocaleString()} pts needed`
+                              )}
+                            </span>
                           </div>
                           {isUnlocked && (
                             <button
@@ -2602,7 +2634,7 @@ export default function App() {
                           className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs"
                         >
                           <div className="flex items-center gap-2">
-                            <CheckCircle className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                            <CheckCircle size={15} weight="duotone" className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                             <span className="font-bold text-[var(--text)]">{item.title}</span>
                             <span className="text-[10px] font-mono text-[var(--text-muted)]">
                               (-{item.pointsSpent.toLocaleString()} pts)
@@ -2658,21 +2690,23 @@ export default function App() {
             <div className="relative z-10 flex-1 flex flex-col justify-between items-center w-full max-w-2xl mx-auto py-2 my-auto">
               {/* Header Card */}
               <div className="w-full flex items-center justify-between glass-panel p-3.5 rounded-2xl mb-auto">
-                <div>
-                  <h1 className="text-lg font-black tracking-tight text-[var(--text)] flex items-center gap-2">
-                    <Sparkles className="w-5 h-5 text-[var(--accent)]" />
-                    <span>Theme & Background Color</span>
-                  </h1>
-                  <p className="text-xs text-[var(--text-muted)]">
-                    Pick a color you like for the background and buttons
-                  </p>
+                <div className="flex items-center gap-3">
+                  <IconBadge icon={Palette} tone="accent" size="md" />
+                  <div>
+                    <h1 className="text-lg font-black tracking-tight text-[var(--text)]">
+                      Theme & Background Color
+                    </h1>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Pick a color you like for the background and buttons
+                    </p>
+                  </div>
                 </div>
                 <button
                   type="button"
                   onClick={handleOrbReset}
                   className="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
-                  <RotateCcw className="w-3.5 h-3.5" />
+                  <ArrowCounterClockwise size={14} weight="bold" />
                   <span>Reset Color</span>
                 </button>
               </div>
@@ -2711,8 +2745,8 @@ export default function App() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm animate-in fade-in"
         >
           <div className="glass-modal p-6 rounded-3xl max-w-md w-full shadow-2xl space-y-4 border border-rose-500/35 animate-in zoom-in-95">
-            <div className="w-12 h-12 rounded-2xl bg-rose-500/20 border border-rose-500/35 text-rose-600 dark:text-rose-400 flex items-center justify-center mx-auto">
-              <ShieldAlert className="w-6 h-6" />
+            <div className="flex justify-center">
+              <IconBadge icon={ShieldWarning} tone="rose" size="lg" />
             </div>
             <div className="text-center space-y-2">
               <h3 id="strict-break-title" className="text-base font-bold text-[var(--text)]">
@@ -2756,8 +2790,8 @@ export default function App() {
           className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in"
         >
           <div className="glass-modal p-6 rounded-3xl max-w-md w-full shadow-2xl space-y-4 border border-[var(--border)] animate-in zoom-in-95">
-            <div className="w-12 h-12 rounded-2xl bg-[var(--accent)]/20 border border-[var(--accent)]/30 text-[var(--accent)] flex items-center justify-center mx-auto">
-              <Clock className="w-6 h-6" />
+            <div className="flex justify-center">
+              <IconBadge icon={Clock} tone="accent" size="lg" />
             </div>
             <div className="text-center space-y-2">
               <h3 id="switch-timer-title" className="text-base font-bold text-[var(--text)]">Switch Active Timer?</h3>

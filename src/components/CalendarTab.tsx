@@ -1,19 +1,20 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
-  ChevronLeft,
-  ChevronRight,
+  CaretLeft,
+  CaretRight,
   Clock,
-  CalendarDays,
-  Pencil,
-  Trash2,
+  CalendarDots,
+  PencilSimple,
+  Trash,
   Plus,
   Check,
   X,
-  Save,
-  RotateCcw,
-  Globe,
-} from 'lucide-react';
+  FloppyDisk,
+  ArrowCounterClockwise,
+  GlobeHemisphereWest,
+} from '@phosphor-icons/react';
 import { AppTheme } from '../types';
+import { IconBadge } from './ui/IconBadge';
 import {
   COUNTRY_TIMEZONES,
   getUtcOffsetLabel,
@@ -362,9 +363,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
       {/* ── Header: Live Clock + Country & Time Zone Dropdowns ─────────── */}
       <div className="glass-panel rounded-3xl border border-[var(--border)] p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-10 h-10 rounded-2xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 flex items-center justify-center shrink-0">
-            <Clock className="w-5 h-5 text-[var(--accent)]" />
-          </div>
+          <IconBadge icon={Clock} tone="accent" size="md" />
           <div className="min-w-0">
             <div className="text-xl font-black font-mono tracking-tight text-[var(--text)] tabular-nums">
               {zonedNow.timeString}
@@ -382,7 +381,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
         <div className="flex items-end gap-2.5 flex-wrap">
           <label className="flex flex-col gap-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1 pl-0.5">
-              <Globe className="w-3 h-3" />
+              <GlobeHemisphereWest size={12} weight="duotone" />
               Country
             </span>
             <select
@@ -438,7 +437,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
               title="Switch back to automatic device time"
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-500/25 transition-colors cursor-pointer"
             >
-              <RotateCcw className="w-3.5 h-3.5" />
+              <ArrowCounterClockwise size={14} weight="bold" />
               Auto
             </button>
           )}
@@ -458,7 +457,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
               onClick={prevMonth}
               className="p-1.5 rounded-xl hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
             >
-              <ChevronLeft className="w-4 h-4" />
+              <CaretLeft size={16} weight="bold" />
             </button>
             <div className="text-center">
               <div className="text-sm font-black text-[var(--text)] tracking-tight">
@@ -471,7 +470,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
               onClick={nextMonth}
               className="p-1.5 rounded-xl hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
             >
-              <ChevronRight className="w-4 h-4" />
+              <CaretRight size={16} weight="bold" />
             </button>
           </div>
 
@@ -553,9 +552,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
           <div className="glass-panel rounded-3xl border border-[var(--border)] p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 flex items-center justify-center shrink-0">
-                  <CalendarDays className="w-4 h-4 text-[var(--accent)]" />
-                </div>
+                <IconBadge icon={CalendarDots} tone="accent" size="md" />
                 <div className="min-w-0">
                   <div className="text-sm font-black text-[var(--text)] truncate">
                     {MONTH_NAMES[selectedDate.month]} {selectedDate.day}, {selectedDate.year}
@@ -574,7 +571,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                   onClick={() => { setIsAddingNote(true); setTimeout(() => textareaRef.current?.focus(), 50); }}
                   className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-md shadow-purple-500/20 transition-all cursor-pointer shrink-0"
                 >
-                  <Plus className="w-3.5 h-3.5" />
+                  <Plus size={14} weight="bold" />
                   Add Note
                 </button>
               )}
@@ -621,7 +618,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                     disabled={!noteText.trim()}
                     className="flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer transition-all"
                   >
-                    <Save className="w-3.5 h-3.5" />
+                    <FloppyDisk size={14} weight="duotone" />
                     Save Note
                   </button>
                   <button
@@ -629,7 +626,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                     onClick={() => { setIsAddingNote(false); setNoteText(''); }}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] text-xs font-semibold cursor-pointer transition-colors"
                   >
-                    <X className="w-3.5 h-3.5" />
+                    <X size={14} weight="bold" />
                     Cancel
                   </button>
                   <span className="text-[10px] text-[var(--text-muted)] ml-auto">Ctrl+Enter to save</span>
@@ -640,8 +637,8 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
 
           {/* Notes List */}
           {selectedNotes.length === 0 && !isAddingNote ? (
-            <div className="glass-panel rounded-3xl border border-[var(--border)] p-8 text-center">
-              <CalendarDays className="w-10 h-10 text-[var(--text-muted)]/40 mx-auto mb-3" />
+            <div className="glass-panel rounded-3xl border border-[var(--border)] p-8 text-center flex flex-col items-center">
+              <IconBadge icon={CalendarDots} tone="slate" size="lg" className="mb-3" />
               <p className="text-sm font-bold text-[var(--text-muted)]">No notes for this day</p>
               <p className="text-xs text-[var(--text-muted)]/70 mt-1">
                 Click <strong>Add Note</strong> to write tasks, reminders, or daily notes.
@@ -674,7 +671,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                             onClick={saveEdit}
                             className="flex items-center gap-1 px-3 py-1.5 rounded-xl bg-[var(--accent)] text-[var(--accent-contrast)] text-xs font-bold cursor-pointer hover:opacity-90"
                           >
-                            <Check className="w-3 h-3" />
+                            <Check size={13} weight="bold" />
                             Save
                           </button>
                           <button
@@ -682,7 +679,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                             onClick={() => { setEditingId(null); setEditText(''); }}
                             className="flex items-center gap-1 px-3 py-1.5 rounded-xl border border-[var(--border)] text-[var(--text-muted)] text-xs font-semibold cursor-pointer hover:bg-[var(--surface-2)]"
                           >
-                            <X className="w-3 h-3" />
+                            <X size={13} weight="bold" />
                             Cancel
                           </button>
                         </div>
@@ -704,7 +701,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                             className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--accent)]/10 transition-colors cursor-pointer"
                             title="Edit note"
                           >
-                            <Pencil className="w-3 h-3" />
+                            <PencilSimple size={14} weight="duotone" />
                           </button>
                           <button
                             type="button"
@@ -713,7 +710,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
                             title="Delete note"
                             aria-label="Delete note"
                           >
-                            <Trash2 className="w-3 h-3" />
+                            <Trash size={14} weight="duotone" />
                           </button>
                         </div>
                       </div>

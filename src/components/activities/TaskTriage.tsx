@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle2, Sparkles } from 'lucide-react';
+import { ArrowRight, CheckCircle, Sparkle, ListChecks, Target } from '@phosphor-icons/react';
+import { IconBadge } from '../ui/IconBadge';
 
 type Stage = 'list' | 'pick' | 'focus';
 
@@ -29,13 +30,16 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
       {/* ── STAGE: LIST ── */}
       {stage === 'list' && (
         <>
-          <div className="flex flex-col gap-1">
-            <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
-              📋 List Your Tasks
-            </h2>
-            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              Write your tasks — one on each line — then choose the #1 task to do first
-            </p>
+          <div className="flex items-center gap-2.5">
+            <IconBadge icon={ListChecks} tone="violet" size="sm" />
+            <div>
+              <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
+                List Your Tasks
+              </h2>
+              <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                Write your tasks — one on each line — then choose the #1 task to do first
+              </p>
+            </div>
           </div>
 
           <textarea
@@ -69,7 +73,7 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
               }}
             >
               Continue
-              <ArrowRight size={16} />
+              <ArrowRight size={15} weight="bold" />
             </button>
           </div>
         </>
@@ -78,13 +82,16 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
       {/* ── STAGE: PICK ── */}
       {stage === 'pick' && (
         <>
-          <div className="flex flex-col gap-1">
-            <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
-              🎯 Pick One Task
-            </h2>
-            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              Which one task should you do first right now?
-            </p>
+          <div className="flex items-center gap-2.5">
+            <IconBadge icon={Target} tone="accent" size="sm" />
+            <div>
+              <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
+                Pick One Task
+              </h2>
+              <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                Which one task should you do first right now?
+              </p>
+            </div>
           </div>
 
           <ul className="flex flex-col gap-3">
@@ -130,13 +137,16 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
       {/* ── STAGE: FOCUS ── */}
       {stage === 'focus' && (
         <>
-          <div className="flex flex-col gap-1">
-            <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
-              ✅ Your Focus
-            </h2>
-            <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
-              Everything else can wait.
-            </p>
+          <div className="flex items-center gap-2.5">
+            <IconBadge icon={CheckCircle} tone="emerald" size="sm" />
+            <div>
+              <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
+                Your Focus
+              </h2>
+              <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
+                Everything else can wait.
+              </p>
+            </div>
           </div>
 
           {/* Glowing focus card */}
@@ -148,7 +158,7 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
               boxShadow: '0 0 32px -4px var(--accent)',
             }}
           >
-            <Sparkles size={28} style={{ color: 'var(--accent)' }} />
+            <IconBadge icon={Sparkle} tone="accent" size="md" />
             <p className="text-2xl font-black leading-snug break-words max-w-full" style={{ color: 'var(--text)' }}>
               {picked}
             </p>
@@ -177,8 +187,8 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
               cursor: claimed ? 'not-allowed' : 'pointer',
             }}
           >
-            <CheckCircle2 size={16} />
-            {claimed ? 'Claimed ✓' : 'Claim +30 pts'}
+            <CheckCircle size={16} weight="duotone" />
+            {claimed ? 'Claimed' : 'Claim +30 pts'}
           </button>
 
           <button

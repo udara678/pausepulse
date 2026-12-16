@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { CheckCircle, Trash2 } from 'lucide-react';
+import { CheckCircle, Trash, NotePencil } from '@phosphor-icons/react';
+import { IconBadge } from '../ui/IconBadge';
 
 type AppTheme = 'dark' | 'light';
 
@@ -86,15 +87,10 @@ export function BrainDump({ onComplete }: Props) {
   if (completed) {
     return (
       <div className="flex flex-col items-center justify-center gap-6 py-10 px-6 text-center">
-        <div
-          className="flex items-center justify-center w-20 h-20 rounded-full"
-          style={{ background: 'color-mix(in srgb, var(--success) 15%, transparent)' }}
-        >
-          <CheckCircle size={44} style={{ color: 'var(--success)' }} />
-        </div>
+        <IconBadge icon={CheckCircle} tone="emerald" size="xl" />
         <div>
           <h2 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>
-            Mind cleared ✦
+            Mind Cleared
           </h2>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
             You wrote{' '}
@@ -107,7 +103,7 @@ export function BrainDump({ onComplete }: Props) {
         <button
           onClick={handleClaimAndClear}
           disabled={claimed}
-          className="px-8 py-3 rounded-xl font-semibold text-sm transition-all"
+          className="inline-flex items-center gap-2 px-8 py-3 rounded-xl font-semibold text-sm transition-all"
           style={{
             background: claimed ? 'var(--surface-2)' : 'var(--accent)',
             color: claimed ? 'var(--success)' : 'var(--accent-contrast)',
@@ -115,7 +111,8 @@ export function BrainDump({ onComplete }: Props) {
             cursor: claimed ? 'not-allowed' : 'pointer',
           }}
         >
-          {claimed ? 'Claimed ✓' : 'Clear & Claim +30 pts'}
+          {claimed && <CheckCircle size={16} weight="duotone" />}
+          {claimed ? 'Claimed' : 'Clear & Claim +30 pts'}
         </button>
       </div>
     );
@@ -129,7 +126,8 @@ export function BrainDump({ onComplete }: Props) {
       {/* Countdown bar */}
       <div className="flex flex-col gap-1">
         <div className="flex justify-between items-center">
-          <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+          <span className="text-xs font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
+            <NotePencil size={15} weight="duotone" style={{ color: 'var(--accent)' }} />
             Clear Your Mind
           </span>
           <span
@@ -191,7 +189,7 @@ export function BrainDump({ onComplete }: Props) {
             }}
             title="Clear text"
           >
-            <Trash2 size={13} />
+            <Trash size={14} weight="duotone" />
             Clear
           </button>
 

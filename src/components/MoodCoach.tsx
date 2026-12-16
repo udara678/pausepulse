@@ -1,36 +1,35 @@
 import React, { useState } from 'react';
+import type { IconProps } from '@phosphor-icons/react';
 import {
   ArrowLeft,
-  ExternalLink,
-  Sparkles,
-  CheckCircle,
+  ArrowSquareOut,
+  Sparkle,
   Play,
-  ChevronRight,
-  LifeBuoy,
-} from 'lucide-react';
-import {
+  CaretRight,
+  Lifebuoy,
   SmileyNervous,
-  SmileySad,
+  BatteryLow,
   Brain,
   Handshake,
-  Wind,
-  SmileyBlank,
+  Stack,
+  SmileyMeh,
   SmileyAngry,
   Eye,
-  Sparkle,
+  Crown,
 } from '@phosphor-icons/react';
 import { AppTheme, CompletedActivityLog, UserPlan, PLAN_LIMITS } from '../types';
+import { IconBadge, IconTone, getActivityVisual } from './ui/IconBadge';
 
-const MOOD_PHOSPHOR_ICONS: Record<string, React.ElementType> = {
-  'anxious': SmileyNervous,
-  'physically-tired': SmileySad,
-  'mentally-blocked': Brain,
-  'isolated': Handshake,
-  'overwhelmed': Wind,
-  'bored': SmileyBlank,
-  'frustrated': SmileyAngry,
-  'eye-strain': Eye,
-  'feeling-good': Sparkle,
+const MOOD_ICON_META: Record<string, { icon: React.ComponentType<IconProps>; tone: IconTone }> = {
+  'anxious': { icon: SmileyNervous, tone: 'rose' },
+  'physically-tired': { icon: BatteryLow, tone: 'orange' },
+  'mentally-blocked': { icon: Brain, tone: 'violet' },
+  'isolated': { icon: Handshake, tone: 'sky' },
+  'overwhelmed': { icon: Stack, tone: 'amber' },
+  'bored': { icon: SmileyMeh, tone: 'indigo' },
+  'frustrated': { icon: SmileyAngry, tone: 'rose' },
+  'eye-strain': { icon: Eye, tone: 'cyan' },
+  'feeling-good': { icon: Sparkle, tone: 'emerald' },
 };
 import { MOODS_CONFIG, ACTIVITIES_MAP, MoodItem, ActivityActionType } from '../config/moodActivities';
 import { soundEngine } from '../utils/audio';
@@ -152,7 +151,7 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
           }}
           className="flex items-center space-x-1.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft size={14} weight="bold" />
           <span>Back</span>
         </button>
 
@@ -186,18 +185,16 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
           onClick={() => setView({ type: 'grid' })}
           className="flex items-center space-x-1.5 text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
         >
-          <ArrowLeft className="w-3.5 h-3.5" />
+          <ArrowLeft size={14} weight="bold" />
           <span>Back to Moods</span>
         </button>
 
         {/* Selected Mood Chip */}
         <div className="flex items-center space-x-3 glass-panel p-3 rounded-2xl">
-          <div className="w-10 h-10 rounded-xl bg-[var(--surface-2)] flex items-center justify-center text-[var(--accent)] shrink-0">
-            {(() => {
-              const IconComp = MOOD_PHOSPHOR_ICONS[mood.id] || Sparkle;
-              return <IconComp size={24} weight="fill" />;
-            })()}
-          </div>
+          {(() => {
+            const meta = MOOD_ICON_META[mood.id] || { icon: Sparkle, tone: 'accent' as IconTone };
+            return <IconBadge icon={meta.icon} tone={meta.tone} size="lg" />;
+          })()}
           <div>
             <div className="text-xs font-bold text-[var(--accent)] uppercase tracking-wider">You selected</div>
             <div className="text-sm font-black text-[var(--text)]">{mood.title}</div>
@@ -208,31 +205,37 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
         {primary && (
           <div>
             <div className="text-[10px] font-bold text-[var(--accent)] uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3" />
+              <Sparkle size={13} weight="duotone" />
               Recommended for You
             </div>
             <div
               className="glass-panel p-4 rounded-2xl border-2"
               style={{ borderColor: 'var(--accent)', boxShadow: '0 0 20px -8px var(--accent)' }}
             >
-              <div className="flex items-start justify-between">
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2 mb-1">
-                    <span className="text-sm font-black text-[var(--text)]">{primary.title}</span>
-                    <span className="text-[10px] px-2 py-0.5 rounded-full glass-pill text-[var(--text-muted)] font-mono">
-                      {primary.durationLabel}
-                    </span>
+              <div className="flex items-start justify-between gap-3">
+                <div className="flex items-start gap-3 flex-1 min-w-0">
+                  {(() => {
+                    const actMeta = getActivityVisual(primary.id);
+                    return <IconBadge icon={actMeta.icon} tone={actMeta.tone} size="md" />;
+                  })()}
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <span className="text-sm font-black text-[var(--text)]">{primary.title}</span>
+                      <span className="text-[10px] px-2 py-0.5 rounded-full glass-pill text-[var(--text-muted)] font-mono">
+                        {primary.durationLabel}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--text-muted)] leading-relaxed pr-2">
+                      {primary.reason}
+                    </p>
                   </div>
-                  <p className="text-xs text-[var(--text-muted)] leading-relaxed pr-4">
-                    {primary.reason}
-                  </p>
                 </div>
                 <button
                   type="button"
                   onClick={() => handleStartActivity(mood.id, primary.id)}
-                  className="ml-3 flex-shrink-0 flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg transition-all active:scale-95 cursor-pointer"
+                  className="flex-shrink-0 flex items-center space-x-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg transition-all active:scale-95 cursor-pointer"
                 >
-                  <Play className="w-3.5 h-3.5 fill-current" />
+                  <Play size={14} weight="fill" />
                   <span>Start</span>
                 </button>
               </div>
@@ -247,25 +250,31 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
               Also try
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {alternatives.map(alt => (
-                <div
-                  key={alt.id}
-                  className="glass-panel p-3 rounded-xl flex items-center justify-between"
-                >
-                  <div className="flex-1 min-w-0">
-                    <div className="text-xs font-bold text-[var(--text)]">{alt.title}</div>
-                    <div className="text-[10px] text-[var(--text-muted)] font-mono">{alt.durationLabel}</div>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => handleStartActivity(mood.id, alt.id)}
-                    className="ml-2 flex items-center space-x-1 px-3 py-1.5 rounded-lg glass-pill text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-2)] transition-all cursor-pointer"
+              {alternatives.map(alt => {
+                const altMeta = getActivityVisual(alt.id);
+                return (
+                  <div
+                    key={alt.id}
+                    className="glass-panel p-3 rounded-xl flex items-center justify-between gap-2"
                   >
-                    <Play className="w-3 h-3 fill-current" />
-                    <span>Start</span>
-                  </button>
-                </div>
-              ))}
+                    <div className="flex items-center gap-2.5 flex-1 min-w-0">
+                      <IconBadge icon={altMeta.icon} tone={altMeta.tone} size="sm" />
+                      <div className="flex-1 min-w-0">
+                        <div className="text-xs font-bold text-[var(--text)] truncate">{alt.title}</div>
+                        <div className="text-[10px] text-[var(--text-muted)] font-mono">{alt.durationLabel}</div>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleStartActivity(mood.id, alt.id)}
+                      className="flex items-center space-x-1 px-3 py-1.5 rounded-lg glass-pill text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-2)] transition-all cursor-pointer shrink-0"
+                    >
+                      <Play size={12} weight="fill" />
+                      <span>Start</span>
+                    </button>
+                  </div>
+                );
+              })}
             </div>
           </div>
         )}
@@ -277,7 +286,7 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
             onClick={() => setEapOpen(true)}
             className="text-xs text-[var(--text-muted)] hover:text-[var(--text)] underline transition-colors cursor-pointer flex items-center gap-1 mx-auto"
           >
-            <LifeBuoy className="w-3 h-3" />
+            <Lifebuoy size={14} weight="duotone" />
             Need more support?
           </button>
         </div>
@@ -317,7 +326,7 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
             onClick={() => onOpenUpgrade('All 9 Mood Check-ins')}
             className="text-xs font-bold text-[var(--accent)] hover:opacity-80 flex items-center gap-1 cursor-pointer transition-opacity shrink-0"
           >
-            <Sparkles className="w-3.5 h-3.5" />
+            <Crown size={15} weight="duotone" />
             Unlock All 9
           </button>
         )}
@@ -328,6 +337,7 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
         {MOODS_CONFIG.map((mood) => {
           const isFree = FREE_MOODS.includes(mood.id);
           const isLocked = !isFree && !hasFullAccess;
+          const meta = MOOD_ICON_META[mood.id] || { icon: Sparkle, tone: 'accent' as IconTone };
           return (
             <button
               key={mood.id}
@@ -344,16 +354,13 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
                   Pro
                 </div>
               )}
-              <div className="w-9 h-9 rounded-xl bg-[var(--surface-2)] flex items-center justify-center text-[var(--accent)] mb-2 group-hover:scale-105 transition-transform">
-                {(() => {
-                  const IconComp = MOOD_PHOSPHOR_ICONS[mood.id] || Sparkle;
-                  return <IconComp size={22} weight="regular" />;
-                })()}
+              <div className="mb-2">
+                <IconBadge icon={meta.icon} tone={meta.tone} size="md" className="group-hover:scale-105" />
               </div>
               <div className="text-xs font-bold text-[var(--text)] leading-tight">{mood.title}</div>
               <div className="text-[10px] text-[var(--text-muted)] mt-0.5 leading-snug">{mood.subtitle}</div>
               {!isLocked && (
-                <ChevronRight className="w-3 h-3 text-[var(--text-muted)] absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity" />
+                <CaretRight size={13} weight="bold" className="text-[var(--text-muted)] absolute bottom-2.5 right-2.5 opacity-0 group-hover:opacity-100 transition-opacity" />
               )}
             </button>
           );
@@ -367,7 +374,7 @@ export const MoodCoach: React.FC<MoodCoachProps> = ({
           onClick={() => setEapOpen(true)}
           className="text-xs text-[var(--text-muted)] hover:text-[var(--text)] underline transition-colors cursor-pointer flex items-center gap-1 mx-auto"
         >
-          <LifeBuoy className="w-3 h-3" />
+          <Lifebuoy size={14} weight="duotone" />
           Need more support?
         </button>
       </div>
@@ -406,8 +413,8 @@ const EAPModal: React.FC<{ url?: string; onClose: () => void }> = ({ url, onClos
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-in fade-in"
     >
       <div className="glass-modal p-6 rounded-3xl max-w-sm w-full shadow-2xl border border-[var(--border)] space-y-4 animate-in zoom-in-95">
-        <div className="w-12 h-12 rounded-2xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-600 dark:text-emerald-400 flex items-center justify-center mx-auto">
-          <LifeBuoy className="w-6 h-6" />
+        <div className="flex justify-center">
+          <IconBadge icon={Lifebuoy} tone="emerald" size="lg" />
         </div>
         <div className="text-center space-y-2">
           <h3 id="eap-modal-title" className="text-sm font-bold text-[var(--text)]">Need Someone to Talk To?</h3>
@@ -421,7 +428,7 @@ const EAPModal: React.FC<{ url?: string; onClose: () => void }> = ({ url, onClos
               rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg transition-all mt-2"
             >
-              <ExternalLink className="w-3.5 h-3.5" />
+              <ArrowSquareOut size={14} weight="bold" />
               Open Support Link
             </a>
           ) : (

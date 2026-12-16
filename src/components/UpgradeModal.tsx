@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react';
-import { X, Check, Crown, Zap } from 'lucide-react';
+import { X, Check, Crown, Lightning } from '@phosphor-icons/react';
 import { AppTheme, UserPlan } from '../types';
+import { IconBadge } from './ui/IconBadge';
 
 interface UpgradeModalProps {
   isOpen: boolean;
@@ -52,13 +53,13 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           aria-label="Close upgrade dialog"
           className="absolute top-5 right-5 p-1.5 rounded-xl border border-[var(--border)] text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
         >
-          <X className="w-4 h-4" />
+          <X size={16} weight="bold" />
         </button>
 
         {/* Header */}
         <div className="text-center space-y-1.5 pt-1">
-          <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-indigo-500/20 to-cyan-500/20 border border-indigo-500/30 flex items-center justify-center mx-auto mb-2">
-            <Crown className="w-6 h-6 text-amber-500 dark:text-amber-400 fill-amber-500 dark:fill-amber-400" />
+          <div className="flex justify-center mb-2">
+            <IconBadge icon={Crown} tone="amber" size="lg" />
           </div>
           <h2 id="upgrade-modal-title" className="text-lg font-black tracking-tight flex items-center justify-center gap-2 text-[var(--text)]">
             <span>Upgrade PausePulse</span>
@@ -97,19 +98,19 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
               <ul className={`text-xs space-y-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <Check size={14} weight="bold" className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>All 9 Mood Check-ins</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <Check size={14} weight="bold" className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>7-Day Progress Charts</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <Check size={14} weight="bold" className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>All 4 Reward Levels</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                  <Check size={14} weight="bold" className="text-emerald-600 dark:text-emerald-400 shrink-0" />
                   <span>Bubble Pop Relax Game</span>
                 </li>
               </ul>
@@ -159,19 +160,19 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
 
               <ul className={`text-xs space-y-1.5 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <Check size={14} weight="bold" className="text-amber-600 dark:text-amber-400 shrink-0" />
                   <span className="font-semibold text-[var(--text)]">Everything in Pro Monthly</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <Check size={14} weight="bold" className="text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>Team Portal & Member Seats</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <Check size={14} weight="bold" className="text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>Team Activity Summary</span>
                 </li>
                 <li className="flex items-center gap-1.5">
-                  <Check className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
+                  <Check size={14} weight="bold" className="text-amber-600 dark:text-amber-400 shrink-0" />
                   <span>Download CSV Reports</span>
                 </li>
               </ul>
@@ -203,7 +204,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           }`}
         >
           <div className="flex items-center gap-1.5">
-            <Zap className="w-4 h-4 text-amber-500 dark:text-amber-400" />
+            <Lightning size={16} weight="duotone" className="text-amber-500 dark:text-amber-400" />
             <span className="font-semibold text-[var(--text)]">Plan Preview Switcher:</span>
           </div>
 

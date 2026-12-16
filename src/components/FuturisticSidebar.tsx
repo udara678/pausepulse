@@ -2,15 +2,16 @@ import React, { useState, useRef, useEffect } from 'react';
 import {
   House,
   Coffee,
-  CalendarBlank,
+  CalendarDots,
   Palette,
-  ChartLine,
+  ChartBar,
   Gift,
-  Gear,
+  GearSix,
   CaretLeft,
   CaretRight,
   UserCircle,
   Crown,
+  Trophy,
 } from '@phosphor-icons/react';
 import { UserPlan, ActiveNavTab } from '../types';
 
@@ -84,7 +85,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
     {
       id: 'CALENDAR' as ActiveNavTab,
       label: 'Calendar',
-      icon: CalendarBlank,
+      icon: CalendarDots,
       isActive: activeTab === 'CALENDAR',
     },
     {
@@ -96,7 +97,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
     {
       id: 'ANALYTICS' as ActiveNavTab,
       label: 'My Stats',
-      icon: ChartLine,
+      icon: ChartBar,
       isActive: activeTab === 'ANALYTICS',
     },
     {
@@ -148,15 +149,21 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                   onClick={() => setActiveTab(item.id)}
                   aria-label={item.label}
                   aria-current={item.isActive ? 'page' : undefined}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none ${
+                  className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none ${
                     item.isActive
-                      ? 'bg-[var(--accent)]/15 text-[var(--accent)] font-bold'
-                      : 'text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--accent)]/10'
+                      ? 'bg-gradient-to-br from-[var(--accent)]/20 to-[var(--accent)]/8 text-[var(--accent)] font-bold border border-[var(--accent)]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                      : 'text-[var(--text-muted)] border border-transparent hover:text-[var(--accent)] hover:bg-[var(--accent)]/10'
                   } ${!isExpanded ? 'justify-center px-0' : ''}`}
                 >
+                  {item.isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[var(--accent)]"
+                    />
+                  )}
                   <Icon
                     size={20}
-                    weight={item.isActive ? 'fill' : 'regular'}
+                    weight={item.isActive ? 'duotone' : 'regular'}
                     className="shrink-0"
                   />
                   {isExpanded && <span className="truncate">{item.label}</span>}
@@ -183,15 +190,21 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
             onClick={() => setActiveTab('SETTINGS')}
             aria-label="Settings"
             aria-current={isSettingsActive ? 'page' : undefined}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none ${
+            className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none ${
               isSettingsActive
-                ? 'bg-[var(--accent)]/15 text-[var(--accent)] font-bold'
-                : 'text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--accent)]/10'
+                ? 'bg-gradient-to-br from-[var(--accent)]/20 to-[var(--accent)]/8 text-[var(--accent)] font-bold border border-[var(--accent)]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
+                : 'text-[var(--text-muted)] border border-transparent hover:text-[var(--accent)] hover:bg-[var(--accent)]/10'
             } ${!isExpanded ? 'justify-center px-0' : ''}`}
           >
-            <Gear
+            {isSettingsActive && (
+              <span
+                aria-hidden="true"
+                className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[var(--accent)]"
+              />
+            )}
+            <GearSix
               size={20}
-              weight={isSettingsActive ? 'fill' : 'regular'}
+              weight={isSettingsActive ? 'duotone' : 'regular'}
               className="shrink-0"
             />
             {isExpanded && <span className="truncate">Settings</span>}
@@ -217,7 +230,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
             }`}
           >
             <div className="shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">
-              <UserCircle size={28} weight="regular" />
+              <UserCircle size={28} weight="duotone" />
             </div>
             {isExpanded && (
               <div className="flex flex-col text-left overflow-hidden">
@@ -249,8 +262,15 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                     style={{ width: `${levelInfo.percent}%` }}
                   />
                 </div>
-                <p className="text-[10px] text-[var(--text-muted)] font-mono">
-                  {levelInfo.level >= 4 ? 'Max Level Reached 🏆' : `${Math.round(levelInfo.percent)}% to next level`}
+                <p className="text-[10px] text-[var(--text-muted)] font-mono flex items-center gap-1">
+                  {levelInfo.level >= 4 ? (
+                    <>
+                      <Trophy size={12} weight="duotone" className="text-amber-500 shrink-0" />
+                      <span>Max Level Reached</span>
+                    </>
+                  ) : (
+                    `${Math.round(levelInfo.percent)}% to next level`
+                  )}
                 </p>
               </div>
 
@@ -266,7 +286,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                     }}
                     className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer text-left"
                   >
-                    <Crown size={16} weight="bold" className="text-amber-500 shrink-0" />
+                    <Crown size={16} weight="duotone" className="text-amber-500 shrink-0" />
                     <span>Team Portal</span>
                   </button>
                 </div>

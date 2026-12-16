@@ -18,7 +18,6 @@ export interface MoodActivityConfig {
 
 export interface MoodItem {
   id: string;
-  emoji: string;
   title: string;
   subtitle: string;
   primaryActivityId: string;
@@ -153,7 +152,6 @@ export const ACTIVITIES_MAP: Record<string, MoodActivityConfig> = {
 export const MOODS_CONFIG: MoodItem[] = [
   {
     id: 'anxious',
-    emoji: '😰',
     title: 'Stressed / Worried',
     subtitle: 'Feeling tense, worried, or under pressure',
     primaryActivityId: '3-phase-breathing',
@@ -161,7 +159,6 @@ export const MOODS_CONFIG: MoodItem[] = [
   },
   {
     id: 'physically-tired',
-    emoji: '🥱',
     title: 'Tired Body',
     subtitle: 'Low energy, stiff neck, or sore shoulders',
     primaryActivityId: 'desk-stretch',
@@ -169,7 +166,6 @@ export const MOODS_CONFIG: MoodItem[] = [
   },
   {
     id: 'mentally-blocked',
-    emoji: '🤯',
     title: 'Stuck on Work',
     subtitle: 'Hard to think clearly or solve a problem',
     primaryActivityId: 'brain-dump',
@@ -177,7 +173,6 @@ export const MOODS_CONFIG: MoodItem[] = [
   },
   {
     id: 'isolated',
-    emoji: '🤝',
     title: 'Feeling Alone',
     subtitle: 'Working by yourself for a long time',
     primaryActivityId: 'kudos-note',
@@ -185,7 +180,6 @@ export const MOODS_CONFIG: MoodItem[] = [
   },
   {
     id: 'overwhelmed',
-    emoji: '🌪️',
     title: 'Too Much to Do',
     subtitle: 'Too many tasks and hard to focus',
     primaryActivityId: 'task-triage',
@@ -193,7 +187,6 @@ export const MOODS_CONFIG: MoodItem[] = [
   },
   {
     id: 'bored',
-    emoji: '😴',
     title: 'Bored / Low Energy',
     subtitle: 'Feeling sleepy or hard to stay interested',
     primaryActivityId: 'energizer',
@@ -201,7 +194,6 @@ export const MOODS_CONFIG: MoodItem[] = [
   },
   {
     id: 'frustrated',
-    emoji: '😤',
     title: 'Frustrated / Annoyed',
     subtitle: 'Upset because things are not going smoothly',
     primaryActivityId: 'long-exhale-breathing',
@@ -209,7 +201,6 @@ export const MOODS_CONFIG: MoodItem[] = [
   },
   {
     id: 'eye-strain',
-    emoji: '👁️',
     title: 'Tired Eyes / Headache',
     subtitle: 'Sore eyes or head pain from screen time',
     primaryActivityId: 'eye-rest-20-20-20',
@@ -217,7 +208,6 @@ export const MOODS_CONFIG: MoodItem[] = [
   },
   {
     id: 'feeling-good',
-    emoji: '✨',
     title: 'Feeling Good',
     subtitle: 'Clear mind, good energy, ready to work',
     primaryActivityId: 'start-focus-session',

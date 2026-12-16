@@ -1,9 +1,26 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import {
-  Clock, Lock, Sparkles, Calendar, Droplets,
-  Sun, Moon, Sunrise, Coffee, Flame
-} from 'lucide-react';
+  Timer,
+  LockSimple,
+  CalendarDots,
+  Drop,
+  SunHorizon,
+  Sun,
+  MoonStars,
+  Coffee,
+  Flame,
+  ChartBar,
+  Trophy,
+  Crown,
+  CheckCircle,
+  SmileyXEyes,
+  SmileySad,
+  SmileyMeh,
+  Smiley,
+  SmileyWink,
+} from '@phosphor-icons/react';
 import { AppTheme, UserPlan, UserStats } from '../types';
+import { IconBadge } from './ui/IconBadge';
 
 export interface DetailedAnalyticsProps {
   theme: AppTheme;
@@ -308,15 +325,17 @@ const MostHelpfulActivities: React.FC<{
         <div style={{ marginBottom: '10px' }}>
           <div style={sectionLabelStyle}>Break Activities</div>
           <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <Sparkles size={12} color="var(--accent)" /> Top Break Activities
+            <Trophy size={15} weight="duotone" color={isDark ? '#fbbf24' : '#d97706'} /> Top Break Activities
           </div>
         </div>
         {activities.length === 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '24px 0', textAlign: 'center' }}>
-            <Sparkles size={20} color="var(--accent)" style={{ opacity: 0.6, marginBottom: '6px' }} />
-            <div style={{ fontSize: '11px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>No activities completed yet</div>
-            <div style={{ fontSize: '10px', color: mutedText, marginTop: '2px', maxWidth: '220px' }}>
-              Finish break activities in Breaks or Mood Coach to see your favorites here.
+          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px 0', textAlign: 'center', gap: '8px' }}>
+            <IconBadge icon={Coffee} tone="accent" size="md" />
+            <div>
+              <div style={{ fontSize: '11px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>No activities completed yet</div>
+              <div style={{ fontSize: '10px', color: mutedText, marginTop: '2px', maxWidth: '220px' }}>
+                Finish break activities in Breaks or Mood Coach to see your favorites here.
+              </div>
             </div>
           </div>
         ) : (
@@ -517,7 +536,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
               <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.1em', padding: '2px 8px', borderRadius: '99px',
                 background: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)',
                 display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <Lock size={9} /> PRO
+                <LockSimple size={10} weight="duotone" /> PRO
               </span>
             )}
           </h2>
@@ -526,7 +545,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: mutedColor }}>
-          <Calendar size={13} />
+          <CalendarDots size={15} weight="duotone" />
           <span style={{ fontWeight: 700 }}>Last 7 Days</span>
         </div>
       </div>
@@ -543,10 +562,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
             display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
             padding: '24px', textAlign: 'center', gap: '12px'
           }}>
-            <div style={{ width: '48px', height: '48px', borderRadius: '16px', background: 'rgba(99,102,241,0.16)',
-              border: '1px solid rgba(99,102,241,0.38)', display: 'flex', alignItems: 'center', justifyContent: 'center', color: isDark ? '#818cf8' : '#4f46e5' }}>
-              <Lock size={22} />
-            </div>
+            <IconBadge icon={LockSimple} tone="indigo" size="lg" />
             <div>
               <h3 style={{ color: isDark ? '#fff' : '#0f172a', fontWeight: 900, fontSize: '15px', margin: '0 0 4px' }}>Unlock 7-Day Progress Charts</h3>
               <p style={{ color: mutedColor, fontSize: '12px', maxWidth: '320px', margin: 0 }}>
@@ -559,7 +575,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
               fontWeight: 800, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px',
               boxShadow: '0 0 24px rgba(99,102,241,0.35)'
             }}>
-              <Sparkles size={14} /> Unlock with Pro
+              <Crown size={15} weight="duotone" /> Unlock with Pro
             </button>
           </div>
         )}
@@ -579,21 +595,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 border: '1px solid rgba(99,102,241,0.25)',
               }}
             >
-              <div
-                style={{
-                  width: '36px',
-                  height: '36px',
-                  borderRadius: '12px',
-                  background: 'rgba(99,102,241,0.2)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  color: isDark ? '#818cf8' : '#4f46e5',
-                  flexShrink: 0,
-                }}
-              >
-                <Sparkles size={18} />
-              </div>
+              <IconBadge icon={ChartBar} tone="indigo" size="md" />
               <div>
                 <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
                   Welcome to My Stats
@@ -609,37 +611,47 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
             {[
               {
-                icon: <Clock size={14} color={isDark ? '#818cf8' : '#4f46e5'} />,
+                icon: <IconBadge icon={Timer} tone="indigo" size="xs" />,
                 label: 'Focus Today',
                 value: todayFocusDisplay,
                 badge: weeklyFocusLabel,
                 badgeColor: isDark ? '#818cf8' : '#4f46e5',
               },
               {
-                icon: <Coffee size={14} color={isDark ? '#34d399' : '#047857'} />,
+                icon: <IconBadge icon={Coffee} tone="emerald" size="xs" />,
                 label: 'Breaks Today',
                 value: `${breaksCompleted}/${breaksTarget}`,
                 badge: `${Math.min(100, Math.round((breaksCompleted / breaksTarget) * 100))}% today`,
                 badgeColor: isDark ? '#34d399' : '#047857',
               },
               {
-                icon: <Droplets size={14} color={isDark ? '#22d3ee' : '#0e7490'} />,
+                icon: <IconBadge icon={Drop} tone="cyan" size="xs" />,
                 label: 'Water Today',
                 value: `${Math.floor(waterIntakeMl / 250)}/${Math.round(waterTargetMl / 250)} glasses`,
-                badge: waterIntakeMl >= waterTargetMl
-                  ? 'Goal ✓'
-                  : `${Math.round((waterIntakeMl / waterTargetMl) * 100)}%`,
+                badge: waterIntakeMl >= waterTargetMl ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                    <CheckCircle size={11} weight="duotone" /> Goal
+                  </span>
+                ) : (
+                  `${Math.round((waterIntakeMl / waterTargetMl) * 100)}%`
+                ),
                 badgeColor: isDark ? '#22d3ee' : '#0e7490',
               },
               {
-                icon: <Flame size={14} color={isDark ? '#fbbf24' : '#b45309'} />,
+                icon: <IconBadge icon={Flame} tone="amber" size="xs" />,
                 label: 'Day Streak',
                 value: `${streakDays} ${streakDays === 1 ? 'day' : 'days'}`,
-                badge: streakDays > 0 ? 'Active 🔥' : 'Start today',
+                badge: streakDays > 0 ? (
+                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
+                    <Flame size={11} weight="duotone" /> Active
+                  </span>
+                ) : (
+                  'Start today'
+                ),
                 badgeColor: isDark ? '#fbbf24' : '#b45309',
               },
             ].map((kpi, i) => (
-              <div key={i} style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '6px' }}>
+              <div key={i} style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '8px' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                   {kpi.icon}
                   <span style={{ fontSize: '9px', fontWeight: 800, color: kpi.badgeColor }}>{kpi.badge}</span>
@@ -701,9 +713,31 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                       Shows your daily mood check-ins (1 = Low to 5 = Great)
                     </p>
                   </div>
-                  <div style={{ display: 'flex', gap: '5px', fontSize: '13px' }}>
-                    {['😞', '😐', '🙂', '😊', '🤩'].map((e, i) => (
-                      <span key={i} title={['Very Low (1)', 'Low (2)', 'Okay (3)', 'Good (4)', 'Great (5)'][i]}>{e}</span>
+                  <div style={{ display: 'flex', gap: '4px', alignItems: 'center' }}>
+                    {[
+                      { Icon: SmileyXEyes, color: '#f43f5e', bg: 'rgba(244,63,94,0.14)', label: 'Very Low (1)' },
+                      { Icon: SmileySad, color: '#f59e0b', bg: 'rgba(245,158,11,0.14)', label: 'Low (2)' },
+                      { Icon: SmileyMeh, color: '#22d3ee', bg: 'rgba(34,211,238,0.14)', label: 'Okay (3)' },
+                      { Icon: Smiley, color: '#10b981', bg: 'rgba(16,185,129,0.14)', label: 'Good (4)' },
+                      { Icon: SmileyWink, color: '#a78bfa', bg: 'rgba(167,139,250,0.14)', label: 'Great (5)' },
+                    ].map(({ Icon, color, bg, label }, i) => (
+                      <span
+                        key={i}
+                        title={label}
+                        style={{
+                          width: '22px',
+                          height: '22px',
+                          borderRadius: '8px',
+                          background: bg,
+                          border: `1px solid ${color}40`,
+                          color,
+                          display: 'inline-flex',
+                          alignItems: 'center',
+                          justifyContent: 'center',
+                        }}
+                      >
+                        <Icon size={14} weight="duotone" />
+                      </span>
                     ))}
                   </div>
                 </div>
@@ -742,9 +776,9 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 </div>
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                   {[
-                    { icon: <Sunrise size={12} color={isDark ? '#fbbf24' : '#b45309'} />, label: 'Morning', sub: formatTimeRange(8, 12), pct: timeOfDayStats.morningPct, color: isDark ? '#fbbf24' : '#b45309' },
-                    { icon: <Sun size={12} color={isDark ? '#818cf8' : '#4f46e5'} />, label: 'Afternoon', sub: formatTimeRange(13, 17), pct: timeOfDayStats.afternoonPct, color: isDark ? '#818cf8' : '#4f46e5' },
-                    { icon: <Moon size={12} color={isDark ? '#34d399' : '#047857'} />, label: 'Evening', sub: formatTimeRange(18, 21), pct: timeOfDayStats.eveningPct, color: isDark ? '#34d399' : '#047857' },
+                    { icon: <IconBadge icon={SunHorizon} tone="amber" size="xs" />, label: 'Morning', sub: formatTimeRange(8, 12), pct: timeOfDayStats.morningPct, color: isDark ? '#fbbf24' : '#b45309' },
+                    { icon: <IconBadge icon={Sun} tone="indigo" size="xs" />, label: 'Afternoon', sub: formatTimeRange(13, 17), pct: timeOfDayStats.afternoonPct, color: isDark ? '#818cf8' : '#4f46e5' },
+                    { icon: <IconBadge icon={MoonStars} tone="emerald" size="xs" />, label: 'Evening', sub: formatTimeRange(18, 21), pct: timeOfDayStats.eveningPct, color: isDark ? '#34d399' : '#047857' },
                   ].map(row => (
                     <div key={row.label}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>

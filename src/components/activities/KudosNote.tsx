@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Copy, CheckCircle2, Heart } from 'lucide-react';
+import { Copy, CheckCircle, PaperPlaneTilt, Check } from '@phosphor-icons/react';
+import { IconBadge } from '../ui/IconBadge';
 
 const MAX_CHARS = 280;
 
@@ -20,7 +21,7 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
   const bothFilled = recipient.trim().length > 0 && message.trim().length > 0 && !isOverLimit;
   const canClaim = bothFilled && copied;
 
-  const composedNote = `💙 Thank you, ${recipient.trim()}!\n\n"${message.trim()}"`;
+  const composedNote = `Thank you, ${recipient.trim()}!\n\n"${message.trim()}"`;
 
   const handleCopy = async () => {
     if (!bothFilled) return;
@@ -58,10 +59,10 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
       style={{ color: 'var(--text)' }}
     >
       {/* Header */}
-      <div className="flex items-center gap-2">
-        <Heart size={20} style={{ color: 'var(--accent)' }} />
+      <div className="flex items-center gap-2.5">
+        <IconBadge icon={PaperPlaneTilt} tone="sky" size="sm" />
         <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
-          Thank Someone 💙
+          Thank Someone
         </h2>
       </div>
 
@@ -152,21 +153,22 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
             border: '1.5px solid var(--border)',
           }}
         >
-          <Copy size={15} />
+          <Copy size={15} weight="duotone" />
           {copied ? 'Copied!' : 'Copy to Clipboard'}
         </button>
 
         {/* Inline Toast (never clips outside card) */}
         {showToast && (
           <span
-            className="text-xs font-medium px-3 py-1.5 rounded-lg animate-in fade-in"
+            className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg animate-in fade-in"
             style={{
               background: 'var(--success)',
               color: '#fff',
               whiteSpace: 'nowrap',
             }}
           >
-            ✓ Copied to clipboard!
+            <Check size={13} weight="bold" />
+            Copied to clipboard
           </span>
         )}
       </div>
@@ -188,8 +190,8 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
           border: claimed ? '1px solid var(--success)' : 'none',
         }}
       >
-        <CheckCircle2 size={16} />
-        {claimed ? 'Claimed ✓' : 'Claim +30 pts'}
+        <CheckCircle size={16} weight="duotone" />
+        {claimed ? 'Claimed' : 'Claim +30 pts'}
       </button>
 
       {!canClaim && !claimed && (

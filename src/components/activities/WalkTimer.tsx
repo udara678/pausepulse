@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Navigation, Pause, Play, RotateCcw } from "lucide-react";
+import { Footprints, Pause, Play, ArrowCounterClockwise, Lightbulb, CheckCircle } from "@phosphor-icons/react";
+import { IconBadge } from "../ui/IconBadge";
 
 type AppTheme = "light" | "dark";
 
@@ -79,15 +80,11 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
       className="py-2 px-1 flex flex-col gap-5 max-w-sm mx-auto"
     >
       {/* Header */}
-      <div className="flex items-center gap-2">
-        <Navigation
-          size={22}
-          style={{ color: "var(--accent)" }}
-          aria-hidden="true"
-        />
+      <div className="flex items-center gap-3">
+        <IconBadge icon={Footprints} tone="emerald" size="md" />
         <div>
           <h2 className="text-lg font-semibold leading-tight">
-            Short Walk 🚶
+            Short Walk
           </h2>
           <p className="text-sm" style={{ color: "var(--text-muted)" }}>
             Step away from your desk for 3 minutes
@@ -125,10 +122,10 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
           </svg>
           {/* Time label */}
           <span
-            className="absolute text-2xl font-bold tabular-nums"
+            className="absolute text-2xl font-bold tabular-nums flex items-center justify-center"
             style={{ color: completed ? "var(--success)" : "var(--text)" }}
           >
-            {completed ? "✓" : formatTime(secondsLeft)}
+            {completed ? <CheckCircle size={36} weight="duotone" /> : formatTime(secondsLeft)}
           </span>
         </div>
       </div>
@@ -141,9 +138,10 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
             border: "1px solid var(--border)",
             color: "var(--text-muted)",
           }}
-          className="rounded-xl px-4 py-3 text-sm text-center min-h-[52px] flex items-center justify-center transition-all duration-500"
+          className="rounded-xl px-4 py-3 text-sm text-center min-h-[52px] flex items-center justify-center gap-2 transition-all duration-500"
         >
-          💡 {TIPS[tipIndex]}
+          <Lightbulb size={17} weight="duotone" className="text-amber-500 shrink-0" />
+          <span>{TIPS[tipIndex]}</span>
         </div>
       )}
 
@@ -155,9 +153,10 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
             border: "1px solid var(--success)",
             color: "var(--success)",
           }}
-          className="rounded-xl px-4 py-3 text-sm text-center font-medium"
+          className="rounded-xl px-4 py-3 text-sm text-center font-medium flex items-center justify-center gap-2"
         >
-          Walk complete! Hope you feel refreshed ✨
+          <CheckCircle size={17} weight="duotone" className="shrink-0" />
+          <span>Walk complete! Hope you feel refreshed</span>
         </div>
       )}
 
@@ -177,7 +176,7 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
             }}
             className="rounded-full p-2.5 hover:opacity-80 transition-opacity cursor-pointer"
           >
-            <RotateCcw size={18} />
+            <ArrowCounterClockwise size={18} weight="bold" />
           </button>
         )}
 
@@ -192,7 +191,7 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
             }}
             className="rounded-full px-6 py-2.5 font-semibold flex items-center gap-2 hover:opacity-90 transition-opacity cursor-pointer"
           >
-            {running ? <Pause size={18} /> : <Play size={18} />}
+            {running ? <Pause size={17} weight="fill" /> : <Play size={17} weight="fill" />}
             {running ? "Pause" : secondsLeft === TOTAL_SECONDS ? "Start" : "Resume"}
           </button>
         )}
@@ -212,9 +211,10 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
               border: claimed ? "1px solid var(--success)" : "none",
               cursor: claimed ? "not-allowed" : "pointer",
             }}
-            className="rounded-full px-6 py-2.5 font-semibold transition-opacity"
+            className="rounded-full px-6 py-2.5 font-semibold transition-opacity inline-flex items-center gap-1.5"
           >
-            {claimed ? "Claimed ✓" : "Claim +30 pts"}
+            {claimed && <CheckCircle size={16} weight="duotone" />}
+            {claimed ? "Claimed" : "Claim +30 pts"}
           </button>
         )}
       </div>

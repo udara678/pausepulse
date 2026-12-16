@@ -1,29 +1,30 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  Sliders,
+  SlidersHorizontal,
   Palette,
   Sun,
-  Moon,
+  MoonStars,
   Laptop,
-  Clock,
+  Timer,
   Coffee,
-  Utensils,
-  Droplets,
-  Volume2,
-  VolumeX,
+  ForkKnife,
+  Drop,
+  SpeakerHigh,
   Play,
-  RotateCcw,
-  ShieldAlert,
+  ArrowCounterClockwise,
+  ShieldWarning,
   CheckCircle,
-  Activity,
+  Pulse,
   Heart,
-  ExternalLink,
-  Sparkles,
-  Upload,
-  Music,
-  Trash2,
-} from 'lucide-react';
+  ArrowSquareOut,
+  Sparkle,
+  UploadSimple,
+  MusicNotes,
+  Trash,
+  ArrowUpRight,
+} from '@phosphor-icons/react';
 import { Settings, AppTheme, SoundTone } from '../types';
+import { IconBadge } from './ui/IconBadge';
 import { ToggleSwitch } from './common/ToggleSwitch';
 import { soundEngine } from '../utils/audio';
 import { BackgroundColorMixer, SUITABLE_COLOR_PRESETS, getOrbColorPreview } from './BackgroundColorMixer';
@@ -155,15 +156,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── Page Header ── */}
       <div className="flex items-center justify-between glass-panel p-4 rounded-3xl border border-[var(--border)] shadow-md">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-2xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 text-[var(--accent)] flex items-center justify-center shadow-xs">
-            <Sliders className="w-5 h-5" />
-          </div>
+          <IconBadge icon={SlidersHorizontal} tone="accent" size="md" />
           <div>
             <h1 className="text-lg font-black tracking-tight text-[var(--text)] flex items-center gap-2">
               Settings
               {savedFeedback && (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1 animate-in fade-in">
-                  <CheckCircle className="w-3 h-3" /> Saved
+                  <CheckCircle size={13} weight="duotone" /> Saved
                 </span>
               )}
             </h1>
@@ -179,7 +178,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           className="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1.5 cursor-pointer"
           title="Reset all settings to default"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <ArrowCounterClockwise size={14} weight="bold" />
           <span className="hidden sm:inline">Reset Defaults</span>
         </button>
       </div>
@@ -187,9 +186,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 1: TIMER & BREAKS ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-xl bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shadow-xs">
-            <Clock className="w-4 h-4" />
-          </div>
+          <IconBadge icon={Timer} tone="indigo" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">Timers & Breaks</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
@@ -203,7 +200,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-indigo-600 dark:text-indigo-400" /> Focus Session
+                <Timer size={15} weight="duotone" className="text-indigo-600 dark:text-indigo-400" /> Focus Session
               </span>
               <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
                 {settings.breakIntervalMins}m
@@ -231,7 +228,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <Coffee className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" /> Rest Break
+                <Coffee size={15} weight="duotone" className="text-emerald-600 dark:text-emerald-400" /> Rest Break
               </span>
               <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
                 {settings.breakDurationMins}m
@@ -259,7 +256,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <Utensils className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400" /> Lunch Meal
+                <ForkKnife size={15} weight="duotone" className="text-amber-600 dark:text-amber-400" /> Lunch Meal
               </span>
               <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">
                 {settings.lunchBreakMins}m
@@ -315,9 +312,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center space-x-2.5">
-            <div className="w-7 h-7 rounded-xl bg-cyan-500/15 text-cyan-600 dark:text-cyan-400 flex items-center justify-center shadow-xs">
-              <Droplets className="w-4 h-4" />
-            </div>
+            <IconBadge icon={Drop} tone="cyan" size="xs" />
             <div>
               <h2 className="text-sm font-black text-[var(--text)]">Daily Water Goal</h2>
               <p className="text-[11px] text-[var(--text-muted)]">
@@ -390,9 +385,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 3: NOTIFICATIONS & SOUND ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-xl bg-purple-500/15 text-purple-600 dark:text-purple-400 flex items-center justify-center shadow-xs">
-            <Volume2 className="w-4 h-4" />
-          </div>
+          <IconBadge icon={SpeakerHigh} tone="violet" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">Sounds & Alerts</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
@@ -448,7 +441,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 <option value="splash">Gentle Splash</option>
                 <option value="digital">Crisp Digital Beep</option>
                 {settings.customSoundUrl && (
-                  <option value="custom">🎵 {settings.customSoundName || 'Custom Audio'}</option>
+                  <option value="custom">Custom: {settings.customSoundName || 'Audio File'}</option>
                 )}
               </select>
 
@@ -458,7 +451,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 className="px-3 py-1.5 rounded-xl bg-[var(--accent)]/20 hover:bg-[var(--accent)]/30 border border-[var(--accent)]/40 text-[var(--accent)] text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
                 title="Test selected alert tone"
               >
-                <Play className="w-3 h-3 fill-current" />
+                <Play size={13} weight="fill" />
                 <span>Test</span>
               </button>
             </div>
@@ -479,13 +472,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                   onClick={() => fileInputRef.current?.click()}
                   className="w-full py-2.5 px-3 rounded-xl border border-dashed border-[var(--border)] hover:border-[var(--accent)] bg-[var(--surface-2)]/70 hover:bg-[var(--surface-2)] text-[var(--text)] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs"
                 >
-                  <Upload className="w-3.5 h-3.5 text-[var(--accent)]" />
+                  <UploadSimple size={15} weight="duotone" className="text-[var(--accent)]" />
                   <span>Upload Alert Audio from Device</span>
                 </button>
               ) : (
                 <div className="flex items-center justify-between p-2 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/30">
                   <div className="flex items-center gap-2 overflow-hidden">
-                    <Music className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
+                    <MusicNotes size={15} weight="duotone" className="text-[var(--accent)] shrink-0" />
                     <span className="text-[11px] font-bold text-[var(--text)] truncate">
                       {settings.customSoundName || 'Custom Audio'}
                     </span>
@@ -504,7 +497,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                       className="p-1 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer"
                       title="Remove custom audio"
                     >
-                      <Trash2 className="w-3 h-3" />
+                      <Trash size={14} weight="duotone" />
                     </button>
                   </div>
                 </div>
@@ -522,9 +515,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 4: THEME & COLORS ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-xl bg-purple-500/15 text-[var(--accent)] flex items-center justify-center shadow-xs">
-            <Palette className="w-4 h-4" />
-          </div>
+          <IconBadge icon={Palette} tone="accent" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">Theme & Colors</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
@@ -546,15 +537,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             }`}
           >
             <div className="flex items-center space-x-2.5">
-              <div className="w-7 h-7 rounded-xl bg-purple-500/20 border border-purple-500/30 flex items-center justify-center text-purple-600 dark:text-purple-300 shrink-0">
-                <Moon className="w-3.5 h-3.5" />
-              </div>
+              <IconBadge icon={MoonStars} tone="violet" size="xs" />
               <div>
                 <div className="text-xs font-bold text-[var(--text)]">Dark</div>
                 <div className="text-[10px] text-[var(--text-muted)]">Easy on eyes</div>
               </div>
             </div>
-            {settings.theme === 'dark' && <CheckCircle className="w-4 h-4 text-[var(--accent)] shrink-0" />}
+            {settings.theme === 'dark' && <CheckCircle size={17} weight="duotone" className="text-[var(--accent)] shrink-0" />}
           </button>
 
           {/* Light Mode */}
@@ -568,15 +557,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             }`}
           >
             <div className="flex items-center space-x-2.5">
-              <div className="w-7 h-7 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-600 dark:text-amber-400 shrink-0">
-                <Sun className="w-3.5 h-3.5" />
-              </div>
+              <IconBadge icon={Sun} tone="amber" size="xs" />
               <div>
                 <div className="text-xs font-bold text-[var(--text)]">Light</div>
                 <div className="text-[10px] text-[var(--text-muted)]">Daylight mode</div>
               </div>
             </div>
-            {settings.theme === 'light' && <CheckCircle className="w-4 h-4 text-[var(--accent)] shrink-0" />}
+            {settings.theme === 'light' && <CheckCircle size={17} weight="duotone" className="text-[var(--accent)] shrink-0" />}
           </button>
 
           {/* System Mode */}
@@ -590,15 +577,13 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             }`}
           >
             <div className="flex items-center space-x-2.5">
-              <div className="w-7 h-7 rounded-xl bg-cyan-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-600 dark:text-cyan-400 shrink-0">
-                <Laptop className="w-3.5 h-3.5" />
-              </div>
+              <IconBadge icon={Laptop} tone="cyan" size="xs" />
               <div>
                 <div className="text-xs font-bold text-[var(--text)]">System</div>
                 <div className="text-[10px] text-[var(--text-muted)]">Match OS theme</div>
               </div>
             </div>
-            {settings.theme === 'system' && <CheckCircle className="w-4 h-4 text-[var(--accent)] shrink-0" />}
+            {settings.theme === 'system' && <CheckCircle size={17} weight="duotone" className="text-[var(--accent)] shrink-0" />}
           </button>
         </div>
 
@@ -617,8 +602,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 onClick={onOpenOrbMixer}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/10 transition-colors cursor-pointer shrink-0"
               >
-                <Sparkles className="w-3.5 h-3.5" />
-                <span>Open Full View ↗</span>
+                <Palette size={14} weight="duotone" />
+                <span>Open Full View</span>
+                <ArrowUpRight size={12} weight="bold" />
               </button>
             )}
           </div>
@@ -636,7 +622,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         {/* Reduce Motion Toggle */}
         <div className="flex items-center justify-between p-3 rounded-2xl glass-pill border border-[var(--border)]">
           <div className="flex items-center space-x-2.5">
-            <Activity className="w-4 h-4 text-[var(--accent)]" />
+            <Pulse size={17} weight="duotone" className="text-[var(--accent)]" />
             <div>
               <div className="text-xs font-bold text-[var(--text)]">Reduce animations</div>
               <div className="text-[10px] text-[var(--text-muted)]">
@@ -655,9 +641,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 5: BREAK RULES & SUPPORT ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-400 flex items-center justify-center shadow-xs">
-            <ShieldAlert className="w-4 h-4" />
-          </div>
+          <IconBadge icon={ShieldWarning} tone="rose" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">Break Rules & Support</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
@@ -686,7 +670,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <Heart className="w-3.5 h-3.5 text-rose-600 dark:text-rose-400" />
+                <Heart size={15} weight="duotone" className="text-rose-600 dark:text-rose-400" />
                 Company Support Link
               </div>
               <div className="text-[10px] text-[var(--text-muted)]">
@@ -703,7 +687,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 className="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-400 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0"
               >
                 <span>Open Link</span>
-                <ExternalLink className="w-3 h-3" />
+                <ArrowSquareOut size={13} weight="bold" />
               </a>
             )}
           </div>
@@ -713,9 +697,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 6: ABOUT ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-xl bg-purple-500/15 text-[var(--accent)] flex items-center justify-center">
-            <Sparkles className="w-4 h-4" />
-          </div>
+          <IconBadge icon={Sparkle} tone="accent" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">About PausePulse</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
