@@ -21,8 +21,23 @@ export interface EntitlementPayload {
  */
 export function normalizePlan(rawPlan?: string | null): NormalizedPlan {
   const value = (rawPlan || '').trim().toLowerCase();
-  if (value === 'team' || value === 'enterprise') return 'team';
-  if (value === 'pro' || value === 'monthly' || value === 'yearly') return 'pro';
+  if (
+    value === 'team' ||
+    value === 'team_monthly' ||
+    value === 'team_yearly' ||
+    value === 'enterprise'
+  ) {
+    return 'team';
+  }
+  if (
+    value === 'pro' ||
+    value === 'monthly' ||
+    value === 'yearly' ||
+    value === 'pro_monthly' ||
+    value === 'pro_yearly'
+  ) {
+    return 'pro';
+  }
   return 'trial';
 }
 
@@ -55,6 +70,8 @@ function loadPrivateSigningKey(): crypto.KeyObject {
 }
 
 let cachedPrivateKey: crypto.KeyObject | null = null;
+let cachedPublicKey: crypto.KeyObject | null = null;
+
 function getPrivateSigningKey(): crypto.KeyObject {
   if (!cachedPrivateKey) {
     cachedPrivateKey = loadPrivateSigningKey();
@@ -62,9 +79,52 @@ function getPrivateSigningKey(): crypto.KeyObject {
   return cachedPrivateKey;
 }
 
+function getPublicSigningKey(): crypto.KeyObject {
+  if (!cachedPublicKey) {
+    cachedPublicKey = crypto.createPublicKey(getPrivateSigningKey());
+  }
+  return cachedPublicKey;
+}
+
 function toBase64Url(input: Buffer | string): string {
   const buf = Buffer.isBuffer(input) ? input : Buffer.from(input, 'utf8');
   return buf.toString('base64').replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/g, '');
+}
+
+function fromBase64Url(input: string): Buffer {
+  const padded = input.replace(/-/g, '+').replace(/_/g, '/') + '='.repeat((4 - (input.length % 4)) % 4);
+  return Buffer.from(padded, 'base64');
+}
+
+/**
+ * Verifies an EdDSA (Ed25519) entitlement token issued by this backend.
+ */
+export function verifyEntitlementToken(token: string): EntitlementPayload | null {
+  if (!token || typeof token !== 'string') return null;
+  const parts = token.split('.');
+  if (parts.length !== 3) return null;
+  const [headerB64, payloadB64, sigB64] = parts;
+
+  try {
+    const header = JSON.parse(fromBase64Url(headerB64).toString('utf8'));
+    if (header?.alg !== 'EdDSA') return null;
+
+    const signingInput = Buffer.from(`${headerB64}.${payloadB64}`, 'utf8');
+    const signature = fromBase64Url(sigB64);
+    if (!crypto.verify(null, signingInput, getPublicSigningKey(), signature)) {
+      return null;
+    }
+
+    const payload = JSON.parse(fromBase64Url(payloadB64).toString('utf8')) as EntitlementPayload;
+    const nowSec = Math.floor(Date.now() / 1000);
+    if (!payload || typeof payload.sub !== 'string' || typeof payload.deviceId !== 'string') return null;
+    if (typeof payload.exp !== 'number' || payload.exp <= nowSec) return null;
+    if (typeof payload.licenseExpiresAt === 'number' && payload.licenseExpiresAt <= nowSec) return null;
+
+    return payload;
+  } catch {
+    return null;
+  }
 }
 
 const OFFLINE_GRACE_SECONDS = 72 * 60 * 60; // 72-hour short-lived signed offline grace window

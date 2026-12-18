@@ -63,7 +63,7 @@ router.post(
 
       // Enforce per-license device / seat limit
       const existingActivation = license.activations.find((a) => a.deviceId === deviceId);
-      const maxDevices = Math.max(1, license.maxDevices || (normalizePlan(license.plan) === 'team' ? 25 : 3));
+      const maxDevices = Math.max(1, license.maxDevices || (normalizePlan(license.plan) === 'team' ? 5 : 3));
 
       if (!existingActivation && license.activations.length >= maxDevices) {
         res.status(403).json({

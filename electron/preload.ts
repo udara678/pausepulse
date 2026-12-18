@@ -14,11 +14,25 @@ contextBridge.exposeInMainWorld('electronAPI', {
     ipcRenderer.on('idle-state-changed', listener);
     return () => ipcRenderer.removeListener('idle-state-changed', listener);
   },
-  // Verified license & billing IPC (executed in Electron main process)
+  // Verified license, per-seat billing & multi-PC team sync IPC (Electron main process)
   getEntitlement: () => ipcRenderer.invoke('entitlement:get'),
   refreshEntitlement: () => ipcRenderer.invoke('entitlement:refresh'),
   activateLicense: (key: string) => ipcRenderer.invoke('entitlement:activate', key),
   deactivateLicense: () => ipcRenderer.invoke('entitlement:deactivate'),
-  startCheckout: (plan: 'monthly' | 'yearly' | 'team') =>
-    ipcRenderer.invoke('entitlement:checkout', plan),
+  startCheckout: (plan: string, seats?: number) =>
+    ipcRenderer.invoke('entitlement:checkout', { plan, seats }),
+  getTeamConfig: () => ipcRenderer.invoke('team:config'),
+  syncTeamMetrics: (payload: {
+    date: string;
+    activeMinutes: number;
+    breaksCompleted: number;
+    waterIntakeMl: number;
+    pointsEarned: number;
+  }) => ipcRenderer.invoke('team:sync', payload),
+  setupTeamWorkspace: (payload: {
+    companyName: string;
+    adminName: string;
+    email: string;
+    password: string;
+  }) => ipcRenderer.invoke('team:setup-workspace', payload),
 });

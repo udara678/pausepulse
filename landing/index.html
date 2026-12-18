@@ -761,7 +761,7 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
       <!-- Section header -->
-      <div class="text-center mb-16">
+      <div class="text-center mb-10">
         <div class="section-eyebrow justify-center">
           <span class="badge">Pricing</span>
         </div>
@@ -772,10 +772,24 @@
         <p class="text-slate-400 text-lg max-w-xl mx-auto">
           Start free, upgrade when you're ready. No hidden fees, cancel anytime.
         </p>
+
+        <!-- Billing Cycle Toggle -->
+        <div class="mt-8 inline-flex items-center p-1 rounded-2xl glass" style="border: 1px solid rgba(255,255,255,0.1);">
+          <button type="button" id="billing-monthly-btn"
+                  class="px-5 py-2 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition-all duration-200">
+            Monthly
+          </button>
+          <button type="button" id="billing-yearly-btn"
+                  class="px-5 py-2 rounded-xl text-sm font-bold text-white transition-all duration-200 inline-flex items-center gap-2"
+                  style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+            Yearly
+            <span class="text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">Save 35%</span>
+          </button>
+        </div>
       </div>
 
       <!-- Pricing cards -->
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-5xl mx-auto items-stretch">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-6xl mx-auto items-stretch">
 
         <!-- Free Trial -->
         <div class="pricing-card glass rounded-2xl p-8 flex flex-col" style="border: 1px solid rgba(255,255,255,0.07);">
@@ -784,17 +798,17 @@
             <div class="flex items-end gap-2 mb-1">
               <span class="text-5xl font-black text-white">$0</span>
             </div>
-            <div class="text-slate-500 text-sm">7 days, no credit card required</div>
+            <div class="text-slate-500 text-sm">Core wellness tools, no credit card needed</div>
           </div>
 
           <ul class="check-list text-sm text-slate-300 mb-8 flex-1 space-y-2">
-            <li>Smart Focus Timer</li>
+            <li>Smart Focus &amp; Break Timer</li>
             <li>Hydration Tracker</li>
-            <li>Basic Mood Check-in</li>
-            <li>Guided Breathing</li>
-            <li>3 achievements unlocked</li>
-            <li class="!text-slate-500"><span class="!text-slate-600">✗</span>&nbsp; HR Dashboard</li>
-            <li class="!text-slate-500"><span class="!text-slate-600">✗</span>&nbsp; Priority Support</li>
+            <li>Calendar &amp; Daily Notes</li>
+            <li>3 Mood Check-ins + Breathing</li>
+            <li>3D Energy Orb &amp; Color Mixer</li>
+            <li class="!text-slate-500"><span class="!text-slate-600">✗</span>&nbsp; All 9 Moods &amp; 7-Day Stats</li>
+            <li class="!text-slate-500"><span class="!text-slate-600">✗</span>&nbsp; Team Multi-PC Sync</li>
           </ul>
 
           <a href="#download"
@@ -803,75 +817,96 @@
           </a>
         </div>
 
-        <!-- Pro Monthly -->
-        <div class="pricing-card glass rounded-2xl p-8 flex flex-col" style="border: 1px solid rgba(255,255,255,0.07);">
-          <div class="mb-6">
-            <div class="text-sm font-semibold text-slate-400 uppercase tracking-wider mb-2">Pro Monthly</div>
-            <div class="flex items-end gap-2 mb-1">
-              <span class="text-5xl font-black text-white">$4</span>
-              <span class="text-2xl font-bold text-slate-400 mb-1">.99</span>
-              <span class="text-slate-500 text-sm mb-2">/mo</span>
-            </div>
-            <div class="text-slate-500 text-sm">Billed monthly, cancel anytime</div>
+        <!-- Pro Personal — Featured -->
+        <div class="pricing-card pricing-featured rounded-2xl p-8 flex flex-col relative"
+             style="background: linear-gradient(145deg, rgba(99,102,241,0.14) 0%, rgba(34,211,238,0.06) 100%);">
+
+          <!-- Popular badge -->
+          <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
+            <span id="pro-badge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-lg"
+                  style="background: linear-gradient(135deg, #6366f1, #22d3ee);">
+              Best Value · Save 35%
+            </span>
           </div>
 
-          <ul class="check-list text-sm text-slate-300 mb-8 flex-1 space-y-2">
+          <div class="mb-6 mt-2">
+            <div class="text-sm font-semibold text-indigo-300 uppercase tracking-wider mb-2">Pro Personal</div>
+            <div class="flex items-end gap-1.5 mb-1">
+              <span id="pro-price-main" class="text-5xl font-black text-white">$39</span>
+              <span id="pro-price-unit" class="text-slate-400 text-sm mb-2">/year</span>
+            </div>
+            <div id="pro-price-sub" class="flex items-center gap-2 min-h-[22px]">
+              <span class="line-through text-slate-500 text-sm">$59.88/yr</span>
+              <span class="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">$3.25/mo · Save 35%</span>
+            </div>
+          </div>
+
+          <ul class="check-list text-sm text-slate-200 mb-8 flex-1 space-y-2">
             <li>Everything in Free Trial</li>
             <li>All 9 Mood Check-ins</li>
             <li>Bubble Pop Relax Game</li>
             <li>All 4 reward levels</li>
             <li>7-day progress charts</li>
-            <li>Up to 3 personal devices</li>
-            <li class="!text-slate-500"><span class="!text-slate-600">✗</span>&nbsp; Team &amp; HR Portal</li>
+            <li>Up to 3 personal PCs</li>
+            <li class="!text-slate-500"><span class="!text-slate-600">✗</span>&nbsp; Team HR Portal &amp; Sync</li>
           </ul>
 
-          <a href="#download" data-paddle-plan="pro_monthly"
-             class="w-full text-center py-3.5 rounded-xl text-sm font-bold text-white bg-slate-700/60 hover:bg-slate-600/60 border border-white/10 hover:border-white/20 transition-all duration-200">
-            Buy Monthly
+          <a href="#download" id="pro-cta-btn" data-paddle-plan="pro_yearly"
+             class="btn-glow w-full text-center py-3.5 rounded-xl text-sm font-bold text-white transition-all duration-200 shadow-xl"
+             style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
+            Get Pro Yearly — $39/yr
           </a>
+
+          <p class="text-xs text-center text-slate-400 mt-3">Up to 3 personal devices · Cancel anytime</p>
         </div>
 
-        <!-- Pro Yearly — Featured -->
-        <div class="pricing-card pricing-featured rounded-2xl p-8 flex flex-col relative"
-             style="background: linear-gradient(145deg, rgba(99,102,241,0.12) 0%, rgba(34,211,238,0.06) 100%);">
-
-          <!-- Popular badge -->
-          <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
-            <span class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-lg"
-                  style="background: linear-gradient(135deg, #6366f1, #22d3ee);">
-              ✨ Best Value
-            </span>
+        <!-- Team Plan (Per-Seat, Min 5 Seats) -->
+        <div class="pricing-card glass rounded-2xl p-8 flex flex-col relative" style="border: 1px solid rgba(34,211,238,0.32);">
+          <div class="mb-5">
+            <div class="text-sm font-semibold text-cyan-300 uppercase tracking-wider mb-2">Team &amp; Multi-PC</div>
+            <div class="flex items-end gap-1.5 mb-1">
+              <span id="team-price-main" class="text-5xl font-black text-white">$30</span>
+              <span id="team-price-unit" class="text-slate-400 text-sm mb-2">/seat/yr</span>
+            </div>
+            <div id="team-price-sub" class="text-xs font-semibold text-cyan-300">
+              $2.50/seat/mo · Save 17% · Min 5 seats
+            </div>
           </div>
 
-          <div class="mb-6 mt-2">
-            <div class="text-sm font-semibold text-indigo-300 uppercase tracking-wider mb-2">Pro Yearly &amp; Team</div>
-            <div class="flex items-end gap-2 mb-1">
-              <span class="text-5xl font-black text-white">$39</span>
-              <span class="text-slate-500 text-sm mb-2">/year</span>
+          <!-- Interactive Team Seat Stepper -->
+          <div class="mb-6 p-3.5 rounded-xl" style="background: rgba(15,23,42,0.55); border: 1px solid rgba(34,211,238,0.22);">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-bold text-slate-300">Team PCs / Seats</span>
+              <div class="inline-flex items-center gap-2">
+                <button type="button" id="seats-minus-btn" aria-label="Decrease seats"
+                        class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center transition-colors">−</button>
+                <span id="team-seats-count" class="w-8 text-center text-sm font-black text-white">5</span>
+                <button type="button" id="seats-plus-btn" aria-label="Increase seats"
+                        class="w-7 h-7 rounded-lg bg-white/10 hover:bg-white/20 text-white font-bold text-sm flex items-center justify-center transition-colors">+</button>
+              </div>
             </div>
-            <div class="flex items-center gap-2">
-              <span class="line-through text-slate-600 text-sm">$59.88/yr</span>
-              <span class="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">Save 35%</span>
+            <div class="flex items-center justify-between text-xs pt-2 border-t border-white/10">
+              <span class="text-slate-400">Total billed</span>
+              <span id="team-total-label" class="font-extrabold text-cyan-300">$150 / year</span>
             </div>
           </div>
 
           <ul class="check-list text-sm text-slate-200 mb-8 flex-1 space-y-2">
-            <li>Everything in Pro Monthly</li>
-            <li>Team &amp; Rewards Portal</li>
-            <li>Anonymized team wellness metrics</li>
-            <li>Priority email support</li>
-            <li>Early access to new features</li>
-            <li>Up to 25 team seats</li>
-            <li>CSV wellness report exports</li>
+            <li>Everything in Pro Personal</li>
+            <li>Real Multi-PC anonymized sync</li>
+            <li>Live Company Rewards catalog</li>
+            <li>Connected PC Seat Manager</li>
+            <li>HR Team Portal &amp; CSV exports</li>
+            <li>1 paid seat = 1 connected PC</li>
           </ul>
 
-          <a href="#download" data-paddle-plan="team_yearly"
-             class="btn-glow w-full text-center py-3.5 rounded-xl text-sm font-bold text-white transition-all duration-200 shadow-xl"
-             style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
-            Buy Yearly — Best Value
+          <a href="#download" id="team-cta-btn" data-paddle-plan="team_yearly" data-seats="5"
+             class="w-full text-center py-3.5 rounded-xl text-sm font-bold text-slate-950 transition-all duration-200 shadow-lg hover:brightness-110"
+             style="background: linear-gradient(135deg, #22d3ee 0%, #38bdf8 100%);">
+            Start Team (5 seats — $150/yr)
           </a>
 
-          <p class="text-xs text-center text-slate-400 mt-3">Secure payment via Paddle · Cancel anytime</p>
+          <p class="text-xs text-center text-slate-400 mt-3">Secure checkout via Paddle · Minimum 5 seats</p>
         </div>
 
       </div>
@@ -1064,7 +1099,7 @@
     </div>
   </footer>
 
-  <!-- Scroll-based navbar enhancement -->
+  <!-- Scroll-based navbar & interactive pricing -->
   <script>
     const navbar = document.getElementById('navbar');
     window.addEventListener('scroll', () => {
@@ -1076,6 +1111,81 @@
         navbar.style.borderBottomColor = 'rgba(255,255,255,0.06)';
       }
     });
+
+    // Interactive Monthly/Yearly toggle & Per-Seat Team Calculator (min 5 seats)
+    let billingCycle = 'yearly';
+    let teamSeats = 5;
+
+    const monthlyBtn = document.getElementById('billing-monthly-btn');
+    const yearlyBtn = document.getElementById('billing-yearly-btn');
+    const proBadge = document.getElementById('pro-badge');
+    const proPriceMain = document.getElementById('pro-price-main');
+    const proPriceUnit = document.getElementById('pro-price-unit');
+    const proPriceSub = document.getElementById('pro-price-sub');
+    const proCtaBtn = document.getElementById('pro-cta-btn');
+    const teamPriceMain = document.getElementById('team-price-main');
+    const teamPriceUnit = document.getElementById('team-price-unit');
+    const teamPriceSub = document.getElementById('team-price-sub');
+    const teamSeatsCount = document.getElementById('team-seats-count');
+    const teamTotalLabel = document.getElementById('team-total-label');
+    const teamCtaBtn = document.getElementById('team-cta-btn');
+    const seatsMinusBtn = document.getElementById('seats-minus-btn');
+    const seatsPlusBtn = document.getElementById('seats-plus-btn');
+
+    function renderPricing() {
+      const isYearly = billingCycle === 'yearly';
+
+      if (monthlyBtn && yearlyBtn) {
+        monthlyBtn.style.background = isYearly ? 'transparent' : 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)';
+        monthlyBtn.className = 'px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 ' + (isYearly ? 'text-slate-400 hover:text-white' : 'text-white');
+        yearlyBtn.style.background = isYearly ? 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)' : 'transparent';
+        yearlyBtn.className = 'px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 inline-flex items-center gap-2 ' + (isYearly ? 'text-white' : 'text-slate-400 hover:text-white');
+      }
+
+      if (proPriceMain && proPriceUnit && proPriceSub && proCtaBtn && proBadge) {
+        if (isYearly) {
+          proBadge.textContent = 'Best Value · Save 35%';
+          proPriceMain.textContent = '$39';
+          proPriceUnit.textContent = '/year';
+          proPriceSub.innerHTML = '<span class="line-through text-slate-500 text-sm">$59.88/yr</span><span class="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">$3.25/mo · Save 35%</span>';
+          proCtaBtn.textContent = 'Get Pro Yearly — $39/yr';
+          proCtaBtn.setAttribute('data-paddle-plan', 'pro_yearly');
+        } else {
+          proBadge.textContent = 'Flexible Monthly';
+          proPriceMain.textContent = '$4.99';
+          proPriceUnit.textContent = '/month';
+          proPriceSub.innerHTML = '<span class="text-slate-400 text-xs">Billed monthly · Switch to yearly anytime</span>';
+          proCtaBtn.textContent = 'Get Pro Monthly — $4.99/mo';
+          proCtaBtn.setAttribute('data-paddle-plan', 'pro_monthly');
+        }
+      }
+
+      const total = isYearly ? teamSeats * 30 : teamSeats * 3;
+      if (teamPriceMain && teamPriceUnit && teamPriceSub && teamSeatsCount && teamTotalLabel && teamCtaBtn) {
+        teamPriceMain.textContent = isYearly ? '$30' : '$3';
+        teamPriceUnit.textContent = isYearly ? '/seat/yr' : '/seat/mo';
+        teamPriceSub.textContent = isYearly
+          ? '$2.50/seat/mo · Save 17% · Min 5 seats'
+          : 'Flexible monthly seat billing · Min 5 seats';
+        teamSeatsCount.textContent = String(teamSeats);
+        teamTotalLabel.textContent = isYearly ? `$${total} / year` : `$${total} / month`;
+        teamCtaBtn.textContent = isYearly
+          ? `Start Team (${teamSeats} seats — $${total}/yr)`
+          : `Start Team (${teamSeats} seats — $${total}/mo)`;
+        teamCtaBtn.setAttribute('data-paddle-plan', isYearly ? 'team_yearly' : 'team_monthly');
+        teamCtaBtn.setAttribute('data-seats', String(teamSeats));
+      }
+      if (seatsMinusBtn) {
+        seatsMinusBtn.disabled = teamSeats <= 5;
+        seatsMinusBtn.style.opacity = teamSeats <= 5 ? '0.4' : '1';
+      }
+    }
+
+    monthlyBtn?.addEventListener('click', () => { billingCycle = 'monthly'; renderPricing(); });
+    yearlyBtn?.addEventListener('click', () => { billingCycle = 'yearly'; renderPricing(); });
+    seatsMinusBtn?.addEventListener('click', () => { teamSeats = Math.max(5, teamSeats - 1); renderPricing(); });
+    seatsPlusBtn?.addEventListener('click', () => { teamSeats = Math.min(500, teamSeats + 1); renderPricing(); });
+    renderPricing();
   </script>
 
 </body>

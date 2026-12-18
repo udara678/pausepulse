@@ -10,6 +10,7 @@ import hrRoutes from './routes/hr';
 import billingRoutes from './routes/billing';
 import stripeRoutes from './routes/stripe';
 import licenseRoutes from './routes/license';
+import teamRoutes from './routes/team';
 import { globalLimiter } from './middleware/rateLimiter';
 
 const app = express();
@@ -56,7 +57,7 @@ app.use(
       }
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'stripe-signature', 'x-signature'],
+    allowedHeaders: ['Content-Type', 'Authorization', 'stripe-signature', 'x-signature', 'x-entitlement-token'],
     credentials: true,
     maxAge: 86400, // 24 hours preflight cache
   })
@@ -85,6 +86,7 @@ app.use('/api/v1/leaderboard', leaderboardRoutes);
 app.use('/api/v1/hr', hrRoutes);
 app.use('/api/v1/billing', billingRoutes);
 app.use('/api/v1/license', licenseRoutes);
+app.use('/api/v1/team', teamRoutes);
 app.use('/api/stripe', stripeRoutes);
 
 // Health check endpoint (anonymized, no server internal environment dumped)

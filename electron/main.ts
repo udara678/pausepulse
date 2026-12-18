@@ -6,6 +6,12 @@ import {
   activateLicenseKey,
   deactivateCurrentLicense,
   startStripeCheckout,
+  fetchTeamConfig,
+  syncTeamDailyMetrics,
+  setupTeamWorkspace,
+  CheckoutPlanId,
+  TeamSyncPayload,
+  SetupWorkspacePayload,
 } from './entitlement';
 
 let mainWindow: BrowserWindow | null = null;
@@ -249,14 +255,20 @@ app.whenReady().then(() => {
     return true;
   });
 
-  // Hardened main-process license & entitlement IPC (Ed25519 verified + safeStorage encrypted)
+  // Hardened main-process license, billing & multi-PC team sync IPC
   ipcMain.handle('entitlement:get', () => getVerifiedEntitlement(false));
   ipcMain.handle('entitlement:refresh', () => getVerifiedEntitlement(true));
   ipcMain.handle('entitlement:activate', (_event, key: string) => activateLicenseKey(key));
   ipcMain.handle('entitlement:deactivate', () => deactivateCurrentLicense());
-  ipcMain.handle('entitlement:checkout', (_event, plan: 'monthly' | 'yearly' | 'team') =>
-    startStripeCheckout(plan)
-  );
+  ipcMain.handle('entitlement:checkout', (_event, payload: { plan: CheckoutPlanId; seats?: number } | CheckoutPlanId) => {
+    if (typeof payload === 'string') {
+      return startStripeCheckout(payload);
+    }
+    return startStripeCheckout(payload.plan, payload.seats);
+  });
+  ipcMain.handle('team:config', () => fetchTeamConfig());
+  ipcMain.handle('team:sync', (_event, payload: TeamSyncPayload) => syncTeamDailyMetrics(payload));
+  ipcMain.handle('team:setup-workspace', (_event, payload: SetupWorkspacePayload) => setupTeamWorkspace(payload));
 
   ipcMain.on('window-minimize', () => mainWindow?.minimize());
   ipcMain.on('window-maximize', () => {

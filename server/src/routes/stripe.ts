@@ -31,18 +31,23 @@ router.post(
   validateBody(CreateCheckoutDTOSchema),
   async (req, res): Promise<void> => {
     try {
-      const { plan } = req.body;
+      const { plan, seats } = req.body as { plan: string; seats?: number };
 
       if (!stripe) {
         res.status(503).json({ error: 'Stripe integration is not configured on this server.' });
         return;
       }
 
+      const isTeamPlan = plan === 'team' || plan === 'team_monthly' || plan === 'team_yearly';
+      const quantity = isTeamPlan ? Math.max(5, Math.min(500, seats ?? 5)) : 1;
+
       const priceId =
-        plan === 'yearly'
+        plan === 'team_monthly'
+          ? env.STRIPE_PRICE_ID_TEAM_MONTHLY || env.STRIPE_PRICE_ID_TEAM
+          : plan === 'team_yearly' || plan === 'team'
+          ? env.STRIPE_PRICE_ID_TEAM_YEARLY || env.STRIPE_PRICE_ID_TEAM
+          : plan === 'pro_yearly' || plan === 'yearly'
           ? env.STRIPE_PRICE_ID_YEARLY
-          : plan === 'team'
-          ? env.STRIPE_PRICE_ID_TEAM
           : env.STRIPE_PRICE_ID_MONTHLY;
 
       if (!priceId) {
@@ -52,12 +57,12 @@ router.post(
 
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
-        line_items: [{ price: priceId, quantity: 1 }],
+        line_items: [{ price: priceId, quantity }],
         success_url: `${env.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${env.FRONTEND_URL}/#pricing`,
-        metadata: { plan },
+        metadata: { plan, seats: String(quantity) },
         subscription_data: {
-          metadata: { plan },
+          metadata: { plan, seats: String(quantity) },
         },
       });
 
@@ -118,8 +123,13 @@ router.post('/webhook', async (req, res): Promise<void> => {
       }
 
       const licenseKey = `PP-${uuidv4().toUpperCase().replace(/-/g, '').substring(0, 16)}`;
-      const durationDays = plan === 'yearly' || plan === 'team' ? 367 : 32; // +2 day renewal buffer
-      const maxDevices = plan === 'team' ? 25 : 3;
+      const isYearly = plan === 'yearly' || plan === 'pro_yearly' || plan === 'team' || plan === 'team_yearly';
+      const isTeam = plan === 'team' || plan === 'team_monthly' || plan === 'team_yearly';
+      const durationDays = isYearly ? 367 : 32; // +2 day renewal buffer
+      const parsedSeats = parseInt(session.metadata?.seats || '', 10);
+      const maxDevices = isTeam
+        ? Math.max(5, Math.min(500, Number.isFinite(parsedSeats) ? parsedSeats : 5))
+        : 3;
 
       await prisma.licenseKey.create({
         data: {
@@ -197,20 +207,44 @@ router.post('/webhook', async (req, res): Promise<void> => {
       const sub = event.data.object as Stripe.Subscription;
       const status = sub.status;
       const currentPeriodEnd = (sub as any).current_period_end;
+      const subQuantity = sub.items?.data?.[0]?.quantity;
 
       if (status === 'canceled' || status === 'unpaid') {
         await prisma.licenseKey.updateMany({
           where: { stripeSubscriptionId: sub.id },
           data: { revokedAt: new Date(), expiresAt: new Date() },
         });
-      } else if (status === 'active' && typeof currentPeriodEnd === 'number') {
+      } else if (status === 'active') {
+        const linkedLicense = await prisma.licenseKey.findFirst({
+          where: { stripeSubscriptionId: sub.id },
+          select: { id: true, plan: true },
+        });
+        const isTeam =
+          linkedLicense?.plan === 'team' ||
+          linkedLicense?.plan === 'team_monthly' ||
+          linkedLicense?.plan === 'team_yearly';
+        const updatedSeats =
+          isTeam && typeof subQuantity === 'number' && subQuantity >= 5
+            ? Math.min(500, subQuantity)
+            : undefined;
+
         await prisma.licenseKey.updateMany({
           where: { stripeSubscriptionId: sub.id },
           data: {
             revokedAt: null,
-            expiresAt: new Date((currentPeriodEnd + 2 * 24 * 60 * 60) * 1000),
+            ...(typeof currentPeriodEnd === 'number'
+              ? { expiresAt: new Date((currentPeriodEnd + 2 * 24 * 60 * 60) * 1000) }
+              : {}),
+            ...(updatedSeats ? { maxDevices: updatedSeats } : {}),
           },
         });
+
+        if (linkedLicense && updatedSeats) {
+          await prisma.company.updateMany({
+            where: { licenseKeyId: linkedLicense.id },
+            data: { seatCount: updatedSeats },
+          });
+        }
       }
     } else if (event.type === 'customer.subscription.deleted') {
       const sub = event.data.object as Stripe.Subscription;

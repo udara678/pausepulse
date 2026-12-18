@@ -362,14 +362,94 @@ export async function deactivateCurrentLicense(): Promise<EntitlementState> {
   return buildTrialState(deviceId, 'trial');
 }
 
-export async function startStripeCheckout(plan: 'monthly' | 'yearly' | 'team'): Promise<{ ok: boolean; error?: string }> {
+export type CheckoutPlanId =
+  | 'pro_monthly'
+  | 'pro_yearly'
+  | 'team_monthly'
+  | 'team_yearly'
+  | 'monthly'
+  | 'yearly'
+  | 'team';
+
+export interface TeamSyncPayload {
+  date: string;
+  activeMinutes: number;
+  breaksCompleted: number;
+  waterIntakeMl: number;
+  pointsEarned: number;
+}
+
+export interface TeamRewardRecord {
+  id: string;
+  title: string;
+  description?: string;
+  pointsRequired: number;
+  type: string;
+}
+
+export interface TeamConfigResult {
+  ok: boolean;
+  companyName?: string | null;
+  hasWorkspace?: boolean;
+  hasAdminAccount?: boolean;
+  eapHelplineUrl?: string;
+  seatCount?: number;
+  activeSeats?: number;
+  rewardsActive?: TeamRewardRecord[];
+  seatRemoved?: boolean;
+  error?: string;
+}
+
+export interface TeamSyncResult {
+  ok: boolean;
+  syncedAt?: string;
+  companyName?: string | null;
+  eapHelplineUrl?: string;
+  rewardsActive?: TeamRewardRecord[];
+  seatRemoved?: boolean;
+  error?: string;
+}
+
+export interface SetupWorkspacePayload {
+  companyName: string;
+  adminName: string;
+  email: string;
+  password: string;
+}
+
+export interface SetupWorkspaceResult {
+  ok: boolean;
+  token?: string;
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+    role: 'EMPLOYEE' | 'HR_ADMIN' | 'SUPER_ADMIN';
+    companyId?: string | null;
+  };
+  company?: {
+    id: string;
+    name: string;
+    seatCount: number;
+  };
+  error?: string;
+}
+
+export async function startStripeCheckout(
+  plan: CheckoutPlanId,
+  seats?: number
+): Promise<{ ok: boolean; error?: string }> {
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
+    const isTeam = plan === 'team' || plan === 'team_monthly' || plan === 'team_yearly';
+    const body = isTeam
+      ? { plan, seats: Math.max(5, Math.min(500, Math.round(seats || 5))) }
+      : { plan };
     const res = await fetch(`${getApiBaseUrl()}/api/stripe/create-checkout`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan }),
+      body: JSON.stringify(body),
       signal: controller.signal,
     });
     clearTimeout(timeout);
@@ -380,8 +460,132 @@ export async function startStripeCheckout(plan: 'monthly' | 'yearly' | 'team'): 
       return { ok: true };
     }
 
-    return { ok: false, error: data.error || 'Checkout is currently unavailable. Please configure Stripe on the server.' };
+    return { ok: false, error: data.error || 'Checkout is currently unavailable. Please configure billing on the server.' };
   } catch {
     return { ok: false, error: 'Cannot connect to billing server. Check your internet connection.' };
+  }
+}
+
+async function getValidTeamToken(): Promise<{ token: string; store: StoredEntitlementRecord } | null> {
+  const store = readStore();
+  if (!store.entitlementToken) return null;
+  const deviceId = computeDeviceId(store.deviceSalt);
+  const verified = verifySignedToken(store.entitlementToken, deviceId);
+  if (verified && verified.plan === 'team') {
+    return { token: store.entitlementToken, store };
+  }
+  if (store.licenseKey) {
+    const refreshed = await verifyKeyWithServer(store.licenseKey, store, deviceId);
+    if (refreshed.status === 'active' && refreshed.plan === 'team') {
+      const updatedStore = readStore();
+      if (updatedStore.entitlementToken) {
+        return { token: updatedStore.entitlementToken, store: updatedStore };
+      }
+    }
+  }
+  return null;
+}
+
+export async function fetchTeamConfig(): Promise<TeamConfigResult> {
+  const auth = await getValidTeamToken();
+  if (!auth) {
+    return { ok: false, error: 'Active Team license required.' };
+  }
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(`${getApiBaseUrl()}/api/v1/team/config`, {
+      headers: { 'X-Entitlement-Token': auth.token },
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    const data: any = await res.json().catch(() => ({}));
+    if (res.ok) {
+      return { ok: true, ...data };
+    }
+    if (res.status === 403 && data.seatRemoved) {
+      writeStore({
+        deviceSalt: auth.store.deviceSalt,
+        lastKnownTimeMs: Math.max(auth.store.lastKnownTimeMs, Date.now()),
+      });
+      return { ok: false, seatRemoved: true, error: data.error };
+    }
+    return { ok: false, error: data.error || 'Could not load team config.' };
+  } catch {
+    return { ok: false, error: 'Cannot connect to team sync server.' };
+  }
+}
+
+export async function syncTeamDailyMetrics(payload: TeamSyncPayload): Promise<TeamSyncResult> {
+  const auth = await getValidTeamToken();
+  if (!auth) {
+    return { ok: false, error: 'Active Team license required.' };
+  }
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(`${getApiBaseUrl()}/api/v1/team/sync`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Entitlement-Token': auth.token,
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    const data: any = await res.json().catch(() => ({}));
+    if (res.ok && data.synced) {
+      return {
+        ok: true,
+        syncedAt: data.syncedAt,
+        companyName: data.companyName,
+        eapHelplineUrl: data.eapHelplineUrl,
+        rewardsActive: data.rewardsActive,
+      };
+    }
+    if (res.status === 403 && data.seatRemoved) {
+      writeStore({
+        deviceSalt: auth.store.deviceSalt,
+        lastKnownTimeMs: Math.max(auth.store.lastKnownTimeMs, Date.now()),
+      });
+      return { ok: false, seatRemoved: true, error: data.error };
+    }
+    return { ok: false, error: data.error || 'Failed to sync team stats.' };
+  } catch {
+    return { ok: false, error: 'Offline — team sync will retry later.' };
+  }
+}
+
+export async function setupTeamWorkspace(payload: SetupWorkspacePayload): Promise<SetupWorkspaceResult> {
+  const auth = await getValidTeamToken();
+  if (!auth) {
+    return { ok: false, error: 'Active Team license required to create a workspace.' };
+  }
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 8000);
+    const res = await fetch(`${getApiBaseUrl()}/api/v1/team/setup-workspace`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Entitlement-Token': auth.token,
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    });
+    clearTimeout(timeout);
+    const data: any = await res.json().catch(() => ({}));
+    if (res.ok && data.token && data.user) {
+      return {
+        ok: true,
+        token: data.token,
+        user: data.user,
+        company: data.company,
+      };
+    }
+    return { ok: false, error: data.error || 'Failed to create company workspace.' };
+  } catch {
+    return { ok: false, error: 'Cannot reach server to create company workspace.' };
   }
 }

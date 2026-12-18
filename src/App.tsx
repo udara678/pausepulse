@@ -46,7 +46,7 @@ import { LongExhaleBreathe } from './components/activities/LongExhaleBreathe';
 import { WalkTimer } from './components/activities/WalkTimer';
 import { UserStats, Settings, TimerMode, AppTheme, UserPlan, PLAN_LIMITS, AllTimersState, ActiveNavTab, CompletedActivityLog, VerifiedEntitlement } from './types';
 import { soundEngine } from './utils/audio';
-import { getEntitlement, refreshEntitlement } from './utils/entitlementClient';
+import { getEntitlement, refreshEntitlement, getTeamConfig, syncTeamMetrics } from './utils/entitlementClient';
 import { FocusCheckpointModal } from './components/FocusCheckpointModal';
 import { HydrationCard } from './components/HydrationCard';
 import { GamificationPoints } from './components/GamificationPoints';
@@ -361,16 +361,6 @@ export default function App() {
     return DEFAULT_COMPANY_REWARDS;
   });
 
-  // Sync company rewards when navigating to REWARDS tab (in case HR Portal edited them)
-  useEffect(() => {
-    if (activeTab === 'REWARDS') {
-      try {
-        const cached = localStorage.getItem('pausepulse_hr_rewards_cache');
-        if (cached) setCompanyRewards(JSON.parse(cached));
-      } catch {}
-    }
-  }, [activeTab]);
-
   const [redeemedRewards, setRedeemedRewards] = useState<RedeemedRewardRecord[]>(() => {
     try {
       const raw = localStorage.getItem(REDEEMED_REWARDS_KEY);
@@ -470,6 +460,41 @@ export default function App() {
       if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
     };
   }, []);
+
+  // Sync live company rewards & support link when navigating to REWARDS tab on a Team plan
+  useEffect(() => {
+    if (activeTab === 'REWARDS') {
+      try {
+        const cached = localStorage.getItem('pausepulse_hr_rewards_cache');
+        if (cached) setCompanyRewards(JSON.parse(cached));
+      } catch {}
+
+      if (userPlan === 'team') {
+        getTeamConfig().then((cfg) => {
+          if (cfg.seatRemoved) {
+            setEntitlement((prev) =>
+              prev ? { ...prev, plan: 'trial', status: 'revoked', error: cfg.error } : null
+            );
+            showToastMessage('This PC seat was removed by your Team Admin — returned to Free Trial', 5000);
+            return;
+          }
+          if (cfg.ok && Array.isArray(cfg.rewardsActive) && cfg.rewardsActive.length > 0) {
+            setCompanyRewards(cfg.rewardsActive);
+            try {
+              localStorage.setItem('pausepulse_hr_rewards_cache', JSON.stringify(cfg.rewardsActive));
+            } catch {}
+          }
+          if (cfg.ok && typeof cfg.eapHelplineUrl === 'string' && cfg.eapHelplineUrl) {
+            setSettings((prev) =>
+              prev.eapHelplineUrl === cfg.eapHelplineUrl
+                ? prev
+                : { ...prev, eapHelplineUrl: cfg.eapHelplineUrl }
+            );
+          }
+        });
+      }
+    }
+  }, [activeTab, userPlan]);
 
   // Persisted Stats with daily midnight rollover & lifetime points
   const [stats, setStats] = useState<UserStats>(() => {
@@ -616,6 +641,60 @@ export default function App() {
       clearInterval(recheckTimer);
     };
   }, []);
+
+  // Multi-PC Team Auto-Sync: pushes anonymized daily totals & pulls live company rewards/support link
+  useEffect(() => {
+    if (userPlan !== 'team') return;
+
+    let cancelled = false;
+    const runSync = async () => {
+      const res = await syncTeamMetrics({
+        date: getLocalDateStr(),
+        activeMinutes: statsRef.current.activeMinutes,
+        breaksCompleted: statsRef.current.breaksCompleted,
+        waterIntakeMl: statsRef.current.waterIntakeMl,
+        pointsEarned: statsRef.current.points,
+      });
+      if (cancelled) return;
+
+      if (res.seatRemoved) {
+        setEntitlement((prev) =>
+          prev ? { ...prev, plan: 'trial', status: 'revoked', error: res.error } : null
+        );
+        showToastMessage('This PC seat was removed by your Team Admin — returned to Free Trial', 5000);
+        return;
+      }
+
+      if (res.ok) {
+        if (Array.isArray(res.rewardsActive) && res.rewardsActive.length > 0) {
+          setCompanyRewards(res.rewardsActive);
+          try {
+            localStorage.setItem('pausepulse_hr_rewards_cache', JSON.stringify(res.rewardsActive));
+          } catch {}
+        }
+        if (typeof res.eapHelplineUrl === 'string' && res.eapHelplineUrl) {
+          setSettings((prev) =>
+            prev.eapHelplineUrl === res.eapHelplineUrl
+              ? prev
+              : { ...prev, eapHelplineUrl: res.eapHelplineUrl }
+          );
+        }
+      }
+    };
+
+    // Debounced push when daily stats change
+    const debounceId = setTimeout(runSync, 2500);
+    return () => {
+      cancelled = true;
+      clearTimeout(debounceId);
+    };
+  }, [
+    userPlan,
+    stats.activeMinutes,
+    stats.breaksCompleted,
+    stats.waterIntakeMl,
+    stats.points,
+  ]);
 
   // Sync settings target
   useEffect(() => {

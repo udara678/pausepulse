@@ -1,8 +1,18 @@
-import { UserPlan, VerifiedEntitlement } from '../types';
+import {
+  CheckoutPlan,
+  SetupWorkspacePayload,
+  SetupWorkspaceResponse,
+  TeamConfigResponse,
+  TeamSyncPayload,
+  TeamSyncResponse,
+  UserPlan,
+  VerifiedEntitlement,
+} from '../types';
 
 const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || 'http://127.0.0.1:5000';
 const DEVICE_ID_KEY = 'pausepulse_device_id_v1';
 const LICENSE_KEY_FALLBACK = 'pausepulse_license';
+const BROWSER_ENTITLEMENT_TOKEN_KEY = 'pausepulse_entitlement_token_session';
 const LEGACY_INSECURE_PLAN_KEY = 'pausepulse_user_plan';
 
 function getBrowserDeviceId(): string {
@@ -23,8 +33,12 @@ function getBrowserDeviceId(): string {
 
 export function normalizePlanValue(raw?: string | null): UserPlan {
   const val = (raw || '').trim().toLowerCase();
-  if (val === 'team' || val === 'enterprise') return 'team';
-  if (val === 'pro' || val === 'monthly' || val === 'yearly') return 'pro';
+  if (val === 'team' || val === 'team_monthly' || val === 'team_yearly' || val === 'enterprise') {
+    return 'team';
+  }
+  if (val === 'pro' || val === 'monthly' || val === 'yearly' || val === 'pro_monthly' || val === 'pro_yearly') {
+    return 'pro';
+  }
   return 'trial';
 }
 
@@ -56,6 +70,7 @@ async function verifyKeyInBrowser(key: string): Promise<VerifiedEntitlement> {
     if (res.ok && data.activated && typeof data.entitlementToken === 'string') {
       try {
         localStorage.setItem(LICENSE_KEY_FALLBACK, normalizedKey);
+        sessionStorage.setItem(BROWSER_ENTITLEMENT_TOKEN_KEY, data.entitlementToken);
       } catch {}
       return {
         plan: normalizePlanValue(data.plan),
@@ -75,6 +90,7 @@ async function verifyKeyInBrowser(key: string): Promise<VerifiedEntitlement> {
         if (localStorage.getItem(LICENSE_KEY_FALLBACK) === normalizedKey) {
           localStorage.removeItem(LICENSE_KEY_FALLBACK);
         }
+        sessionStorage.removeItem(BROWSER_ENTITLEMENT_TOKEN_KEY);
       } catch {}
       return {
         plan: 'trial',
@@ -100,12 +116,6 @@ async function verifyKeyInBrowser(key: string): Promise<VerifiedEntitlement> {
   }
 }
 
-/**
- * Fetches the current verified entitlement.
- * - In Electron: verified in main process with Ed25519 + safeStorage.
- * - In Browser: re-verifies any stored key live against the backend API.
- * Never trusts an unsigned plan string from localStorage.
- */
 export async function getEntitlement(): Promise<VerifiedEntitlement> {
   clearLegacyInsecurePlanStorage();
 
@@ -161,6 +171,7 @@ export async function deactivateLicense(): Promise<VerifiedEntitlement> {
   try {
     savedKey = localStorage.getItem(LICENSE_KEY_FALLBACK);
     localStorage.removeItem(LICENSE_KEY_FALLBACK);
+    sessionStorage.removeItem(BROWSER_ENTITLEMENT_TOKEN_KEY);
   } catch {}
 
   if (savedKey) {
@@ -176,16 +187,22 @@ export async function deactivateLicense(): Promise<VerifiedEntitlement> {
   return { plan: 'trial', status: 'trial', deviceId };
 }
 
-export async function startCheckout(plan: 'monthly' | 'yearly' | 'team'): Promise<{ ok: boolean; error?: string }> {
+export async function startCheckout(
+  plan: CheckoutPlan,
+  seats?: number
+): Promise<{ ok: boolean; error?: string }> {
+  const isTeam = plan === 'team_monthly' || plan === 'team_yearly';
+  const safeSeats = isTeam ? Math.max(5, Math.min(500, Math.round(seats || 5))) : undefined;
+
   if (typeof window !== 'undefined' && window.electronAPI?.startCheckout) {
-    return window.electronAPI.startCheckout(plan);
+    return window.electronAPI.startCheckout(plan, safeSeats);
   }
 
   try {
     const res = await fetch(`${API_BASE}/api/stripe/create-checkout`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan }),
+      body: JSON.stringify(safeSeats ? { plan, seats: safeSeats } : { plan }),
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && typeof data.url === 'string' && /^https:\/\//i.test(data.url)) {
@@ -201,5 +218,114 @@ export async function startCheckout(plan: 'monthly' | 'yearly' | 'team'): Promis
       ok: false,
       error: 'Cannot connect to billing server. Check your internet connection.',
     };
+  }
+}
+
+// ─── Multi-PC Team Sync Helpers ──────────────────────────────────────────────
+
+function getBrowserTeamToken(): string | null {
+  try {
+    return sessionStorage.getItem(BROWSER_ENTITLEMENT_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export async function getTeamConfig(): Promise<TeamConfigResponse> {
+  if (typeof window !== 'undefined' && window.electronAPI?.getTeamConfig) {
+    return window.electronAPI.getTeamConfig();
+  }
+
+  const token = getBrowserTeamToken();
+  if (!token) return { ok: false, error: 'Active Team license required.' };
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/team/config`, {
+      headers: { 'X-Entitlement-Token': token },
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok) return { ok: true, ...data };
+    if (res.status === 403 && data.seatRemoved) {
+      try {
+        localStorage.removeItem(LICENSE_KEY_FALLBACK);
+        sessionStorage.removeItem(BROWSER_ENTITLEMENT_TOKEN_KEY);
+      } catch {}
+      return { ok: false, seatRemoved: true, error: data.error };
+    }
+    return { ok: false, error: data.error || 'Could not load team configuration.' };
+  } catch {
+    return { ok: false, error: 'Cannot connect to team sync server.' };
+  }
+}
+
+export async function syncTeamMetrics(payload: TeamSyncPayload): Promise<TeamSyncResponse> {
+  if (typeof window !== 'undefined' && window.electronAPI?.syncTeamMetrics) {
+    return window.electronAPI.syncTeamMetrics(payload);
+  }
+
+  const token = getBrowserTeamToken();
+  if (!token) return { ok: false, error: 'Active Team license required.' };
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/team/sync`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Entitlement-Token': token,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.synced) {
+      return {
+        ok: true,
+        syncedAt: data.syncedAt,
+        companyName: data.companyName,
+        eapHelplineUrl: data.eapHelplineUrl,
+        rewardsActive: data.rewardsActive,
+      };
+    }
+    if (res.status === 403 && data.seatRemoved) {
+      try {
+        localStorage.removeItem(LICENSE_KEY_FALLBACK);
+        sessionStorage.removeItem(BROWSER_ENTITLEMENT_TOKEN_KEY);
+      } catch {}
+      return { ok: false, seatRemoved: true, error: data.error };
+    }
+    return { ok: false, error: data.error || 'Failed to sync team metrics.' };
+  } catch {
+    return { ok: false, error: 'Offline — team sync will retry later.' };
+  }
+}
+
+export async function setupTeamWorkspace(payload: SetupWorkspacePayload): Promise<SetupWorkspaceResponse> {
+  if (typeof window !== 'undefined' && window.electronAPI?.setupTeamWorkspace) {
+    return window.electronAPI.setupTeamWorkspace(payload);
+  }
+
+  const token = getBrowserTeamToken();
+  if (!token) return { ok: false, error: 'Active Team license required.' };
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/team/setup-workspace`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-Entitlement-Token': token,
+      },
+      body: JSON.stringify(payload),
+    });
+    const data = await res.json().catch(() => ({}));
+    if (res.ok && data.token && data.user) {
+      return {
+        ok: true,
+        token: data.token,
+        user: data.user,
+        company: data.company,
+      };
+    }
+    return { ok: false, error: data.error || 'Failed to create company workspace.' };
+  } catch {
+    return { ok: false, error: 'Cannot reach server to create company workspace.' };
   }
 }
