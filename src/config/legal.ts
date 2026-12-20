@@ -10,7 +10,7 @@ export const LEGAL_INFO = {
   websiteUrl: 'https://pausepulse.app',
   refundWindowDays: 14,
   paymentProvider: 'Paddle.com',
-  lastUpdated: 'December 18, 2026',
+  lastUpdated: 'December 20, 2026',
   copyrightYear: 2026,
 } as const;
 
@@ -45,8 +45,8 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         body: [
           `${LEGAL_INFO.companyName} is licensed, not sold. We grant you a non-exclusive, non-transferable, revocable commercial license to install and use the App according to your plan:`,
           '• Free Trial: Core focus/break timer, water tracker, calendar notes, and starter break tools.',
-          '• Pro Personal ($4.99/month or $39/year): Unlocks all 9 Mood Check-ins, 7-day progress charts, Bubble Pop relax game, and all reward tiers on up to 3 personal devices per license key.',
-          '• Team Plan ($3/seat/month or $30/seat/year, minimum 5 seats): Includes all Pro features plus multi-PC anonymized wellness sync, live Company Rewards, remote PC seat management, and CSV reporting. Device activations match your paid seat count.',
+          '• Pro Personal ($4.99 / €4.99 per month, or $39 / €39 per year): Unlocks all 9 Mood Check-ins, 7-day progress charts, Bubble Pop relax game, and all reward tiers on up to 3 personal devices per license key.',
+          '• Team Plan ($3 / €3 per seat/month, or $30 / €30 per seat/year, minimum 5 seats): Includes all Pro features plus multi-PC anonymized wellness sync, live Company Rewards, remote PC seat management, and CSV reporting. Device activations match your paid seat count.',
           'You may not resell, redistribute, reverse-engineer, bypass license verification, or share license keys outside your allowed device or seat count.',
         ],
       },
@@ -54,7 +54,7 @@ export const LEGAL_DOCUMENTS: Record<LegalDocId, LegalDocument> = {
         heading: '3. Billing & Merchant of Record (Paddle)',
         body: [
           `Our order process is conducted by our online reseller ${LEGAL_INFO.paymentProvider}. ${LEGAL_INFO.paymentProvider} is the Merchant of Record for all our orders.`,
-          `${LEGAL_INFO.paymentProvider} provides customer service inquiries, tax/VAT handling, invoicing, and handles refunds for purchases made through Paddle Checkout.`,
+          `${LEGAL_INFO.paymentProvider} provides customer service inquiries, tax/VAT handling, invoicing, and handles refunds for purchases made through Paddle Checkout. Prices are available in USD ($) and EUR (€), with applicable local taxes/VAT calculated at checkout.`,
           'Paid plans renew automatically at the end of each billing cycle (monthly or yearly) unless cancelled before the renewal date.',
         ],
       },

@@ -260,12 +260,15 @@ app.whenReady().then(() => {
   ipcMain.handle('entitlement:refresh', () => getVerifiedEntitlement(true));
   ipcMain.handle('entitlement:activate', (_event, key: string) => activateLicenseKey(key));
   ipcMain.handle('entitlement:deactivate', () => deactivateCurrentLicense());
-  ipcMain.handle('entitlement:checkout', (_event, payload: { plan: CheckoutPlanId; seats?: number } | CheckoutPlanId) => {
-    if (typeof payload === 'string') {
-      return startStripeCheckout(payload);
+  ipcMain.handle(
+    'entitlement:checkout',
+    (_event, payload: { plan: CheckoutPlanId; seats?: number; currency?: 'USD' | 'EUR' } | CheckoutPlanId) => {
+      if (typeof payload === 'string') {
+        return startStripeCheckout(payload);
+      }
+      return startStripeCheckout(payload.plan, payload.seats, payload.currency);
     }
-    return startStripeCheckout(payload.plan, payload.seats);
-  });
+  );
   ipcMain.handle('team:config', () => fetchTeamConfig());
   ipcMain.handle('team:sync', (_event, payload: TeamSyncPayload) => syncTeamDailyMetrics(payload));
   ipcMain.handle('team:setup-workspace', (_event, payload: SetupWorkspacePayload) => setupTeamWorkspace(payload));

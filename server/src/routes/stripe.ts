@@ -31,24 +31,34 @@ router.post(
   validateBody(CreateCheckoutDTOSchema),
   async (req, res): Promise<void> => {
     try {
-      const { plan, seats } = req.body as { plan: string; seats?: number };
+      const { plan, seats, currency = 'USD' } = req.body as {
+        plan: string;
+        seats?: number;
+        currency?: 'USD' | 'EUR';
+      };
 
       if (!stripe) {
         res.status(503).json({ error: 'Stripe integration is not configured on this server.' });
         return;
       }
 
+      const normalizedCurrency: 'USD' | 'EUR' = currency === 'EUR' ? 'EUR' : 'USD';
+      const isEur = normalizedCurrency === 'EUR';
       const isTeamPlan = plan === 'team' || plan === 'team_monthly' || plan === 'team_yearly';
       const quantity = isTeamPlan ? Math.max(5, Math.min(500, seats ?? 5)) : 1;
 
       const priceId =
         plan === 'team_monthly'
-          ? env.STRIPE_PRICE_ID_TEAM_MONTHLY || env.STRIPE_PRICE_ID_TEAM
+          ? (isEur ? env.STRIPE_PRICE_ID_TEAM_MONTHLY_EUR : undefined) ||
+            env.STRIPE_PRICE_ID_TEAM_MONTHLY ||
+            env.STRIPE_PRICE_ID_TEAM
           : plan === 'team_yearly' || plan === 'team'
-          ? env.STRIPE_PRICE_ID_TEAM_YEARLY || env.STRIPE_PRICE_ID_TEAM
+          ? (isEur ? env.STRIPE_PRICE_ID_TEAM_YEARLY_EUR : undefined) ||
+            env.STRIPE_PRICE_ID_TEAM_YEARLY ||
+            env.STRIPE_PRICE_ID_TEAM
           : plan === 'pro_yearly' || plan === 'yearly'
-          ? env.STRIPE_PRICE_ID_YEARLY
-          : env.STRIPE_PRICE_ID_MONTHLY;
+          ? (isEur ? env.STRIPE_PRICE_ID_YEARLY_EUR : undefined) || env.STRIPE_PRICE_ID_YEARLY
+          : (isEur ? env.STRIPE_PRICE_ID_MONTHLY_EUR : undefined) || env.STRIPE_PRICE_ID_MONTHLY;
 
       if (!priceId) {
         res.status(400).json({ error: 'Invalid or unconfigured plan price ID.' });
@@ -57,12 +67,13 @@ router.post(
 
       const session = await stripe.checkout.sessions.create({
         mode: 'subscription',
+        currency: normalizedCurrency.toLowerCase(),
         line_items: [{ price: priceId, quantity }],
         success_url: `${env.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
         cancel_url: `${env.FRONTEND_URL}/#pricing`,
-        metadata: { plan, seats: String(quantity) },
+        metadata: { plan, seats: String(quantity), currency: normalizedCurrency },
         subscription_data: {
-          metadata: { plan, seats: String(quantity) },
+          metadata: { plan, seats: String(quantity), currency: normalizedCurrency },
         },
       });
 

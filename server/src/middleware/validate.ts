@@ -116,6 +116,7 @@ export const CreateCheckoutDTOSchema = z
       }
     ),
     seats: z.coerce.number().int().min(1).max(500).optional(),
+    currency: z.enum(['USD', 'EUR']).optional().default('USD'),
   })
   .strict()
   .superRefine((data, ctx) => {

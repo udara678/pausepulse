@@ -14,14 +14,16 @@ import {
   Plus,
   UsersThree,
 } from '@phosphor-icons/react';
-import { AppTheme, CheckoutPlan, UserPlan, VerifiedEntitlement } from '../types';
+import { AppTheme, BillingCurrency, CheckoutPlan, UserPlan, VerifiedEntitlement } from '../types';
 import { IconBadge } from './ui/IconBadge';
 import { LegalModal } from './LegalModal';
 import { LEGAL_INFO, LegalDocId } from '../config/legal';
 import {
   activateLicense,
   deactivateLicense,
+  getInitialBillingCurrency,
   refreshEntitlement,
+  saveBillingCurrency,
   startCheckout,
 } from '../utils/entitlementClient';
 
@@ -50,6 +52,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   onEntitlementUpdated,
 }) => {
   const [billingCycle, setBillingCycle] = useState<'yearly' | 'monthly'>('yearly');
+  const [currency, setCurrency] = useState<BillingCurrency>(() => getInitialBillingCurrency());
   const [teamSeats, setTeamSeats] = useState<number>(MIN_TEAM_SEATS);
   const [licenseKeyInput, setLicenseKeyInput] = useState('');
   const [activating, setActivating] = useState(false);
@@ -74,6 +77,12 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   const isDark = theme === 'dark';
   const isPaidActive = entitlement?.status === 'active' && currentPlan !== 'trial';
   const isYearly = billingCycle === 'yearly';
+  const sym = currency === 'EUR' ? '€' : '$';
+
+  const handleCurrencyChange = (next: BillingCurrency) => {
+    setCurrency(next);
+    saveBillingCurrency(next);
+  };
 
   const proPlanId: CheckoutPlan = isYearly ? 'pro_yearly' : 'pro_monthly';
   const teamPlanId: CheckoutPlan = isYearly ? 'team_yearly' : 'team_monthly';
@@ -87,7 +96,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
   const handleCheckout = async (plan: CheckoutPlan, seats?: number) => {
     setCheckoutLoading(plan);
     setFeedback(null);
-    const result = await startCheckout(plan, seats);
+    const result = await startCheckout(plan, seats, currency);
     setCheckoutLoading(null);
     if (result.ok) {
       setFeedback({
@@ -194,33 +203,64 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
               : 'Choose a personal Pro plan or a per-seat Team workspace synced across all team PCs.'}
           </p>
 
-          {/* Monthly / Yearly Billing Toggle */}
-          <div className="inline-flex items-center p-1 rounded-xl border border-[var(--border)] glass-pill gap-1 mt-1">
-            <button
-              type="button"
-              onClick={() => setBillingCycle('monthly')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-                !isYearly
-                  ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-xs'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-              }`}
+          {/* Monthly / Yearly + USD / EUR Toggles */}
+          <div className="flex flex-wrap items-center justify-center gap-2 mt-1">
+            <div className="inline-flex items-center p-1 rounded-xl border border-[var(--border)] glass-pill gap-1">
+              <button
+                type="button"
+                onClick={() => setBillingCycle('monthly')}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  !isYearly
+                    ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                Monthly
+              </button>
+              <button
+                type="button"
+                onClick={() => setBillingCycle('yearly')}
+                className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                  isYearly
+                    ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                <span>Yearly</span>
+                <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 dark:text-emerald-300">
+                  Save up to 35%
+                </span>
+              </button>
+            </div>
+
+            <div
+              role="group"
+              aria-label="Select billing currency"
+              className="inline-flex items-center p-1 rounded-xl border border-[var(--border)] glass-pill gap-1"
             >
-              Monthly
-            </button>
-            <button
-              type="button"
-              onClick={() => setBillingCycle('yearly')}
-              className={`px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
-                isYearly
-                  ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-xs'
-                  : 'text-[var(--text-muted)] hover:text-[var(--text)]'
-              }`}
-            >
-              <span>Yearly</span>
-              <span className="text-[9px] font-black px-1.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-500 dark:text-emerald-300">
-                Save up to 35%
-              </span>
-            </button>
+              <button
+                type="button"
+                onClick={() => handleCurrencyChange('USD')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  currency === 'USD'
+                    ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                USD ($)
+              </button>
+              <button
+                type="button"
+                onClick={() => handleCurrencyChange('EUR')}
+                className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+                  currency === 'EUR'
+                    ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-xs'
+                    : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                }`}
+              >
+                EUR (€)
+              </button>
+            </div>
           </div>
         </div>
 
@@ -252,10 +292,10 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                 </div>
                 <div className="flex items-baseline gap-1 mt-1">
                   <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">
-                    {isYearly ? '$39' : '$4.99'}
+                    {isYearly ? `${sym}39` : `${sym}4.99`}
                   </span>
                   <span className="text-xs text-[var(--text-muted)]">
-                    {isYearly ? '/year ($3.25/mo)' : '/month'}
+                    {isYearly ? `/year (${sym}3.25/mo)` : '/month'}
                   </span>
                 </div>
               </div>
@@ -300,7 +340,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                   <span>Active Plan</span>
                 ) : (
                   <>
-                    <span>{isYearly ? 'Buy Pro ($39/yr)' : 'Buy Pro ($4.99/mo)'}</span>
+                    <span>{isYearly ? `Buy Pro (${sym}39/yr)` : `Buy Pro (${sym}4.99/mo)`}</span>
                     <ArrowSquareOut size={13} weight="bold" />
                   </>
                 )}
@@ -330,10 +370,10 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                 <div className="text-base font-extrabold text-[var(--text)]">Team Plan</div>
                 <div className="flex items-baseline gap-1 mt-1">
                   <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">
-                    {isYearly ? '$30' : '$3'}
+                    {isYearly ? `${sym}30` : `${sym}3`}
                   </span>
                   <span className="text-xs text-[var(--text-muted)]">
-                    {isYearly ? '/seat/year ($2.50/mo)' : '/seat/month'}
+                    {isYearly ? `/seat/year (${sym}2.50/mo)` : '/seat/month'}
                   </span>
                 </div>
               </div>
@@ -425,7 +465,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                 ) : (
                   <>
                     <span>
-                      Buy {teamSeats} Seats (${teamTotalPrice.toLocaleString()}/{isYearly ? 'yr' : 'mo'})
+                      Buy {teamSeats} Seats ({sym}{teamTotalPrice.toLocaleString()}/{isYearly ? 'yr' : 'mo'})
                     </span>
                     <ArrowSquareOut size={13} weight="bold" />
                   </>
@@ -433,7 +473,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
               </button>
               {currentPlan !== 'team' && (
                 <div className="text-[10px] text-center text-[var(--text-muted)] font-mono">
-                  {teamSeats} PCs × ${teamUnitPrice}/{isYearly ? 'yr' : 'mo'} = ${teamTotalPrice.toLocaleString()}/{isYearly ? 'yr' : 'mo'}
+                  {teamSeats} PCs × {sym}{teamUnitPrice}/{isYearly ? 'yr' : 'mo'} = {sym}{teamTotalPrice.toLocaleString()}/{isYearly ? 'yr' : 'mo'}
                 </div>
               )}
             </div>
@@ -548,7 +588,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
         {/* Legal & Paddle Merchant of Record Footer */}
         <div className="text-center text-[10px] text-[var(--text-muted)] space-y-1 pt-1">
           <p>
-            Orders are processed by <strong>{LEGAL_INFO.paymentProvider}</strong> ({LEGAL_INFO.refundWindowDays}-day refund policy).
+            Orders are processed in USD or EUR by <strong>{LEGAL_INFO.paymentProvider}</strong> ({LEGAL_INFO.refundWindowDays}-day refund policy).
           </p>
           <p className="flex items-center justify-center gap-2 flex-wrap">
             <span>By purchasing or activating, you agree to our</span>

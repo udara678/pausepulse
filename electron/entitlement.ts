@@ -371,6 +371,8 @@ export type CheckoutPlanId =
   | 'yearly'
   | 'team';
 
+export type CheckoutCurrency = 'USD' | 'EUR';
+
 export interface TeamSyncPayload {
   date: string;
   activeMinutes: number;
@@ -437,15 +439,17 @@ export interface SetupWorkspaceResult {
 
 export async function startStripeCheckout(
   plan: CheckoutPlanId,
-  seats?: number
+  seats?: number,
+  currency: CheckoutCurrency = 'USD'
 ): Promise<{ ok: boolean; error?: string }> {
   try {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 8000);
     const isTeam = plan === 'team' || plan === 'team_monthly' || plan === 'team_yearly';
+    const safeCurrency: CheckoutCurrency = currency === 'EUR' ? 'EUR' : 'USD';
     const body = isTeam
-      ? { plan, seats: Math.max(5, Math.min(500, Math.round(seats || 5))) }
-      : { plan };
+      ? { plan, seats: Math.max(5, Math.min(500, Math.round(seats || 5))), currency: safeCurrency }
+      : { plan, currency: safeCurrency };
     const res = await fetch(`${getApiBaseUrl()}/api/stripe/create-checkout`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },

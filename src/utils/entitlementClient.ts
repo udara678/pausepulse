@@ -1,4 +1,5 @@
 import {
+  BillingCurrency,
   CheckoutPlan,
   SetupWorkspacePayload,
   SetupWorkspaceResponse,
@@ -187,22 +188,74 @@ export async function deactivateLicense(): Promise<VerifiedEntitlement> {
   return { plan: 'trial', status: 'trial', deviceId };
 }
 
+const BILLING_CURRENCY_KEY = 'pausepulse_billing_currency';
+
+const EUROZONE_TIMEZONES = new Set([
+  'Europe/Amsterdam',
+  'Europe/Athens',
+  'Europe/Berlin',
+  'Europe/Bratislava',
+  'Europe/Brussels',
+  'Europe/Dublin',
+  'Europe/Helsinki',
+  'Europe/Lisbon',
+  'Europe/Ljubljana',
+  'Europe/Luxembourg',
+  'Europe/Madrid',
+  'Europe/Malta',
+  'Europe/Nicosia',
+  'Europe/Paris',
+  'Europe/Riga',
+  'Europe/Rome',
+  'Europe/Tallinn',
+  'Europe/Vienna',
+  'Europe/Vilnius',
+  'Europe/Zagreb',
+  'Atlantic/Canary',
+  'Atlantic/Madeira',
+  'Atlantic/Azores',
+]);
+
+export function getInitialBillingCurrency(): BillingCurrency {
+  try {
+    const saved = localStorage.getItem(BILLING_CURRENCY_KEY);
+    if (saved === 'USD' || saved === 'EUR') return saved;
+  } catch {}
+  try {
+    const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    if (tz && EUROZONE_TIMEZONES.has(tz)) return 'EUR';
+  } catch {}
+  return 'USD';
+}
+
+export function saveBillingCurrency(currency: BillingCurrency): void {
+  try {
+    localStorage.setItem(BILLING_CURRENCY_KEY, currency);
+  } catch {}
+}
+
 export async function startCheckout(
   plan: CheckoutPlan,
-  seats?: number
+  seats?: number,
+  currency: BillingCurrency = 'USD'
 ): Promise<{ ok: boolean; error?: string }> {
   const isTeam = plan === 'team_monthly' || plan === 'team_yearly';
   const safeSeats = isTeam ? Math.max(5, Math.min(500, Math.round(seats || 5))) : undefined;
+  const safeCurrency: BillingCurrency = currency === 'EUR' ? 'EUR' : 'USD';
 
   if (typeof window !== 'undefined' && window.electronAPI?.startCheckout) {
-    return window.electronAPI.startCheckout(plan, safeSeats);
+    return window.electronAPI.startCheckout(plan, safeSeats, safeCurrency);
   }
 
   try {
     const res = await fetch(`${API_BASE}/api/stripe/create-checkout`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(safeSeats ? { plan, seats: safeSeats } : { plan }),
+      body: JSON.stringify(
+        safeSeats
+          ? { plan, seats: safeSeats, currency: safeCurrency }
+          : { plan, currency: safeCurrency }
+      ),
     });
     const data = await res.json().catch(() => ({}));
     if (res.ok && typeof data.url === 'string' && /^https:\/\//i.test(data.url)) {

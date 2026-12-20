@@ -119,6 +119,8 @@ export type CheckoutPlan =
   | 'team_monthly'
   | 'team_yearly';
 
+export type BillingCurrency = 'USD' | 'EUR';
+
 export interface VerifiedEntitlement {
   plan: UserPlan;
   status: 'active' | 'trial' | 'expired' | 'revoked';
@@ -210,7 +212,11 @@ declare global {
       refreshEntitlement?: () => Promise<VerifiedEntitlement>;
       activateLicense?: (key: string) => Promise<VerifiedEntitlement>;
       deactivateLicense?: () => Promise<VerifiedEntitlement>;
-      startCheckout?: (plan: CheckoutPlan, seats?: number) => Promise<{ ok: boolean; error?: string }>;
+      startCheckout?: (
+        plan: CheckoutPlan,
+        seats?: number,
+        currency?: BillingCurrency
+      ) => Promise<{ ok: boolean; error?: string }>;
       getTeamConfig?: () => Promise<TeamConfigResponse>;
       syncTeamMetrics?: (payload: TeamSyncPayload) => Promise<TeamSyncResponse>;
       setupTeamWorkspace?: (payload: SetupWorkspacePayload) => Promise<SetupWorkspaceResponse>;

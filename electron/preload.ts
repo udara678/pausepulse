@@ -19,8 +19,8 @@ contextBridge.exposeInMainWorld('electronAPI', {
   refreshEntitlement: () => ipcRenderer.invoke('entitlement:refresh'),
   activateLicense: (key: string) => ipcRenderer.invoke('entitlement:activate', key),
   deactivateLicense: () => ipcRenderer.invoke('entitlement:deactivate'),
-  startCheckout: (plan: string, seats?: number) =>
-    ipcRenderer.invoke('entitlement:checkout', { plan, seats }),
+  startCheckout: (plan: string, seats?: number, currency?: 'USD' | 'EUR') =>
+    ipcRenderer.invoke('entitlement:checkout', { plan, seats, currency }),
   getTeamConfig: () => ipcRenderer.invoke('team:config'),
   syncTeamMetrics: (payload: {
     date: string;
