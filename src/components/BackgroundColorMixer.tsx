@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Palette, ArrowCounterClockwise, CaretDown, CaretUp, SlidersHorizontal } from '@phosphor-icons/react';
+import { ArrowCounterClockwise, CaretDown, CaretUp, SlidersHorizontal } from '@phosphor-icons/react';
 import { AppTheme } from '../types';
+import { FilledIcon } from './ui/FilledIcon';
 
 export interface SuitableColorPreset {
   id: string;
@@ -281,14 +282,9 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center space-x-2 min-w-0">
           <div
-            className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-300 shadow-sm"
-            style={{
-              backgroundColor: rgbWithAlpha(currentColorRgb, 0.16),
-              color: displayAccentColor,
-              boxShadow: `0 0 12px ${rgbWithAlpha(currentColorRgb, 0.35)}`,
-            }}
+            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-300 shadow-sm pp-icon-tile border"
           >
-            <Palette size={15} weight="duotone" />
+            <FilledIcon name="color-filter" tone="accent" size={17} />
           </div>
 
           <div className="flex items-center space-x-2 min-w-0">

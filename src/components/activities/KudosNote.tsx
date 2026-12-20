@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Copy, CheckCircle, PaperPlaneTilt, Check } from '@phosphor-icons/react';
+import { Copy, CheckCircle, Check } from '@phosphor-icons/react';
 import { IconBadge } from '../ui/IconBadge';
 
 const MAX_CHARS = 280;
@@ -60,7 +60,7 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
     >
       {/* Header */}
       <div className="flex items-center gap-2.5">
-        <IconBadge icon={PaperPlaneTilt} tone="sky" size="sm" />
+        <IconBadge name="message-sent" tone="sky" size="sm" />
         <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
           Thank Someone
         </h2>

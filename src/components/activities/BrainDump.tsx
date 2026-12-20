@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { CheckCircle, Trash, NotePencil } from '@phosphor-icons/react';
-import { IconBadge } from '../ui/IconBadge';
+import { CheckCircle, Trash } from '@phosphor-icons/react';
+import { IconBadge, FilledIcon } from '../ui/IconBadge';
 
 type AppTheme = 'dark' | 'light';
 
@@ -87,7 +87,7 @@ export function BrainDump({ onComplete }: Props) {
   if (completed) {
     return (
       <div className="flex flex-col items-center justify-center gap-6 py-10 px-6 text-center">
-        <IconBadge icon={CheckCircle} tone="emerald" size="xl" />
+        <IconBadge name="check-one" tone="emerald" size="xl" />
         <div>
           <h2 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>
             Mind Cleared
@@ -127,7 +127,7 @@ export function BrainDump({ onComplete }: Props) {
       <div className="flex flex-col gap-1">
         <div className="flex justify-between items-center">
           <span className="text-xs font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
-            <NotePencil size={15} weight="duotone" style={{ color: 'var(--accent)' }} />
+            <FilledIcon name="notebook-and-pen" tone="indigo" size={16} />
             Clear Your Mind
           </span>
           <span

@@ -8,7 +8,6 @@ import {
   Play,
   Pause,
   ArrowCounterClockwise,
-  Lightning,
 } from '@phosphor-icons/react';
 import { AppTheme } from '../../types';
 import { IconBadge } from '../ui/IconBadge';
@@ -87,7 +86,7 @@ export const Energizer: React.FC<EnergizerProps> = ({ onComplete }) => {
     return (
       <div className="p-6 max-w-sm mx-auto text-center space-y-4">
         <div className="flex justify-center">
-          <IconBadge icon={Lightning} tone="amber" size="xl" />
+          <IconBadge name="lightning" tone="amber" size="xl" />
         </div>
         <div>
           <h2 className="text-base font-black text-[var(--text)]">Energy Boost Done!</h2>

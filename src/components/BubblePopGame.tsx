@@ -14,8 +14,8 @@ import React, {
   useRef,
   useCallback,
 } from 'react';
-import { Sparkle, ArrowCounterClockwise, CirclesThreePlus, Flame, CheckCircle } from '@phosphor-icons/react';
-import { IconBadge } from './ui/IconBadge';
+import { ArrowCounterClockwise, CheckCircle } from '@phosphor-icons/react';
+import { IconBadge, FilledIcon } from './ui/IconBadge';
 import { soundEngine } from '../utils/audio';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -307,7 +307,7 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
       {/* ── Header ─────────────────────────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <IconBadge icon={CirclesThreePlus} tone="violet" size="sm" />
+          <IconBadge name="bubble-chart" tone="violet" size="sm" />
           <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 900, letterSpacing: '-0.03em',
             color: isDark ? '#f1f5f9' : '#1e1b4b' }}>
             Bubble Pop
@@ -321,7 +321,7 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
             color: comboCount >= 5 ? '#ef4444' : comboCount >= 3 ? '#f59e0b' : '#a78bfa',
             display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
           }}>
-            <Flame size={15} weight="duotone" />
+            <FilledIcon name="fire" tone="orange" size={16} />
             <span>{comboCount}× COMBO</span>
           </div>
         )}
@@ -423,7 +423,7 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
           {gameSessionClaimed ? (
             <><CheckCircle size={13} weight="duotone" /> Claimed</>
           ) : (
-            <><Sparkle size={13} weight="duotone" /> Claim +30 pts</>
+            <><FilledIcon name="five-star-badge" tone="amber" size={14} /> Claim +30 pts</>
           )}
         </button>
       </div>

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Drop, Plus, CheckCircle } from '@phosphor-icons/react';
+import { Plus, CheckCircle } from '@phosphor-icons/react';
 import { AppTheme } from '../types';
-import { IconBadge } from './ui/IconBadge';
+import { IconBadge, FilledIcon } from './ui/IconBadge';
 
 interface HydrationCardProps {
   currentMl: number;
@@ -39,7 +39,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
 
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3 relative z-10">
         <div className="flex items-center space-x-2.5">
-          <IconBadge icon={Drop} tone="cyan" size="md" />
+          <IconBadge name="water" tone="cyan" size="md" />
           <div>
             <h2 className="text-xs font-bold flex items-center gap-1.5">
               <span className="text-[var(--text)] font-extrabold">Daily Water</span>
@@ -81,7 +81,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
       <div className="relative z-10 space-y-2">
         <div className="flex items-center justify-between">
           <span className={`text-[11px] font-bold flex items-center gap-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-            <Drop size={14} weight="duotone" className="text-cyan-500" />
+            <FilledIcon name="bottle-one" tone="cyan" size={15} />
             <span>Add Water:</span>
           </span>
 

@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
-import { ShieldCheck, Key, CircleNotch, CheckCircle, XCircle, Sparkle, ArrowSquareOut } from '@phosphor-icons/react';
+import { ShieldCheck, Key, CircleNotch, CheckCircle, XCircle, ArrowSquareOut } from '@phosphor-icons/react';
 import { AppTheme, VerifiedEntitlement } from '../types';
-import { IconBadge } from './ui/IconBadge';
+import { IconBadge, FilledIcon } from './ui/IconBadge';
 import { LegalModal } from './LegalModal';
 import { LegalDocId } from '../config/legal';
 import { activateLicense, getEntitlement } from '../utils/entitlementClient';
@@ -68,7 +68,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({ theme, onActivated, on
         {/* Header */}
         <div className="text-center space-y-2">
           <div className="flex justify-center">
-            <IconBadge icon={ShieldCheck} tone="indigo" size="xl" />
+            <IconBadge name="shield" tone="indigo" size="xl" />
           </div>
           <h1 className={`text-lg font-black tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}>
             Activate PausePulse
@@ -165,7 +165,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({ theme, onActivated, on
             rel="noopener noreferrer"
             className="flex items-center justify-center gap-1 text-[11px] text-indigo-400 hover:text-indigo-300 transition-colors"
           >
-            <Sparkle size={13} weight="duotone" />
+            <FilledIcon name="crown-three" tone="amber" size={15} />
             Get a license — from $4.99/mo
             <ArrowSquareOut size={13} weight="bold" />
           </a>

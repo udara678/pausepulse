@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Eye, Ear, HandPalm, Wind, Coffee, CheckCircle, Play, Pause, ArrowCounterClockwise } from '@phosphor-icons/react';
-import { IconBadge } from '../ui/IconBadge';
+import { CheckCircle, Play, Pause, ArrowCounterClockwise } from '@phosphor-icons/react';
+import { IconBadge, FilledIcon } from '../ui/IconBadge';
 
 type AppTheme = 'dark' | 'light';
 
@@ -24,35 +24,35 @@ const steps: Step[] = [
     number: 1,
     sense: 'SEE',
     prompt: 'Look around and name 5 things you can see right now.',
-    icon: <Eye size={52} weight="duotone" />,
+    icon: <FilledIcon name="eyes" tone="sky" size={48} />,
     color: 'var(--accent)',
   },
   {
     number: 2,
     sense: 'HEAR',
     prompt: 'Pause and notice 4 things you can hear around you.',
-    icon: <Ear size={52} weight="duotone" />,
+    icon: <FilledIcon name="music" tone="violet" size={48} />,
     color: 'var(--success)',
   },
   {
     number: 3,
     sense: 'TOUCH',
     prompt: 'Reach out and touch 3 things near you — notice how they feel.',
-    icon: <HandPalm size={52} weight="duotone" />,
+    icon: <FilledIcon name="palm" tone="amber" size={48} />,
     color: 'var(--warning)',
   },
   {
     number: 4,
     sense: 'SMELL',
     prompt: 'Take a slow breath and notice 2 things you can smell.',
-    icon: <Wind size={52} weight="duotone" />,
+    icon: <FilledIcon name="leaves-one" tone="teal" size={48} />,
     color: 'var(--accent)',
   },
   {
     number: 5,
     sense: 'TASTE',
     prompt: 'Focus quietly for a moment — notice 1 thing you can taste.',
-    icon: <Coffee size={52} weight="duotone" />,
+    icon: <FilledIcon name="tea-drink" tone="emerald" size={48} />,
     color: 'var(--success)',
   },
 ];
@@ -111,7 +111,7 @@ export function Grounding54321({ onComplete }: Props) {
   if (completed) {
     return (
       <div className="flex flex-col items-center justify-center gap-6 py-10 px-6 text-center">
-        <IconBadge icon={CheckCircle} tone="emerald" size="xl" />
+        <IconBadge name="check-one" tone="emerald" size="xl" />
         <div>
           <h2 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>
             Feeling Calm Again

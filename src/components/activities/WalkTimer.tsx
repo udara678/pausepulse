@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { Footprints, Pause, Play, ArrowCounterClockwise, Lightbulb, CheckCircle } from "@phosphor-icons/react";
-import { IconBadge } from "../ui/IconBadge";
+import { Pause, Play, ArrowCounterClockwise, CheckCircle } from "@phosphor-icons/react";
+import { IconBadge, FilledIcon } from "../ui/IconBadge";
 
 type AppTheme = "light" | "dark";
 
@@ -81,7 +81,7 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
     >
       {/* Header */}
       <div className="flex items-center gap-3">
-        <IconBadge icon={Footprints} tone="emerald" size="md" />
+        <IconBadge name="right-run" tone="emerald" size="md" />
         <div>
           <h2 className="text-lg font-semibold leading-tight">
             Short Walk
@@ -140,7 +140,7 @@ export function WalkTimer({ onComplete }: WalkTimerProps) {
           }}
           className="rounded-xl px-4 py-3 text-sm text-center min-h-[52px] flex items-center justify-center gap-2 transition-all duration-500"
         >
-          <Lightbulb size={17} weight="duotone" className="text-amber-500 shrink-0" />
+          <FilledIcon name="desk-lamp-one" tone="amber" size={18} />
           <span>{TIPS[tipIndex]}</span>
         </div>
       )}

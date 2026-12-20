@@ -1,155 +1,107 @@
 import React from 'react';
-import type { IconProps } from '@phosphor-icons/react';
-import {
-  PersonArmsSpread,
-  Eye,
-  FlowerLotus,
-  Wind,
-  Lightning,
-  NotePencil,
-  Heart,
-  ListChecks,
-  PaperPlaneTilt,
-  Footprints,
-  Smiley,
-  GameController,
-  Drop,
-  Timer,
-  Coffee,
-  Island,
-  Armchair,
-  Barbell,
-  Trophy,
-  Gift,
-  Ticket,
-  Sparkle,
-} from '@phosphor-icons/react';
+import { FilledIcon, FilledIconName, IconTone } from './FilledIcon';
 
-export type IconTone =
-  | 'accent'
-  | 'indigo'
-  | 'violet'
-  | 'cyan'
-  | 'sky'
-  | 'emerald'
-  | 'teal'
-  | 'amber'
-  | 'orange'
-  | 'rose'
-  | 'pink'
-  | 'slate';
+export type { FilledIconName, IconTone };
+export { FilledIcon };
 
 export type IconBadgeSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
-const TONE_CLASSES: Record<IconTone, string> = {
-  accent:
-    'from-[var(--accent)]/22 via-[var(--accent)]/12 to-[var(--accent)]/5 border-[var(--accent)]/30 text-[var(--accent)]',
-  indigo:
-    'from-indigo-500/22 via-indigo-500/10 to-indigo-500/5 border-indigo-500/30 text-indigo-600 dark:text-indigo-400',
-  violet:
-    'from-violet-500/22 via-violet-500/10 to-violet-500/5 border-violet-500/30 text-violet-600 dark:text-violet-400',
-  cyan:
-    'from-cyan-500/22 via-cyan-500/10 to-cyan-500/5 border-cyan-500/30 text-cyan-600 dark:text-cyan-400',
-  sky:
-    'from-sky-500/22 via-sky-500/10 to-sky-500/5 border-sky-500/30 text-sky-600 dark:text-sky-400',
-  emerald:
-    'from-emerald-500/22 via-emerald-500/10 to-emerald-500/5 border-emerald-500/30 text-emerald-600 dark:text-emerald-400',
-  teal:
-    'from-teal-500/22 via-teal-500/10 to-teal-500/5 border-teal-500/30 text-teal-600 dark:text-teal-400',
-  amber:
-    'from-amber-500/22 via-amber-500/10 to-amber-500/5 border-amber-500/30 text-amber-600 dark:text-amber-400',
-  orange:
-    'from-orange-500/22 via-orange-500/10 to-orange-500/5 border-orange-500/30 text-orange-600 dark:text-orange-400',
-  rose:
-    'from-rose-500/22 via-rose-500/10 to-rose-500/5 border-rose-500/30 text-rose-600 dark:text-rose-400',
-  pink:
-    'from-pink-500/22 via-pink-500/10 to-pink-500/5 border-pink-500/30 text-pink-600 dark:text-pink-400',
-  slate:
-    'from-slate-500/20 via-slate-500/10 to-slate-500/5 border-slate-500/25 text-slate-600 dark:text-slate-300',
-};
-
 const SIZE_CLASSES: Record<IconBadgeSize, { box: string; icon: number }> = {
-  xs: { box: 'w-7 h-7 rounded-lg', icon: 15 },
-  sm: { box: 'w-8 h-8 rounded-xl', icon: 17 },
-  md: { box: 'w-9 h-9 rounded-xl', icon: 19 },
-  lg: { box: 'w-11 h-11 rounded-2xl', icon: 22 },
-  xl: { box: 'w-14 h-14 rounded-2xl', icon: 28 },
+  xs: { box: 'w-7 h-7 rounded-lg', icon: 17 },
+  sm: { box: 'w-8 h-8 rounded-xl', icon: 19 },
+  md: { box: 'w-10 h-10 rounded-xl', icon: 22 },
+  lg: { box: 'w-12 h-12 rounded-2xl', icon: 27 },
+  xl: { box: 'w-14 h-14 rounded-2xl', icon: 32 },
 };
 
 export interface IconBadgeProps {
-  icon: React.ComponentType<IconProps>;
+  name: FilledIconName;
   tone?: IconTone;
   size?: IconBadgeSize;
-  weight?: IconProps['weight'];
   className?: string;
 }
 
 /**
- * Modern squircle glass icon container paired with Phosphor Duotone icons.
- * Provides consistent geometry, lighting, and dark/light contrast across the app.
+ * Crisp neutral tile housing a Filled Line icon (Blendicons-style container).
+ * Keeps the container clean so the filled-line icon's own outline and solid color pop.
  */
 export const IconBadge: React.FC<IconBadgeProps> = ({
-  icon: Icon,
-  tone = 'accent',
+  name,
+  tone = 'indigo',
   size = 'md',
-  weight = 'duotone',
   className = '',
 }) => {
   const dims = SIZE_CLASSES[size];
   return (
     <span
       aria-hidden="true"
-      className={`inline-flex items-center justify-center shrink-0 border bg-gradient-to-br shadow-[inset_0_1px_0_rgba(255,255,255,0.16)] transition-transform duration-200 ${dims.box} ${TONE_CLASSES[tone]} ${className}`}
+      className={`pp-icon-tile inline-flex items-center justify-center shrink-0 border transition-transform duration-200 ${dims.box} ${className}`}
     >
-      <Icon size={dims.icon} weight={weight} />
+      <FilledIcon name={name} tone={tone} size={dims.icon} />
     </span>
   );
 };
 
-// ─── Unified Activity Icon Mapping (Breaks Hub, Mood Coach, Stats) ────────────
+// ─── Unified Visual Metadata (100% Unique — Zero Duplicates Across App) ───────
 
-export interface ActivityVisualMeta {
-  icon: React.ComponentType<IconProps>;
+export interface VisualIconMeta {
+  name: FilledIconName;
   tone: IconTone;
 }
 
-export const ACTIVITY_ICON_META: Record<string, ActivityVisualMeta> = {
-  // Core break tools
-  'mood-check-in': { icon: Smiley, tone: 'pink' },
-  '3-phase-breathing': { icon: Wind, tone: 'cyan' },
-  'bubble-pop': { icon: GameController, tone: 'amber' },
-  // Body & eye rest
-  'desk-stretch': { icon: PersonArmsSpread, tone: 'violet' },
-  'eye-rest': { icon: Eye, tone: 'sky' },
-  'eye-rest-20-20-20': { icon: Eye, tone: 'sky' },
-  'energizer': { icon: Lightning, tone: 'amber' },
-  'walk-timer': { icon: Footprints, tone: 'emerald' },
-  // Mindful / cognitive rest
-  'grounding': { icon: FlowerLotus, tone: 'teal' },
-  'grounding-54321': { icon: FlowerLotus, tone: 'teal' },
-  'long-exhale': { icon: Wind, tone: 'cyan' },
-  'long-exhale-breathing': { icon: Wind, tone: 'cyan' },
-  'brain-dump': { icon: NotePencil, tone: 'indigo' },
-  'gratitude-note': { icon: Heart, tone: 'rose' },
-  'task-triage': { icon: ListChecks, tone: 'violet' },
-  'kudos-note': { icon: PaperPlaneTilt, tone: 'sky' },
-  // Other actions
-  'log-water': { icon: Drop, tone: 'cyan' },
-  'start-focus-session': { icon: Timer, tone: 'indigo' },
+export const MOOD_ICON_META: Record<string, VisualIconMeta> = {
+  'anxious': { name: 'anguished-face', tone: 'rose' },
+  'physically-tired': { name: 'battery-empty', tone: 'orange' },
+  'mentally-blocked': { name: 'brain', tone: 'violet' },
+  'isolated': { name: 'people', tone: 'sky' },
+  'overwhelmed': { name: 'layers', tone: 'amber' },
+  'bored': { name: 'expressionless-face', tone: 'indigo' },
+  'frustrated': { name: 'angry-face', tone: 'rose' },
+  'eye-strain': { name: 'glasses-three', tone: 'cyan' },
+  'feeling-good': { name: 'grinning-face-with-open-mouth', tone: 'emerald' },
 };
 
-export function getActivityVisual(id: string): ActivityVisualMeta {
-  return ACTIVITY_ICON_META[id] || { icon: Sparkle, tone: 'accent' };
+export function getMoodVisual(moodId: string): VisualIconMeta {
+  return MOOD_ICON_META[moodId] || { name: 'face-with-smiling-open-eyes', tone: 'accent' };
 }
 
-// ─── Unified Company Reward Icon Mapping (Rewards Tab & HR Portal) ───────────
+export const ACTIVITY_ICON_META: Record<string, VisualIconMeta> = {
+  // Core break tools (each unique)
+  'mood-check-in': { name: 'face-with-smiling-open-eyes', tone: 'pink' },
+  '3-phase-breathing': { name: 'cloudy', tone: 'cyan' },
+  'bubble-pop': { name: 'game-handle', tone: 'amber' },
+  // Body & eye rest (each unique)
+  'desk-stretch': { name: 'gymnastics', tone: 'violet' },
+  'eye-rest': { name: 'eyes', tone: 'sky' },
+  'eye-rest-20-20-20': { name: 'eyes', tone: 'sky' },
+  'energizer': { name: 'lightning', tone: 'amber' },
+  'walk-timer': { name: 'right-run', tone: 'emerald' },
+  // Mindful / cognitive rest (each unique — distinct from Calm Breathing)
+  'grounding': { name: 'lotus', tone: 'teal' },
+  'grounding-54321': { name: 'lotus', tone: 'teal' },
+  'long-exhale': { name: 'leaves-two', tone: 'emerald' },
+  'long-exhale-breathing': { name: 'leaves-two', tone: 'emerald' },
+  'brain-dump': { name: 'notebook-and-pen', tone: 'indigo' },
+  'gratitude-note': { name: 'like', tone: 'rose' },
+  'task-triage': { name: 'checklist', tone: 'violet' },
+  'kudos-note': { name: 'message-sent', tone: 'sky' },
+  // Direct actions
+  'log-water': { name: 'water', tone: 'cyan' },
+  'start-focus-session': { name: 'rocket-one', tone: 'indigo' },
+};
 
-export function getRewardVisual(type: string, title: string = ''): ActivityVisualMeta {
+export function getActivityVisual(id: string): VisualIconMeta {
+  return ACTIVITY_ICON_META[id] || { name: 'star', tone: 'accent' };
+}
+
+// ─── Unified Company Reward Icon Mapping (Rewards Tab & HR Portal) ────────────
+
+export function getRewardVisual(type: string, title: string = ''): VisualIconMeta {
   const t = (type || '').toUpperCase();
   const lower = (title || '').toLowerCase();
 
   if (lower.includes('coffee') || lower.includes('cafe') || lower.includes('tea')) {
-    return { icon: Coffee, tone: 'amber' };
+    return { name: 'coffee-machine', tone: 'amber' };
   }
   if (
     lower.includes('fitness') ||
@@ -158,18 +110,18 @@ export function getRewardVisual(type: string, title: string = ''): ActivityVisua
     lower.includes('wellness') ||
     lower.includes('sport')
   ) {
-    return { icon: Barbell, tone: 'rose' };
+    return { name: 'sport', tone: 'rose' };
   }
   if (lower.includes('time off') || lower.includes('pto') || lower.includes('leave') || lower.includes('vacation')) {
-    return { icon: Island, tone: 'emerald' };
+    return { name: 'beach-umbrella', tone: 'emerald' };
   }
   if (lower.includes('desk') || lower.includes('chair') || lower.includes('comfort') || lower.includes('ergonomic')) {
-    return { icon: Armchair, tone: 'cyan' };
+    return { name: 'chair-one', tone: 'cyan' };
   }
 
-  if (t === 'VOUCHER') return { icon: Ticket, tone: 'amber' };
-  if (t === 'PERK') return { icon: Island, tone: 'emerald' };
-  if (t === 'HARDWARE') return { icon: Armchair, tone: 'cyan' };
-  if (t === 'BADGE') return { icon: Trophy, tone: 'violet' };
-  return { icon: Gift, tone: 'amber' };
+  if (t === 'VOUCHER') return { name: 'ticket', tone: 'amber' };
+  if (t === 'PERK') return { name: 'beach-umbrella', tone: 'emerald' };
+  if (t === 'HARDWARE') return { name: 'chair-one', tone: 'cyan' };
+  if (t === 'BADGE') return { name: 'gold-medal', tone: 'violet' };
+  return { name: 'gift-box', tone: 'pink' };
 }

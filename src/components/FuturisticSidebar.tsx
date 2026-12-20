@@ -1,18 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  House,
-  Coffee,
-  CalendarDots,
-  Palette,
-  ChartBar,
-  Gift,
-  GearSix,
-  CaretLeft,
-  CaretRight,
-  UserCircle,
-  Crown,
-  Trophy,
-} from '@phosphor-icons/react';
+import { CaretLeft, CaretRight } from '@phosphor-icons/react';
+import { FilledIcon, FilledIconName, IconTone } from './ui/FilledIcon';
 import { UserPlan, ActiveNavTab } from '../types';
 
 interface FuturisticSidebarProps {
@@ -69,41 +57,53 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
     };
   }, [isProfileOpen]);
 
-  const navItems = [
+  const navItems: {
+    id: ActiveNavTab;
+    label: string;
+    icon: FilledIconName;
+    tone: IconTone;
+    isActive: boolean;
+  }[] = [
     {
-      id: 'HOME' as ActiveNavTab,
+      id: 'HOME',
       label: 'Home',
-      icon: House,
+      icon: 'home',
+      tone: 'indigo',
       isActive: activeTab === 'HOME' || activeTab === 'TIMER',
     },
     {
-      id: 'BREAKS' as ActiveNavTab,
+      id: 'BREAKS',
       label: 'Breaks',
-      icon: Coffee,
+      icon: 'tea-drink',
+      tone: 'amber',
       isActive: ['BREAKS', 'MOOD', 'BREATHING', 'GAMES'].includes(activeTab),
     },
     {
-      id: 'CALENDAR' as ActiveNavTab,
+      id: 'CALENDAR',
       label: 'Calendar',
-      icon: CalendarDots,
+      icon: 'calendar-thirty-two',
+      tone: 'violet',
       isActive: activeTab === 'CALENDAR',
     },
     {
-      id: 'BACKGROUND_COLOR' as ActiveNavTab,
+      id: 'BACKGROUND_COLOR',
       label: 'Colors',
-      icon: Palette,
+      icon: 'platte',
+      tone: 'pink',
       isActive: activeTab === 'BACKGROUND_COLOR',
     },
     {
-      id: 'ANALYTICS' as ActiveNavTab,
+      id: 'ANALYTICS',
       label: 'My Stats',
-      icon: ChartBar,
+      icon: 'chart-histogram-two',
+      tone: 'cyan',
       isActive: activeTab === 'ANALYTICS',
     },
     {
-      id: 'REWARDS' as ActiveNavTab,
+      id: 'REWARDS',
       label: 'Rewards',
-      icon: Gift,
+      icon: 'gift',
+      tone: 'rose',
       isActive: activeTab === 'REWARDS' || activeTab === 'ACHIEVEMENTS',
     },
   ];
@@ -138,10 +138,9 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
           </button>
         </div>
 
-        {/* 4 Main Nav Items */}
+        {/* Main Nav Items */}
         <nav className="space-y-1" aria-label="Main Navigation">
           {navItems.map((item) => {
-            const Icon = item.icon;
             return (
               <div key={item.id} className="relative group">
                 <button
@@ -152,7 +151,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                   className={`relative w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none ${
                     item.isActive
                       ? 'bg-gradient-to-br from-[var(--accent)]/20 to-[var(--accent)]/8 text-[var(--accent)] font-bold border border-[var(--accent)]/25 shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
-                      : 'text-[var(--text-muted)] border border-transparent hover:text-[var(--accent)] hover:bg-[var(--accent)]/10'
+                      : 'text-[var(--text-muted)] border border-transparent hover:text-[var(--text)] hover:bg-[var(--accent)]/10'
                   } ${!isExpanded ? 'justify-center px-0' : ''}`}
                 >
                   {item.isActive && (
@@ -161,10 +160,11 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                       className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[var(--accent)]"
                     />
                   )}
-                  <Icon
-                    size={20}
-                    weight={item.isActive ? 'duotone' : 'regular'}
-                    className="shrink-0"
+                  <FilledIcon
+                    name={item.icon}
+                    tone={item.tone}
+                    size={21}
+                    className={`transition-transform duration-150 ${item.isActive ? 'scale-105' : 'opacity-85 group-hover:opacity-100 group-hover:scale-105'}`}
                   />
                   {isExpanded && <span className="truncate">{item.label}</span>}
                 </button>
@@ -202,10 +202,11 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                 className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[var(--accent)]"
               />
             )}
-            <GearSix
-              size={20}
-              weight={isSettingsActive ? 'duotone' : 'regular'}
-              className="shrink-0"
+            <FilledIcon
+              name="setting-two"
+              tone="slate"
+              size={21}
+              className={`transition-transform duration-150 ${isSettingsActive ? 'scale-105' : 'opacity-85 group-hover:opacity-100 group-hover:scale-105'}`}
             />
             {isExpanded && <span className="truncate">Settings</span>}
           </button>
@@ -229,8 +230,8 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
               !isExpanded ? 'justify-center' : ''
             }`}
           >
-            <div className="shrink-0 text-[var(--text-muted)] group-hover:text-[var(--accent)] transition-colors">
-              <UserCircle size={28} weight="duotone" />
+            <div className="shrink-0 transition-transform group-hover:scale-105">
+              <FilledIcon name="user" tone="sky" size={24} />
             </div>
             {isExpanded && (
               <div className="flex flex-col text-left overflow-hidden">
@@ -265,7 +266,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                 <p className="text-[10px] text-[var(--text-muted)] font-mono flex items-center gap-1">
                   {levelInfo.level >= 4 ? (
                     <>
-                      <Trophy size={12} weight="duotone" className="text-amber-500 shrink-0" />
+                      <FilledIcon name="trophy" tone="amber" size={14} />
                       <span>Max Level Reached</span>
                     </>
                   ) : (
@@ -286,7 +287,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                     }}
                     className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer text-left"
                   >
-                    <Crown size={16} weight="duotone" className="text-amber-500 shrink-0" />
+                    <FilledIcon name="building-four" tone="amber" size={17} />
                     <span>Team Portal</span>
                   </button>
                 </div>

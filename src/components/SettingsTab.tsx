@@ -1,23 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
-  SlidersHorizontal,
-  Palette,
-  Sun,
-  MoonStars,
-  Laptop,
-  Timer,
-  Coffee,
-  ForkKnife,
-  Drop,
-  SpeakerHigh,
   Play,
   ArrowCounterClockwise,
-  ShieldWarning,
   CheckCircle,
   Pulse,
   Heart,
   ArrowSquareOut,
-  Sparkle,
   UploadSimple,
   MusicNotes,
   Trash,
@@ -26,7 +14,7 @@ import {
   ShieldCheck,
 } from '@phosphor-icons/react';
 import { Settings, AppTheme, SoundTone } from '../types';
-import { IconBadge } from './ui/IconBadge';
+import { IconBadge, FilledIcon } from './ui/IconBadge';
 import { LegalModal } from './LegalModal';
 import { LEGAL_INFO, LegalDocId } from '../config/legal';
 import { ToggleSwitch } from './common/ToggleSwitch';
@@ -161,7 +149,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── Page Header ── */}
       <div className="flex items-center justify-between glass-panel p-4 rounded-3xl border border-[var(--border)] shadow-md">
         <div className="flex items-center space-x-3">
-          <IconBadge icon={SlidersHorizontal} tone="accent" size="md" />
+          <IconBadge name="config" tone="indigo" size="md" />
           <div>
             <h1 className="text-lg font-black tracking-tight text-[var(--text)] flex items-center gap-2">
               Settings
@@ -191,7 +179,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 1: TIMER & BREAKS ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <IconBadge icon={Timer} tone="indigo" size="xs" />
+          <IconBadge name="alarm-clock" tone="indigo" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">Timers & Breaks</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
@@ -205,7 +193,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <Timer size={15} weight="duotone" className="text-indigo-600 dark:text-indigo-400" /> Focus Session
+                <FilledIcon name="target" tone="indigo" size={16} /> Focus Session
               </span>
               <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
                 {settings.breakIntervalMins}m
@@ -233,7 +221,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <Coffee size={15} weight="duotone" className="text-emerald-600 dark:text-emerald-400" /> Rest Break
+                <FilledIcon name="tea-drink" tone="emerald" size={16} /> Rest Break
               </span>
               <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
                 {settings.breakDurationMins}m
@@ -261,7 +249,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <ForkKnife size={15} weight="duotone" className="text-amber-600 dark:text-amber-400" /> Lunch Meal
+                <FilledIcon name="chopsticks-fork" tone="amber" size={16} /> Lunch Meal
               </span>
               <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">
                 {settings.lunchBreakMins}m
@@ -317,7 +305,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center space-x-2.5">
-            <IconBadge icon={Drop} tone="cyan" size="xs" />
+            <IconBadge name="bottle-one" tone="cyan" size="xs" />
             <div>
               <h2 className="text-sm font-black text-[var(--text)]">Daily Water Goal</h2>
               <p className="text-[11px] text-[var(--text-muted)]">
@@ -390,7 +378,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 3: NOTIFICATIONS & SOUND ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <IconBadge icon={SpeakerHigh} tone="violet" size="xs" />
+          <IconBadge name="volume-notice" tone="violet" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">Sounds & Alerts</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
@@ -520,7 +508,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 4: THEME & COLORS ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <IconBadge icon={Palette} tone="accent" size="xs" />
+          <IconBadge name="desk-lamp-one" tone="amber" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">Theme & Colors</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
@@ -542,7 +530,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             }`}
           >
             <div className="flex items-center space-x-2.5">
-              <IconBadge icon={MoonStars} tone="violet" size="xs" />
+              <IconBadge name="cloudy-night" tone="violet" size="xs" />
               <div>
                 <div className="text-xs font-bold text-[var(--text)]">Dark</div>
                 <div className="text-[10px] text-[var(--text-muted)]">Easy on eyes</div>
@@ -562,7 +550,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             }`}
           >
             <div className="flex items-center space-x-2.5">
-              <IconBadge icon={Sun} tone="amber" size="xs" />
+              <IconBadge name="star" tone="amber" size="xs" />
               <div>
                 <div className="text-xs font-bold text-[var(--text)]">Light</div>
                 <div className="text-[10px] text-[var(--text-muted)]">Daylight mode</div>
@@ -582,7 +570,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             }`}
           >
             <div className="flex items-center space-x-2.5">
-              <IconBadge icon={Laptop} tone="cyan" size="xs" />
+              <IconBadge name="laptop" tone="sky" size="xs" />
               <div>
                 <div className="text-xs font-bold text-[var(--text)]">System</div>
                 <div className="text-[10px] text-[var(--text-muted)]">Match OS theme</div>
@@ -607,7 +595,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 onClick={onOpenOrbMixer}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/10 transition-colors cursor-pointer shrink-0"
               >
-                <Palette size={14} weight="duotone" />
+                <FilledIcon name="color-filter" tone="pink" size={15} />
                 <span>Open Full View</span>
                 <ArrowUpRight size={12} weight="bold" />
               </button>
@@ -646,7 +634,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 5: BREAK RULES & SUPPORT ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <IconBadge icon={ShieldWarning} tone="rose" size="xs" />
+          <IconBadge name="protect" tone="rose" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">Break Rules & Support</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
@@ -675,7 +663,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
             <div>
               <div className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-                <Heart size={15} weight="duotone" className="text-rose-600 dark:text-rose-400" />
+                <FilledIcon name="love-and-help" tone="rose" size={16} />
                 Company Support Link
               </div>
               <div className="text-[10px] text-[var(--text-muted)]">
@@ -702,7 +690,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 6: ABOUT ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <IconBadge icon={Sparkle} tone="accent" size="xs" />
+          <IconBadge name="five-star-badge" tone="indigo" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">About PausePulse</h2>
             <p className="text-[11px] text-[var(--text-muted)]">

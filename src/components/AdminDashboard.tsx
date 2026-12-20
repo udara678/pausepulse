@@ -1,10 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
   ShieldCheck,
-  UsersThree,
-  Drop,
-  Trophy,
-  TrendUp,
   Sparkle,
   Plus,
   CheckCircle,
@@ -12,22 +8,19 @@ import {
   ArrowsClockwise,
   PencilSimple,
   Trash,
-  LockSimple,
   UserCheck,
   DownloadSimple,
-  Heart,
   ArrowSquareOut,
   Crown,
-  Desktop,
   Key,
 } from '@phosphor-icons/react';
 import { AppTheme, UserPlan } from '../types';
-import { IconBadge, getRewardVisual } from './ui/IconBadge';
+import { IconBadge, FilledIcon, getRewardVisual } from './ui/IconBadge';
 import { getTeamConfig, setupTeamWorkspace } from '../utils/entitlementClient';
 
 export const getRewardIcon = (type: string, title: string = '') => {
-  const { icon: Icon, tone } = getRewardVisual(type, title);
-  return <IconBadge icon={Icon} tone={tone} size="md" />;
+  const { name, tone } = getRewardVisual(type, title);
+  return <IconBadge name={name} tone={tone} size="md" />;
 };
 
 interface AdminDashboardProps {
@@ -555,7 +548,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {userPlan !== 'team' ? (
         <div className="glass-panel p-8 rounded-3xl border border-[var(--border)] text-center space-y-4 shadow-md">
           <div className="flex justify-center">
-            <IconBadge icon={LockSimple} tone="amber" size="xl" />
+            <IconBadge name="lock" tone="amber" size="xl" />
           </div>
           <div>
             <h2 className="text-base font-black text-[var(--text)]">Team Plan Required</h2>
@@ -577,7 +570,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         <div className="glass-panel p-6 rounded-3xl border border-[var(--border)] max-w-md mx-auto w-full space-y-4 shadow-md">
           <div className="text-center space-y-1.5">
             <div className="flex justify-center mb-2">
-              <IconBadge icon={ShieldCheck} tone="indigo" size="lg" />
+              <IconBadge name="shield" tone="indigo" size="lg" />
             </div>
             <h2 className="text-base font-black text-[var(--text)]">
               {authMode === 'setup' ? 'Create Company Workspace' : 'Team Admin Sign-In'}
@@ -757,7 +750,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* Active Seats */}
             <div className="glass-2 p-4 rounded-2xl border border-[var(--border)] transition-colors">
               <div className="flex items-center justify-between mb-2">
-                <IconBadge icon={UsersThree} tone="indigo" size="xs" />
+                <IconBadge name="every-user" tone="indigo" size="xs" />
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-300 font-bold border border-indigo-500/25">
                   {data.activeSeats} / {data.totalSeats} Seats
                 </span>
@@ -773,7 +766,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* Hydration Avg */}
             <div className="glass-2 p-4 rounded-2xl border border-[var(--border)] transition-colors">
               <div className="flex items-center justify-between mb-2">
-                <IconBadge icon={Drop} tone="cyan" size="xs" />
+                <IconBadge name="water-rate" tone="cyan" size="xs" />
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold border border-cyan-500/25">
                   Daily Water
                 </span>
@@ -789,7 +782,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* Breaks Completed */}
             <div className="glass-2 p-4 rounded-2xl border border-[var(--border)] transition-colors">
               <div className="flex items-center justify-between mb-2">
-                <IconBadge icon={TrendUp} tone="emerald" size="xs" />
+                <IconBadge name="trend-two" tone="emerald" size="xs" />
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/25">
                   30-Day Total
                 </span>
@@ -807,7 +800,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center space-x-2">
-                <IconBadge icon={Desktop} tone="sky" size="xs" />
+                <IconBadge name="computer" tone="sky" size="xs" />
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text)]">
                     Connected Team PCs ({data.activeSeats}/{data.totalSeats})
@@ -835,7 +828,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     className="flex items-center justify-between gap-2 p-3 rounded-2xl border border-[var(--border)] bg-[var(--surface-card)]"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <IconBadge icon={Desktop} tone="slate" size="sm" />
+                      <IconBadge name="laptop" tone="slate" size="sm" />
                       <div className="min-w-0">
                         <div className="text-xs font-bold text-[var(--text)] truncate">{dev.deviceName}</div>
                         <div className="text-[10px] text-[var(--text-muted)] font-mono">
@@ -861,7 +854,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center space-x-2">
-                <IconBadge icon={Trophy} tone="amber" size="xs" />
+                <IconBadge name="gift-box" tone="amber" size="xs" />
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text)]">Company Rewards</h3>
                   <p className="text-[10px] text-[var(--text-muted)]">
@@ -937,7 +930,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md">
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2.5">
-                <IconBadge icon={Heart} tone="rose" size="xs" />
+                <IconBadge name="love-and-help" tone="rose" size="xs" />
                 <div>
                   <h3 className="text-xs font-bold text-[var(--text)]">Company Support Link</h3>
                   <p className="text-[10px] text-[var(--text-muted)]">
@@ -1013,7 +1006,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="w-full max-w-sm rounded-3xl p-6 space-y-4 border border-[var(--border)] glass-modal shadow-2xl animate-in zoom-in-95">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold flex items-center gap-1.5 text-[var(--text)]">
-                <Trophy size={16} weight="duotone" className="text-amber-500" />
+                <FilledIcon name="gift-box" tone="amber" size={17} />
                 <span>{editingReward ? 'Edit Company Reward' : 'Add New Company Reward'}</span>
               </h3>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-400">

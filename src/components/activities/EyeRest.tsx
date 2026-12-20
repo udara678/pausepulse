@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { Eye, CheckCircle, Play, Pause, ArrowCounterClockwise } from '@phosphor-icons/react';
-import { IconBadge } from '../ui/IconBadge';
+import { CheckCircle, Play, Pause, ArrowCounterClockwise } from '@phosphor-icons/react';
+import { IconBadge, FilledIcon } from '../ui/IconBadge';
 
 export type AppTheme = 'dark' | 'light';
 
@@ -75,7 +75,7 @@ export function EyeRest({ onComplete }: EyeRestProps) {
         className="flex flex-col items-center justify-center gap-6 py-10 px-6 text-center"
         style={{ color: 'var(--text)' }}
       >
-        <IconBadge icon={CheckCircle} tone="emerald" size="xl" />
+        <IconBadge name="check-one" tone="emerald" size="xl" />
         <div>
           <h2 className="text-2xl font-bold mb-1">Eyes Refreshed!</h2>
           <p className="text-sm" style={{ color: 'var(--text-muted)' }}>
@@ -118,7 +118,7 @@ export function EyeRest({ onComplete }: EyeRestProps) {
             boxShadow: '0 0 28px 4px color-mix(in srgb, var(--accent) 18%, transparent)',
           }}
         >
-          <Eye size={52} weight="duotone" style={{ color: 'var(--accent)' }} />
+          <FilledIcon name="eyes" tone="sky" size={56} />
         </div>
 
         <div>
@@ -194,7 +194,7 @@ export function EyeRest({ onComplete }: EyeRestProps) {
 
         {/* Center content */}
         <div className="flex flex-col items-center gap-1 z-10">
-          <Eye size={28} weight="duotone" style={{ color: 'var(--accent)' }} />
+          <FilledIcon name="eyes" tone="sky" size={30} />
           <span
             className="text-2xl font-bold tabular-nums leading-none"
             style={{ color: 'var(--text)' }}

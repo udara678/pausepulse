@@ -150,7 +150,7 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
         className="flex flex-col items-center justify-center gap-6 py-10 px-6 text-center"
         style={{ color: 'var(--text)' }}
       >
-        <IconBadge icon={CheckCircle} tone={skipped ? 'slate' : 'emerald'} size="xl" />
+        <IconBadge name="check-one" tone={skipped ? 'slate' : 'emerald'} size="xl" />
         <div>
           <h2 className="text-2xl font-bold mb-1">
             {skipped ? 'Stretch Skipped' : 'Stretch Complete!'}

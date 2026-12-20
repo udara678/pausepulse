@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { CheckCircle, Play, Pause, ArrowCounterClockwise, Wind, Leaf } from '@phosphor-icons/react';
+import { CheckCircle, Play, Pause, ArrowCounterClockwise } from '@phosphor-icons/react';
 import { AppTheme } from '../../types';
 import { IconBadge } from '../ui/IconBadge';
 
@@ -50,7 +50,7 @@ export const LongExhaleBreathe: React.FC<LongExhaleBreatheProps> = ({ onComplete
     return (
       <div className="p-6 max-w-sm mx-auto text-center space-y-4">
         <div className="flex justify-center">
-          <IconBadge icon={Leaf} tone="emerald" size="xl" />
+          <IconBadge name="check-one" tone="emerald" size="xl" />
         </div>
         <div>
           <h2 className="text-base font-black text-[var(--text)]">Feeling Relaxed</h2>
@@ -78,7 +78,7 @@ export const LongExhaleBreathe: React.FC<LongExhaleBreatheProps> = ({ onComplete
   return (
     <div className="p-6 max-w-sm mx-auto text-center space-y-5">
       <div className="flex flex-col items-center gap-1.5">
-        <IconBadge icon={Wind} tone="cyan" size="md" />
+        <IconBadge name="leaves-two" tone="emerald" size="md" />
         <h2 className="text-base font-black text-[var(--text)]">Slow Breath Out</h2>
         <p className="text-xs text-[var(--text-muted)]">
           Breathe in 4s · Breathe out 6s (Slow breathing helps you relax)

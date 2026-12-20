@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowRight, CheckCircle, Sparkle, ListChecks, Target } from '@phosphor-icons/react';
+import { ArrowRight, CheckCircle } from '@phosphor-icons/react';
 import { IconBadge } from '../ui/IconBadge';
 
 type Stage = 'list' | 'pick' | 'focus';
@@ -31,7 +31,7 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
       {stage === 'list' && (
         <>
           <div className="flex items-center gap-2.5">
-            <IconBadge icon={ListChecks} tone="violet" size="sm" />
+            <IconBadge name="checklist" tone="violet" size="sm" />
             <div>
               <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
                 List Your Tasks
@@ -83,7 +83,7 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
       {stage === 'pick' && (
         <>
           <div className="flex items-center gap-2.5">
-            <IconBadge icon={Target} tone="accent" size="sm" />
+            <IconBadge name="aiming" tone="amber" size="sm" />
             <div>
               <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
                 Pick One Task
@@ -138,7 +138,7 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
       {stage === 'focus' && (
         <>
           <div className="flex items-center gap-2.5">
-            <IconBadge icon={CheckCircle} tone="emerald" size="sm" />
+            <IconBadge name="check-one" tone="emerald" size="sm" />
             <div>
               <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
                 Your Focus
@@ -158,7 +158,7 @@ export function TaskTriage({ onComplete }: TaskTriageProps) {
               boxShadow: '0 0 32px -4px var(--accent)',
             }}
           >
-            <IconBadge icon={Sparkle} tone="accent" size="md" />
+            <IconBadge name="rocket-one" tone="indigo" size="md" />
             <p className="text-2xl font-black leading-snug break-words max-w-full" style={{ color: 'var(--text)' }}>
               {picked}
             </p>

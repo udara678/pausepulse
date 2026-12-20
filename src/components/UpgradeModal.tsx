@@ -2,8 +2,6 @@ import React, { useEffect, useState } from 'react';
 import {
   X,
   Check,
-  Crown,
-  Key,
   ShieldCheck,
   CircleNotch,
   CheckCircle,
@@ -12,10 +10,9 @@ import {
   ArrowsClockwise,
   Minus,
   Plus,
-  UsersThree,
 } from '@phosphor-icons/react';
 import { AppTheme, BillingCurrency, CheckoutPlan, UserPlan, VerifiedEntitlement } from '../types';
-import { IconBadge } from './ui/IconBadge';
+import { IconBadge, FilledIcon } from './ui/IconBadge';
 import { LegalModal } from './LegalModal';
 import { LEGAL_INFO, LegalDocId } from '../config/legal';
 import {
@@ -189,7 +186,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
         {/* Header */}
         <div className="text-center space-y-2 pt-1">
           <div className="flex justify-center mb-1">
-            <IconBadge icon={Crown} tone="amber" size="lg" />
+            <IconBadge name="crown-three" tone="amber" size="lg" />
           </div>
           <h2 id="upgrade-modal-title" className="text-lg font-black tracking-tight flex items-center justify-center gap-2 text-[var(--text)]">
             <span>Upgrade PausePulse</span>
@@ -385,7 +382,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                 }`}
               >
                 <div className="flex items-center gap-1.5">
-                  <UsersThree size={15} weight="duotone" className="text-amber-500 shrink-0" />
+                  <FilledIcon name="every-user" tone="amber" size={16} />
                   <span className="text-[11px] font-bold text-[var(--text)]">PCs / Seats</span>
                 </div>
                 <div className="flex items-center gap-1.5">
@@ -532,7 +529,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           ) : (
             <form onSubmit={handleActivate} className="space-y-2">
               <div className="flex items-center gap-1.5">
-                <Key size={15} weight="duotone" className="text-[var(--accent)] shrink-0" />
+                <FilledIcon name="key" tone="indigo" size={16} />
                 <span className="font-bold text-[var(--text)]">Already purchased or have a Team Key? Activate here</span>
               </div>
               <div className="flex items-center gap-2">

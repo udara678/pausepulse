@@ -2,8 +2,6 @@ import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react'
 import {
   CaretLeft,
   CaretRight,
-  Clock,
-  CalendarDots,
   PencilSimple,
   Trash,
   Plus,
@@ -11,10 +9,9 @@ import {
   X,
   FloppyDisk,
   ArrowCounterClockwise,
-  GlobeHemisphereWest,
 } from '@phosphor-icons/react';
 import { AppTheme } from '../types';
-import { IconBadge } from './ui/IconBadge';
+import { IconBadge, FilledIcon } from './ui/IconBadge';
 import {
   COUNTRY_TIMEZONES,
   getUtcOffsetLabel,
@@ -363,7 +360,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
       {/* ── Header: Live Clock + Country & Time Zone Dropdowns ─────────── */}
       <div className="glass-panel rounded-3xl border border-[var(--border)] p-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
-          <IconBadge icon={Clock} tone="accent" size="md" />
+          <IconBadge name="globe" tone="sky" size="md" />
           <div className="min-w-0">
             <div className="text-xl font-black font-mono tracking-tight text-[var(--text)] tabular-nums">
               {zonedNow.timeString}
@@ -381,7 +378,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
         <div className="flex items-end gap-2.5 flex-wrap">
           <label className="flex flex-col gap-1">
             <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1 pl-0.5">
-              <GlobeHemisphereWest size={12} weight="duotone" />
+              <FilledIcon name="globe" tone="sky" size={13} />
               Country
             </span>
             <select
@@ -552,7 +549,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
           <div className="glass-panel rounded-3xl border border-[var(--border)] p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <IconBadge icon={CalendarDots} tone="accent" size="md" />
+                <IconBadge name="calendar-dot" tone="violet" size="md" />
                 <div className="min-w-0">
                   <div className="text-sm font-black text-[var(--text)] truncate">
                     {MONTH_NAMES[selectedDate.month]} {selectedDate.day}, {selectedDate.year}
@@ -638,7 +635,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
           {/* Notes List */}
           {selectedNotes.length === 0 && !isAddingNote ? (
             <div className="glass-panel rounded-3xl border border-[var(--border)] p-8 text-center flex flex-col items-center">
-              <IconBadge icon={CalendarDots} tone="slate" size="lg" className="mb-3" />
+              <IconBadge name="notebook-one" tone="slate" size="lg" className="mb-3" />
               <p className="text-sm font-bold text-[var(--text-muted)]">No notes for this day</p>
               <p className="text-xs text-[var(--text-muted)]/70 mt-1">
                 Click <strong>Add Note</strong> to write tasks, reminders, or daily notes.

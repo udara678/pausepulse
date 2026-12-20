@@ -1,13 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  Clock,
-  Timer,
-  Drop,
-  Smiley,
-  Wind,
-  GameController,
-  Sun,
-  MoonStars,
   SpeakerHigh,
   SpeakerSlash,
   Play,
@@ -17,23 +9,14 @@ import {
   BookmarkSimple,
   X,
   Sparkle,
-  Crown,
   ArrowUpRight,
   ArrowLeft,
-  ShieldWarning,
-  ForkKnife,
-  Gift,
-  Coffee,
   Minus,
   Square,
-  Eye,
-  Flame,
   Brain,
   Heartbeat,
-  Palette,
-  Warning,
 } from '@phosphor-icons/react';
-import { IconBadge, getActivityVisual, getRewardVisual } from './components/ui/IconBadge';
+import { IconBadge, FilledIcon, getActivityVisual, getRewardVisual } from './components/ui/IconBadge';
 import { DeskStretch } from './components/activities/DeskStretch';
 import { EyeRest } from './components/activities/EyeRest';
 import { Grounding54321 } from './components/activities/Grounding54321';
@@ -255,7 +238,7 @@ class TabErrorBoundary extends React.Component<TabErrorBoundaryProps, TabErrorBo
       return (
         <div className="p-8 max-w-md mx-auto my-12 rounded-3xl border border-rose-500/35 glass-modal text-center space-y-4 shadow-2xl">
           <div className="flex justify-center">
-            <IconBadge icon={Warning} tone="rose" size="lg" />
+            <IconBadge name="caution" tone="rose" size="lg" />
           </div>
           <h3 className="text-base font-bold text-[var(--text)]">Temporary Render Error</h3>
           <p className="text-xs text-rose-700 dark:text-rose-300 font-mono">
@@ -1708,11 +1691,11 @@ export default function App() {
             title="Click to view plan features or switch plans"
           >
             {userPlan === 'team' ? (
-              <Crown size={15} weight="duotone" className="text-amber-600 dark:text-amber-400" />
+              <FilledIcon name="crown-three" tone="amber" size={16} />
             ) : userPlan === 'pro' ? (
-              <Crown size={15} weight="duotone" className="text-[var(--accent)]" />
+              <FilledIcon name="crown-three" tone="accent" size={16} />
             ) : (
-              <Sparkle size={15} weight="duotone" className="text-emerald-600 dark:text-emerald-400" />
+              <FilledIcon name="star" tone="emerald" size={15} />
             )}
             <span className="uppercase text-[10px] tracking-wider">
               {userPlan === 'team' ? 'Team Plan' : userPlan === 'pro' ? 'Pro Monthly' : 'Free Trial'}
@@ -1729,9 +1712,9 @@ export default function App() {
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
             {isDark ? (
-              <Sun size={15} weight="duotone" className="text-amber-400" />
+              <FilledIcon name="sun-one" tone="amber" size={16} />
             ) : (
-              <MoonStars size={15} weight="duotone" className="text-[var(--accent)]" />
+              <FilledIcon name="cloudy-night" tone="violet" size={16} />
             )}
           </button>
 
@@ -1817,7 +1800,7 @@ export default function App() {
             <div className="fixed bottom-5 right-5 z-40 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2.5rem)] pointer-events-auto">
               {eyeRestReminderVisible && (
                 <div className="glass-modal p-3.5 rounded-2xl border border-indigo-500/40 shadow-2xl flex items-start gap-3 animate-in slide-in-from-top">
-                  <IconBadge icon={Eye} tone="sky" size="md" />
+                  <IconBadge name="eyes" tone="sky" size="md" />
                   <div className="flex-1 min-w-0 space-y-2">
                     <div>
                       <div className="text-xs font-extrabold text-[var(--text)]">20-20-20 Eye Rest Time</div>
@@ -1851,7 +1834,7 @@ export default function App() {
 
               {hydrationReminderVisible && (
                 <div className="glass-modal p-3.5 rounded-2xl border border-cyan-500/40 shadow-2xl flex items-start gap-3 animate-in slide-in-from-top">
-                  <IconBadge icon={Drop} tone="cyan" size="md" />
+                  <IconBadge name="bottle-one" tone="cyan" size="md" />
                   <div className="flex-1 min-w-0 space-y-2">
                     <div>
                       <div className="text-xs font-extrabold text-[var(--text)]">Hydration Reminder</div>
@@ -1911,7 +1894,7 @@ export default function App() {
                           : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
-                      <Timer size={15} weight={displayedMode === 'FOCUS' ? 'fill' : 'duotone'} />
+                      <FilledIcon name="target" tone="indigo" size={16} />
                       <span>Focus</span>
                     </button>
                     <button
@@ -1923,7 +1906,7 @@ export default function App() {
                           : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
-                      <Coffee size={15} weight={displayedMode === 'BREAK' ? 'fill' : 'duotone'} />
+                      <FilledIcon name="tea-drink" tone="emerald" size={16} />
                       <span>Break</span>
                     </button>
                     <button
@@ -1935,7 +1918,7 @@ export default function App() {
                           : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
-                      <ForkKnife size={15} weight={displayedMode === 'LUNCH' ? 'fill' : 'duotone'} />
+                      <FilledIcon name="chopsticks-fork" tone="amber" size={16} />
                       <span>Lunch</span>
                     </button>
                   </div>
@@ -2099,7 +2082,7 @@ export default function App() {
                   {/* Focus Time */}
                   <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col items-center justify-center text-center shadow-md gap-1">
                     <div className="flex items-center gap-1.5">
-                      <Timer size={18} weight="duotone" className="text-indigo-500 dark:text-indigo-400" />
+                      <FilledIcon name="stopwatch" tone="indigo" size={20} />
                       <span className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.activeMinutes}m</span>
                     </div>
                     <div className="text-[11px] text-[var(--text-muted)] font-medium">Focus time</div>
@@ -2108,7 +2091,7 @@ export default function App() {
                   {/* Breaks */}
                   <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col items-center justify-center text-center shadow-md gap-1">
                     <div className="flex items-center gap-1.5">
-                      <Coffee size={18} weight="duotone" className="text-emerald-500 dark:text-emerald-400" />
+                      <FilledIcon name="hourglass-full" tone="emerald" size={20} />
                       <span className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.breaksCompleted}</span>
                     </div>
                     <div className="text-[11px] text-[var(--text-muted)] font-medium">Breaks done</div>
@@ -2116,8 +2099,8 @@ export default function App() {
 
                   {/* Water with +1 glass button */}
                   <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col justify-between items-center text-center shadow-md">
-                    <div className="text-sm font-bold tabular-nums text-[var(--text)] flex items-center justify-center gap-1">
-                      <Drop size={16} weight="duotone" className="text-cyan-500 dark:text-cyan-400 shrink-0" />
+                    <div className="text-sm font-bold tabular-nums text-[var(--text)] flex items-center justify-center gap-1.5">
+                      <FilledIcon name="water" tone="cyan" size={18} />
                       <span>
                         {Math.floor(stats.waterIntakeMl / 250)}/{Math.round(stats.waterTargetMl / 250)}{' '}
                         <span className="text-[10px] text-[var(--text-muted)] font-normal">
@@ -2137,7 +2120,7 @@ export default function App() {
                   {/* Streak */}
                   <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col items-center justify-center text-center shadow-md gap-1">
                     <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
-                      <Flame size={19} weight="duotone" />
+                      <FilledIcon name="fire" tone="orange" size={20} />
                       <span className="text-xl font-bold tabular-nums">{stats.streakDays}d</span>
                     </div>
                     <div className="text-[11px] text-[var(--text-muted)] font-medium">Day streak</div>
@@ -2221,7 +2204,7 @@ export default function App() {
                   {/* Header */}
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-[var(--border)]/40">
                     <div className="flex items-center gap-3">
-                      <IconBadge icon={Coffee} tone="accent" size="md" />
+                      <IconBadge name="sofa-two" tone="amber" size="md" />
                       <div>
                         <h2 className="text-lg sm:text-xl font-black tracking-tight text-[var(--text)]">
                           Breaks & Rest Activities
@@ -2258,7 +2241,7 @@ export default function App() {
                             onClick={() => setActiveTab('MOOD')}
                             className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-pink-500/60 hover:bg-pink-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
                           >
-                            <IconBadge icon={Smiley} tone="pink" size="md" className="group-hover:scale-105" />
+                            <IconBadge name="face-with-smiling-open-eyes" tone="pink" size="md" className="group-hover:scale-105" />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <h3 className="text-xs font-bold text-[var(--text)]">Mood Check-in</h3>
@@ -2277,7 +2260,7 @@ export default function App() {
                             onClick={() => setActiveTab('BREATHING')}
                             className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-cyan-500/60 hover:bg-cyan-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
                           >
-                            <IconBadge icon={Wind} tone="cyan" size="md" className="group-hover:scale-105" />
+                            <IconBadge name="cloudy" tone="cyan" size="md" className="group-hover:scale-105" />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <h3 className="text-xs font-bold text-[var(--text)]">Calm Breathing</h3>
@@ -2296,7 +2279,7 @@ export default function App() {
                             onClick={() => setActiveTab('GAMES')}
                             className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-amber-500/60 hover:bg-amber-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
                           >
-                            <IconBadge icon={GameController} tone="amber" size="md" className="group-hover:scale-105" />
+                            <IconBadge name="game-handle" tone="amber" size="md" className="group-hover:scale-105" />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <h3 className="text-xs font-bold text-[var(--text)] flex items-center gap-1">
@@ -2341,7 +2324,7 @@ export default function App() {
                                 onClick={() => setActiveBreakActivity(act.id)}
                                 className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-2.5 group"
                               >
-                                <IconBadge icon={visual.icon} tone={visual.tone} size="md" className="group-hover:scale-105" />
+                                <IconBadge name={visual.name} tone={visual.tone} size="md" className="group-hover:scale-105" />
                                 <div className="flex-1 min-w-0">
                                   <div className="flex items-center justify-between gap-1">
                                     <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
@@ -2385,7 +2368,7 @@ export default function App() {
                               onClick={() => setActiveBreakActivity(act.id)}
                               className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-2.5 group"
                             >
-                              <IconBadge icon={visual.icon} tone={visual.tone} size="md" className="group-hover:scale-105" />
+                              <IconBadge name={visual.name} tone={visual.tone} size="md" className="group-hover:scale-105" />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-1">
                                   <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
@@ -2459,7 +2442,7 @@ export default function App() {
               </div>
               <div className="text-center space-y-6 glass-panel p-6 rounded-3xl">
                 <div className="flex flex-col items-center gap-1.5">
-                  <IconBadge icon={Wind} tone="cyan" size="md" />
+                  <IconBadge name="cloudy" tone="cyan" size="md" />
                   <h2 className="text-lg font-black tracking-tight text-[var(--text)]">Calm Breathing</h2>
                   <p className="text-xs text-[var(--text-muted)]">Breathe in 4s · Hold 4s · Breathe out 4s</p>
                 </div>
@@ -2571,7 +2554,7 @@ export default function App() {
               {!PLAN_LIMITS[userPlan].bubbleGame ? (
                 <div className="p-8 rounded-3xl border border-[var(--border)] glass-panel text-center space-y-4">
                   <div className="flex justify-center">
-                    <IconBadge icon={GameController} tone="amber" size="xl" />
+                    <IconBadge name="game-handle" tone="amber" size="xl" />
                   </div>
                   <div>
                     <h3 className="text-base font-black text-[var(--text)]">Bubble Pop Game is a Pro Feature</h3>
@@ -2629,7 +2612,7 @@ export default function App() {
               <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <IconBadge icon={Gift} tone="accent" size="sm" />
+                    <IconBadge name="gift-box" tone="pink" size="sm" />
                     <div>
                       <h3 className="text-sm font-bold text-[var(--text)]">
                         Company Rewards
@@ -2666,7 +2649,7 @@ export default function App() {
                       >
                         <div className="flex items-start justify-between gap-2 mb-2">
                           <div className="flex items-center gap-2.5">
-                            <IconBadge icon={rewardVisual.icon} tone={rewardVisual.tone} size="md" />
+                            <IconBadge name={rewardVisual.name} tone={rewardVisual.tone} size="md" />
                             <div>
                               <span className="text-[10px] font-bold px-2 py-0.5 rounded-md font-mono uppercase bg-[var(--surface-2)] text-[var(--text-muted)] border border-[var(--border)]">
                                 {reward.type}
@@ -2785,7 +2768,7 @@ export default function App() {
               {/* Header Card */}
               <div className="w-full flex items-center justify-between glass-panel p-3.5 rounded-2xl mb-auto">
                 <div className="flex items-center gap-3">
-                  <IconBadge icon={Palette} tone="accent" size="md" />
+                  <IconBadge name="color-filter" tone="pink" size="md" />
                   <div>
                     <h1 className="text-lg font-black tracking-tight text-[var(--text)]">
                       Theme & Background Color
@@ -2840,7 +2823,7 @@ export default function App() {
         >
           <div className="glass-modal p-6 rounded-3xl max-w-md w-full shadow-2xl space-y-4 border border-rose-500/35 animate-in zoom-in-95">
             <div className="flex justify-center">
-              <IconBadge icon={ShieldWarning} tone="rose" size="lg" />
+              <IconBadge name="protect" tone="rose" size="lg" />
             </div>
             <div className="text-center space-y-2">
               <h3 id="strict-break-title" className="text-base font-bold text-[var(--text)]">
@@ -2885,7 +2868,7 @@ export default function App() {
         >
           <div className="glass-modal p-6 rounded-3xl max-w-md w-full shadow-2xl space-y-4 border border-[var(--border)] animate-in zoom-in-95">
             <div className="flex justify-center">
-              <IconBadge icon={Clock} tone="accent" size="lg" />
+              <IconBadge name="time" tone="indigo" size="lg" />
             </div>
             <div className="text-center space-y-2">
               <h3 id="switch-timer-title" className="text-base font-bold text-[var(--text)]">Switch Active Timer?</h3>

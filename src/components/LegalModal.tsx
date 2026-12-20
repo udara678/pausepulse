@@ -1,15 +1,7 @@
 import React, { useEffect, useState } from 'react';
-import {
-  X,
-  Scales,
-  ShieldCheck,
-  ArrowCounterClockwise,
-  Heart,
-  FileText,
-} from '@phosphor-icons/react';
-import type { IconProps } from '@phosphor-icons/react';
+import { X, FileText } from '@phosphor-icons/react';
 import { LEGAL_DOCUMENTS, LEGAL_INFO, LegalDocId } from '../config/legal';
-import { IconBadge, IconTone } from './ui/IconBadge';
+import { IconBadge, FilledIcon, FilledIconName, IconTone } from './ui/IconBadge';
 
 interface LegalModalProps {
   isOpen: boolean;
@@ -17,11 +9,11 @@ interface LegalModalProps {
   onClose: () => void;
 }
 
-const DOC_META: Record<LegalDocId, { icon: React.ComponentType<IconProps>; tone: IconTone }> = {
-  terms: { icon: Scales, tone: 'indigo' },
-  privacy: { icon: ShieldCheck, tone: 'emerald' },
-  refund: { icon: ArrowCounterClockwise, tone: 'amber' },
-  disclaimer: { icon: Heart, tone: 'rose' },
+const DOC_META: Record<LegalDocId, { name: FilledIconName; tone: IconTone }> = {
+  terms: { name: 'notebook-and-pen', tone: 'indigo' },
+  privacy: { name: 'shield', tone: 'emerald' },
+  refund: { name: 'ticket', tone: 'amber' },
+  disclaimer: { name: 'love-and-help', tone: 'rose' },
 };
 
 const DOC_ORDER: LegalDocId[] = ['terms', 'privacy', 'refund', 'disclaimer'];
@@ -67,7 +59,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
         {/* Top Header */}
         <div className="p-5 pb-3 border-b border-[var(--border)] flex items-start justify-between gap-3 shrink-0">
           <div className="flex items-center gap-3 min-w-0">
-            <IconBadge icon={meta.icon} tone={meta.tone} size="md" />
+            <IconBadge name={meta.name} tone={meta.tone} size="md" />
             <div className="min-w-0">
               <h2 id="legal-modal-title" className="text-base font-black tracking-tight text-[var(--text)] truncate">
                 {doc.title}
@@ -91,7 +83,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
         <div className="px-5 py-2.5 border-b border-[var(--border)]/60 flex items-center gap-1.5 flex-wrap shrink-0 bg-[var(--surface-2)]/40">
           {DOC_ORDER.map((id) => {
             const item = LEGAL_DOCUMENTS[id];
-            const TabIcon = DOC_META[id].icon;
+            const tabMeta = DOC_META[id];
             const isSelected = activeDoc === id;
             return (
               <button
@@ -104,7 +96,7 @@ export const LegalModal: React.FC<LegalModalProps> = ({
                     : 'border-[var(--border)] glass-pill text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]'
                 }`}
               >
-                <TabIcon size={14} weight={isSelected ? 'fill' : 'duotone'} />
+                <FilledIcon name={tabMeta.name} tone={tabMeta.tone} size={15} />
                 <span>{item.shortTitle}</span>
               </button>
             );

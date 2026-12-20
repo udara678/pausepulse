@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { CheckCircle, Heart } from '@phosphor-icons/react';
+import { CheckCircle } from '@phosphor-icons/react';
 import { AppTheme } from '../../types';
 import { IconBadge } from '../ui/IconBadge';
 
@@ -28,7 +28,7 @@ export const GratitudeNote: React.FC<GratitudeNoteProps> = ({ onComplete }) => {
   return (
     <div className="p-6 max-w-md mx-auto text-center space-y-5">
       <div className="flex justify-center">
-        <IconBadge icon={Heart} tone="rose" size="lg" />
+        <IconBadge name="like" tone="rose" size="lg" />
       </div>
 
       <div>
