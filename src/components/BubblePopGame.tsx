@@ -307,7 +307,7 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
       {/* ── Header ─────────────────────────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-          <IconBadge name="bubble-chart" tone="violet" size="sm" />
+          <IconBadge name="soap-bubble" tone="violet" size="sm" />
           <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 900, letterSpacing: '-0.03em',
             color: isDark ? '#f1f5f9' : '#1e1b4b' }}>
             Bubble Pop

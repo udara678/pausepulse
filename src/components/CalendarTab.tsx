@@ -549,7 +549,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
           <div className="glass-panel rounded-3xl border border-[var(--border)] p-4">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5 min-w-0">
-                <IconBadge name="calendar-dot" tone="violet" size="md" />
+                <IconBadge name="calendar-thirty-two" tone="violet" size="md" />
                 <div className="min-w-0">
                   <div className="text-sm font-black text-[var(--text)] truncate">
                     {MONTH_NAMES[selectedDate.month]} {selectedDate.day}, {selectedDate.year}

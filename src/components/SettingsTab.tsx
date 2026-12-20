@@ -149,7 +149,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── Page Header ── */}
       <div className="flex items-center justify-between glass-panel p-4 rounded-3xl border border-[var(--border)] shadow-md">
         <div className="flex items-center space-x-3">
-          <IconBadge name="config" tone="indigo" size="md" />
+          <IconBadge name="setting-two" tone="slate" size="md" />
           <div>
             <h1 className="text-lg font-black tracking-tight text-[var(--text)] flex items-center gap-2">
               Settings
@@ -508,7 +508,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 4: THEME & COLORS ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <IconBadge name="desk-lamp-one" tone="amber" size="xs" />
+          <IconBadge name="platte" tone="pink" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">Theme & Colors</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
@@ -530,7 +530,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             }`}
           >
             <div className="flex items-center space-x-2.5">
-              <IconBadge name="cloudy-night" tone="violet" size="xs" />
+              <IconBadge name="moon" tone="violet" size="xs" />
               <div>
                 <div className="text-xs font-bold text-[var(--text)]">Dark</div>
                 <div className="text-[10px] text-[var(--text-muted)]">Easy on eyes</div>
@@ -550,7 +550,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             }`}
           >
             <div className="flex items-center space-x-2.5">
-              <IconBadge name="star" tone="amber" size="xs" />
+              <IconBadge name="brightness" tone="amber" size="xs" />
               <div>
                 <div className="text-xs font-bold text-[var(--text)]">Light</div>
                 <div className="text-[10px] text-[var(--text-muted)]">Daylight mode</div>
@@ -595,7 +595,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 onClick={onOpenOrbMixer}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/10 transition-colors cursor-pointer shrink-0"
               >
-                <FilledIcon name="color-filter" tone="pink" size={15} />
+                <FilledIcon name="platte" tone="pink" size={15} />
                 <span>Open Full View</span>
                 <ArrowUpRight size={12} weight="bold" />
               </button>
@@ -690,7 +690,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── SECTION 6: ABOUT ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <IconBadge name="five-star-badge" tone="indigo" size="xs" />
+          <IconBadge name="info" tone="sky" size="xs" />
           <div>
             <h2 className="text-sm font-black text-[var(--text)]">About PausePulse</h2>
             <p className="text-[11px] text-[var(--text-muted)]">

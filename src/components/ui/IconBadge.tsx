@@ -66,10 +66,10 @@ export function getMoodVisual(moodId: string): VisualIconMeta {
 }
 
 export const ACTIVITY_ICON_META: Record<string, VisualIconMeta> = {
-  // Core break tools (each unique)
+  // Core break tools (each unique & consistent across Hub, Mood Coach, and Active Views)
   'mood-check-in': { name: 'face-with-smiling-open-eyes', tone: 'pink' },
-  '3-phase-breathing': { name: 'cloudy', tone: 'cyan' },
-  'bubble-pop': { name: 'game-handle', tone: 'amber' },
+  '3-phase-breathing': { name: 'whirlwind', tone: 'cyan' },
+  'bubble-pop': { name: 'soap-bubble', tone: 'violet' },
   // Body & eye rest (each unique)
   'desk-stretch': { name: 'gymnastics', tone: 'violet' },
   'eye-rest': { name: 'eyes', tone: 'sky' },
@@ -86,7 +86,7 @@ export const ACTIVITY_ICON_META: Record<string, VisualIconMeta> = {
   'task-triage': { name: 'checklist', tone: 'violet' },
   'kudos-note': { name: 'message-sent', tone: 'sky' },
   // Direct actions
-  'log-water': { name: 'water', tone: 'cyan' },
+  'log-water': { name: 'water-level', tone: 'cyan' },
   'start-focus-session': { name: 'rocket-one', tone: 'indigo' },
 };
 

@@ -284,7 +284,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
           <div
             className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-300 shadow-sm pp-icon-tile border"
           >
-            <FilledIcon name="color-filter" tone="accent" size={17} />
+            <FilledIcon name="platte" tone="pink" size={17} />
           </div>
 
           <div className="flex items-center space-x-2 min-w-0">

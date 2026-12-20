@@ -39,7 +39,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
 
       <div className="flex flex-wrap items-center justify-between gap-2 mb-3 relative z-10">
         <div className="flex items-center space-x-2.5">
-          <IconBadge name="water" tone="cyan" size="md" />
+          <IconBadge name="water-level" tone="cyan" size="md" />
           <div>
             <h2 className="text-xs font-bold flex items-center gap-1.5">
               <span className="text-[var(--text)] font-extrabold">Daily Water</span>

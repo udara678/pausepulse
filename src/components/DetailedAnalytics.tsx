@@ -311,7 +311,7 @@ const MostHelpfulActivities: React.FC<{
         </div>
         {activities.length === 0 ? (
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px 0', textAlign: 'center', gap: '8px' }}>
-            <IconBadge name="sofa-two" tone="accent" size="md" />
+            <IconBadge name="tea-drink" tone="amber" size="md" />
             <div>
               <div style={{ fontSize: '11px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>No activities completed yet</div>
               <div style={{ fontSize: '10px', color: mutedText, marginTop: '2px', maxWidth: '220px' }}>
@@ -576,7 +576,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 border: '1px solid rgba(99,102,241,0.25)',
               }}
             >
-              <IconBadge name="chart-line-area" tone="indigo" size="md" />
+              <IconBadge name="chart-histogram-two" tone="cyan" size="md" />
               <div>
                 <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
                   Welcome to My Stats
@@ -606,7 +606,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 badgeColor: isDark ? '#34d399' : '#047857',
               },
               {
-                icon: <IconBadge name="water-rate" tone="cyan" size="xs" />,
+                icon: <IconBadge name="water-level" tone="cyan" size="xs" />,
                 label: 'Water Today',
                 value: `${Math.floor(waterIntakeMl / 250)}/${Math.round(waterTargetMl / 250)} glasses`,
                 badge: waterIntakeMl >= waterTargetMl ? (
@@ -759,7 +759,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                   {[
                     { icon: <IconBadge name="sun-one" tone="amber" size="xs" />, label: 'Morning', sub: formatTimeRange(8, 12), pct: timeOfDayStats.morningPct, color: isDark ? '#fbbf24' : '#b45309' },
                     { icon: <IconBadge name="sunset" tone="orange" size="xs" />, label: 'Afternoon', sub: formatTimeRange(13, 17), pct: timeOfDayStats.afternoonPct, color: isDark ? '#818cf8' : '#4f46e5' },
-                    { icon: <IconBadge name="moon" tone="violet" size="xs" />, label: 'Evening', sub: formatTimeRange(18, 21), pct: timeOfDayStats.eveningPct, color: isDark ? '#34d399' : '#047857' },
+                    { icon: <IconBadge name="sleep" tone="violet" size="xs" />, label: 'Evening', sub: formatTimeRange(18, 21), pct: timeOfDayStats.eveningPct, color: isDark ? '#34d399' : '#047857' },
                   ].map(row => (
                     <div key={row.label}>
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>

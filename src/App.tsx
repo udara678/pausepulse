@@ -1712,9 +1712,9 @@ export default function App() {
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
             {isDark ? (
-              <FilledIcon name="sun-one" tone="amber" size={16} />
+              <FilledIcon name="brightness" tone="amber" size={16} />
             ) : (
-              <FilledIcon name="cloudy-night" tone="violet" size={16} />
+              <FilledIcon name="moon" tone="violet" size={16} />
             )}
           </button>
 
@@ -2100,7 +2100,7 @@ export default function App() {
                   {/* Water with +1 glass button */}
                   <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col justify-between items-center text-center shadow-md">
                     <div className="text-sm font-bold tabular-nums text-[var(--text)] flex items-center justify-center gap-1.5">
-                      <FilledIcon name="water" tone="cyan" size={18} />
+                      <FilledIcon name="water-level" tone="cyan" size={18} />
                       <span>
                         {Math.floor(stats.waterIntakeMl / 250)}/{Math.round(stats.waterTargetMl / 250)}{' '}
                         <span className="text-[10px] text-[var(--text-muted)] font-normal">
@@ -2204,7 +2204,7 @@ export default function App() {
                   {/* Header */}
                   <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-[var(--border)]/40">
                     <div className="flex items-center gap-3">
-                      <IconBadge name="sofa-two" tone="amber" size="md" />
+                      <IconBadge name="tea-drink" tone="amber" size="md" />
                       <div>
                         <h2 className="text-lg sm:text-xl font-black tracking-tight text-[var(--text)]">
                           Breaks & Rest Activities
@@ -2260,7 +2260,7 @@ export default function App() {
                             onClick={() => setActiveTab('BREATHING')}
                             className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-cyan-500/60 hover:bg-cyan-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
                           >
-                            <IconBadge name="cloudy" tone="cyan" size="md" className="group-hover:scale-105" />
+                            <IconBadge name="whirlwind" tone="cyan" size="md" className="group-hover:scale-105" />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <h3 className="text-xs font-bold text-[var(--text)]">Calm Breathing</h3>
@@ -2279,7 +2279,7 @@ export default function App() {
                             onClick={() => setActiveTab('GAMES')}
                             className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-amber-500/60 hover:bg-amber-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
                           >
-                            <IconBadge name="game-handle" tone="amber" size="md" className="group-hover:scale-105" />
+                            <IconBadge name="soap-bubble" tone="violet" size="md" className="group-hover:scale-105" />
                             <div className="flex-1 min-w-0">
                               <div className="flex items-center justify-between gap-1">
                                 <h3 className="text-xs font-bold text-[var(--text)] flex items-center gap-1">
@@ -2442,7 +2442,7 @@ export default function App() {
               </div>
               <div className="text-center space-y-6 glass-panel p-6 rounded-3xl">
                 <div className="flex flex-col items-center gap-1.5">
-                  <IconBadge name="cloudy" tone="cyan" size="md" />
+                  <IconBadge name="whirlwind" tone="cyan" size="md" />
                   <h2 className="text-lg font-black tracking-tight text-[var(--text)]">Calm Breathing</h2>
                   <p className="text-xs text-[var(--text-muted)]">Breathe in 4s · Hold 4s · Breathe out 4s</p>
                 </div>
@@ -2554,7 +2554,7 @@ export default function App() {
               {!PLAN_LIMITS[userPlan].bubbleGame ? (
                 <div className="p-8 rounded-3xl border border-[var(--border)] glass-panel text-center space-y-4">
                   <div className="flex justify-center">
-                    <IconBadge name="game-handle" tone="amber" size="xl" />
+                    <IconBadge name="soap-bubble" tone="violet" size="xl" />
                   </div>
                   <div>
                     <h3 className="text-base font-black text-[var(--text)]">Bubble Pop Game is a Pro Feature</h3>
@@ -2612,7 +2612,7 @@ export default function App() {
               <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <IconBadge name="gift-box" tone="pink" size="sm" />
+                    <IconBadge name="gift" tone="rose" size="sm" />
                     <div>
                       <h3 className="text-sm font-bold text-[var(--text)]">
                         Company Rewards
@@ -2768,7 +2768,7 @@ export default function App() {
               {/* Header Card */}
               <div className="w-full flex items-center justify-between glass-panel p-3.5 rounded-2xl mb-auto">
                 <div className="flex items-center gap-3">
-                  <IconBadge name="color-filter" tone="pink" size="md" />
+                  <IconBadge name="platte" tone="pink" size="md" />
                   <div>
                     <h1 className="text-lg font-black tracking-tight text-[var(--text)]">
                       Theme & Background Color

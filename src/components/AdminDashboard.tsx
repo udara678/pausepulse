@@ -766,7 +766,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* Hydration Avg */}
             <div className="glass-2 p-4 rounded-2xl border border-[var(--border)] transition-colors">
               <div className="flex items-center justify-between mb-2">
-                <IconBadge name="water-rate" tone="cyan" size="xs" />
+                <IconBadge name="water-level" tone="cyan" size="xs" />
                 <span className="text-[10px] px-2 py-0.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold border border-cyan-500/25">
                   Daily Water
                 </span>
@@ -854,7 +854,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
             <div className="flex items-center justify-between mb-1">
               <div className="flex items-center space-x-2">
-                <IconBadge name="gift-box" tone="amber" size="xs" />
+                <IconBadge name="gift" tone="rose" size="xs" />
                 <div>
                   <h3 className="text-xs font-bold uppercase tracking-wider text-[var(--text)]">Company Rewards</h3>
                   <p className="text-[10px] text-[var(--text-muted)]">
@@ -1006,7 +1006,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div className="w-full max-w-sm rounded-3xl p-6 space-y-4 border border-[var(--border)] glass-modal shadow-2xl animate-in zoom-in-95">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold flex items-center gap-1.5 text-[var(--text)]">
-                <FilledIcon name="gift-box" tone="amber" size={17} />
+                <FilledIcon name="gift" tone="rose" size={17} />
                 <span>{editingReward ? 'Edit Company Reward' : 'Add New Company Reward'}</span>
               </h3>
               <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-700 dark:text-indigo-400">

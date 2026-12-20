@@ -40,8 +40,8 @@ const ICON_NAMES = [
 
   // 15 Break Tools & Activities (15 unique, never shared with moods)
   'face-with-smiling-open-eyes',
-  'cloudy',
-  'game-handle',
+  'whirlwind',
+  'soap-bubble',
   'gymnastics',
   'eyes',
   'lightning',
@@ -52,7 +52,7 @@ const ICON_NAMES = [
   'like',
   'checklist',
   'message-sent',
-  'water',
+  'water-level',
   'rocket-one',
 
   // Grounding 5-senses extras
@@ -74,30 +74,27 @@ const ICON_NAMES = [
   'five-star-badge',
 
   // Analytics & Time-of-day
-  'chart-line-area',
   'fire',
   'sun-one',
   'sunset',
-  'moon',
-  'water-rate',
+  'sleep',
 
   // Calendar & Orb Mixer
   'globe',
-  'calendar-dot',
   'notebook-one',
-  'color-filter',
 
   // Settings sections & Theme modes
-  'config',
   'alarm-clock',
   'bottle-one',
   'volume-notice',
   'desk-lamp-one',
-  'cloudy-night',
+  'moon',
+  'brightness',
   'star',
   'laptop',
   'protect',
   'clear',
+  'info',
 
   // Modals, Notices & Activities helpers
   'crown-three',
