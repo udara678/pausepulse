@@ -450,7 +450,7 @@ export async function startStripeCheckout(
     const body = isTeam
       ? { plan, seats: Math.max(5, Math.min(500, Math.round(seats || 5))), currency: safeCurrency }
       : { plan, currency: safeCurrency };
-    const res = await fetch(`${getApiBaseUrl()}/api/stripe/create-checkout`, {
+    const res = await fetch(`${getApiBaseUrl()}/api/v1/billing/create-checkout`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),

@@ -24,64 +24,80 @@ function extractStripeId(val: unknown): string | null {
   return null;
 }
 
+export async function createStripeCheckoutSession(params: {
+  plan: string;
+  seats?: number;
+  currency?: 'USD' | 'EUR';
+}): Promise<{ ok: boolean; status: number; url?: string; error?: string }> {
+  if (!stripe) {
+    return {
+      ok: false,
+      status: 503,
+      error: 'Stripe integration is not configured on this server.',
+    };
+  }
+
+  const normalizedCurrency: 'USD' | 'EUR' = params.currency === 'EUR' ? 'EUR' : 'USD';
+  const isEur = normalizedCurrency === 'EUR';
+  const isTeamPlan =
+    params.plan === 'team' || params.plan === 'team_monthly' || params.plan === 'team_yearly';
+  const quantity = isTeamPlan ? Math.max(5, Math.min(500, params.seats ?? 5)) : 1;
+
+  const priceId =
+    params.plan === 'team_monthly'
+      ? (isEur ? env.STRIPE_PRICE_ID_TEAM_MONTHLY_EUR : undefined) ||
+        env.STRIPE_PRICE_ID_TEAM_MONTHLY ||
+        env.STRIPE_PRICE_ID_TEAM
+      : params.plan === 'team_yearly' || params.plan === 'team'
+      ? (isEur ? env.STRIPE_PRICE_ID_TEAM_YEARLY_EUR : undefined) ||
+        env.STRIPE_PRICE_ID_TEAM_YEARLY ||
+        env.STRIPE_PRICE_ID_TEAM
+      : params.plan === 'pro_yearly' || params.plan === 'yearly'
+      ? (isEur ? env.STRIPE_PRICE_ID_YEARLY_EUR : undefined) || env.STRIPE_PRICE_ID_YEARLY
+      : (isEur ? env.STRIPE_PRICE_ID_MONTHLY_EUR : undefined) || env.STRIPE_PRICE_ID_MONTHLY;
+
+  if (!priceId) {
+    return { ok: false, status: 400, error: 'Invalid or unconfigured Stripe plan price ID.' };
+  }
+
+  try {
+    const session = await stripe.checkout.sessions.create({
+      mode: 'subscription',
+      currency: normalizedCurrency.toLowerCase(),
+      line_items: [{ price: priceId, quantity }],
+      success_url: `${env.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
+      cancel_url: `${env.FRONTEND_URL}/#pricing`,
+      metadata: { plan: params.plan, seats: String(quantity), currency: normalizedCurrency },
+      subscription_data: {
+        metadata: { plan: params.plan, seats: String(quantity), currency: normalizedCurrency },
+      },
+    });
+    return { ok: true, status: 200, url: session.url || undefined };
+  } catch (err) {
+    console.error('[Stripe Checkout Error]:', err);
+    return { ok: false, status: 500, error: 'Failed to initiate Stripe checkout session.' };
+  }
+}
+
 // ─── POST /api/stripe/create-checkout ──────────────────────────────────────
 router.post(
   '/create-checkout',
   checkoutLimiter,
   validateBody(CreateCheckoutDTOSchema),
   async (req, res): Promise<void> => {
-    try {
-      const { plan, seats, currency = 'USD' } = req.body as {
-        plan: string;
-        seats?: number;
-        currency?: 'USD' | 'EUR';
-      };
+    const { plan, seats, currency = 'USD' } = req.body as {
+      plan: string;
+      seats?: number;
+      currency?: 'USD' | 'EUR';
+    };
 
-      if (!stripe) {
-        res.status(503).json({ error: 'Stripe integration is not configured on this server.' });
-        return;
-      }
-
-      const normalizedCurrency: 'USD' | 'EUR' = currency === 'EUR' ? 'EUR' : 'USD';
-      const isEur = normalizedCurrency === 'EUR';
-      const isTeamPlan = plan === 'team' || plan === 'team_monthly' || plan === 'team_yearly';
-      const quantity = isTeamPlan ? Math.max(5, Math.min(500, seats ?? 5)) : 1;
-
-      const priceId =
-        plan === 'team_monthly'
-          ? (isEur ? env.STRIPE_PRICE_ID_TEAM_MONTHLY_EUR : undefined) ||
-            env.STRIPE_PRICE_ID_TEAM_MONTHLY ||
-            env.STRIPE_PRICE_ID_TEAM
-          : plan === 'team_yearly' || plan === 'team'
-          ? (isEur ? env.STRIPE_PRICE_ID_TEAM_YEARLY_EUR : undefined) ||
-            env.STRIPE_PRICE_ID_TEAM_YEARLY ||
-            env.STRIPE_PRICE_ID_TEAM
-          : plan === 'pro_yearly' || plan === 'yearly'
-          ? (isEur ? env.STRIPE_PRICE_ID_YEARLY_EUR : undefined) || env.STRIPE_PRICE_ID_YEARLY
-          : (isEur ? env.STRIPE_PRICE_ID_MONTHLY_EUR : undefined) || env.STRIPE_PRICE_ID_MONTHLY;
-
-      if (!priceId) {
-        res.status(400).json({ error: 'Invalid or unconfigured plan price ID.' });
-        return;
-      }
-
-      const session = await stripe.checkout.sessions.create({
-        mode: 'subscription',
-        currency: normalizedCurrency.toLowerCase(),
-        line_items: [{ price: priceId, quantity }],
-        success_url: `${env.FRONTEND_URL}/success?session_id={CHECKOUT_SESSION_ID}`,
-        cancel_url: `${env.FRONTEND_URL}/#pricing`,
-        metadata: { plan, seats: String(quantity), currency: normalizedCurrency },
-        subscription_data: {
-          metadata: { plan, seats: String(quantity), currency: normalizedCurrency },
-        },
-      });
-
-      res.json({ url: session.url });
-    } catch (err: any) {
-      console.error('[Stripe Checkout Error]:', err);
-      res.status(500).json({ error: 'Failed to initiate checkout session.' });
+    const result = await createStripeCheckoutSession({ plan, seats, currency });
+    if (!result.ok) {
+      res.status(result.status).json({ error: result.error });
+      return;
     }
+
+    res.json({ url: result.url, provider: 'stripe' });
   }
 );
 
@@ -147,6 +163,7 @@ router.post('/webhook', async (req, res): Promise<void> => {
           key: licenseKey,
           email: customerEmail,
           plan,
+          paymentProvider: 'stripe',
           maxDevices,
           stripeSessionId: session.id,
           stripeCustomerId,
@@ -158,7 +175,7 @@ router.post('/webhook', async (req, res): Promise<void> => {
       if (resend && customerEmail) {
         try {
           await resend.emails.send({
-            from: 'PausePulse <noreply@pausepulse.app>',
+            from: env.RESEND_FROM_EMAIL,
             to: customerEmail,
             subject: 'Your PausePulse License Key',
             html: `

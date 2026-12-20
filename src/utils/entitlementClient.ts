@@ -248,7 +248,7 @@ export async function startCheckout(
   }
 
   try {
-    const res = await fetch(`${API_BASE}/api/stripe/create-checkout`, {
+    const res = await fetch(`${API_BASE}/api/v1/billing/create-checkout`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(

@@ -85,6 +85,7 @@ model LicenseKey {
   key                  String              @unique
   email                String
   plan                 String              @default("pro_monthly") // pro_monthly | pro_yearly | team_monthly | team_yearly
+  paymentProvider      String              @default("paddle") // paddle | stripe
   maxDevices           Int                 @default(3)
   activatedAt          DateTime?
   expiresAt            DateTime?
@@ -92,10 +93,16 @@ model LicenseKey {
   stripeSessionId      String?             @unique
   stripeCustomerId     String?
   stripeSubscriptionId String?             @unique
+  paddleTransactionId  String?             @unique
+  paddleCustomerId     String?
+  paddleSubscriptionId String?             @unique
   createdAt            DateTime            @default(now())
 
   company              Company?
   activations          LicenseActivation[]
+
+  @@index([stripeCustomerId])
+  @@index([paddleCustomerId])
 }
 
 model LicenseActivation {

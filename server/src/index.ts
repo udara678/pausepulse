@@ -8,6 +8,7 @@ import syncRoutes from './routes/sync';
 import leaderboardRoutes from './routes/leaderboard';
 import hrRoutes from './routes/hr';
 import billingRoutes from './routes/billing';
+import paddleRoutes from './routes/paddle';
 import stripeRoutes from './routes/stripe';
 import licenseRoutes from './routes/license';
 import teamRoutes from './routes/team';
@@ -15,6 +16,9 @@ import { globalLimiter } from './middleware/rateLimiter';
 
 const app = express();
 const PORT = env.PORT;
+
+// Trust first reverse proxy (Railway / Cloudflare / Nginx) so req.ip reflects real client IPs
+app.set('trust proxy', 1);
 
 // ─── 1. HTTP Security Headers (OWASP A05:2021) ─────────────────────────────
 app.disable('x-powered-by'); // Prevent Express banner disclosure
@@ -57,14 +61,22 @@ app.use(
       }
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'stripe-signature', 'x-signature', 'x-entitlement-token'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'paddle-signature',
+      'stripe-signature',
+      'x-signature',
+      'x-entitlement-token',
+    ],
     credentials: true,
     maxAge: 86400, // 24 hours preflight cache
   })
 );
 
 // ─── 3. Body Parsers (with size limits to prevent DoS) ──────────────────────
-// Stripe & billing webhooks require raw body BEFORE express.json() for HMAC verification
+// Paddle, Stripe & billing webhooks require raw body BEFORE express.json() for HMAC verification
+app.use('/api/v1/paddle/webhook', express.raw({ type: 'application/json', limit: '1mb' }));
 app.use('/api/stripe/webhook', express.raw({ type: 'application/json', limit: '1mb' }));
 app.use('/api/v1/billing/webhook', express.raw({ type: 'application/json', limit: '1mb' }));
 app.use(express.json({ limit: '100kb' })); // Max payload 100kb prevents memory exhaustion DoS
@@ -72,7 +84,11 @@ app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
 // ─── 4. Rate Limiting (exempt verified payment webhooks so retries are never blocked) ──
 app.use('/api/', (req, res, next) => {
-  if (req.path === '/stripe/webhook' || req.path === '/v1/billing/webhook') {
+  if (
+    req.path === '/v1/paddle/webhook' ||
+    req.path === '/stripe/webhook' ||
+    req.path === '/v1/billing/webhook'
+  ) {
     next();
     return;
   }
@@ -85,6 +101,7 @@ app.use('/api/v1/sync', syncRoutes);
 app.use('/api/v1/leaderboard', leaderboardRoutes);
 app.use('/api/v1/hr', hrRoutes);
 app.use('/api/v1/billing', billingRoutes);
+app.use('/api/v1/paddle', paddleRoutes);
 app.use('/api/v1/license', licenseRoutes);
 app.use('/api/v1/team', teamRoutes);
 app.use('/api/stripe', stripeRoutes);
@@ -297,6 +314,10 @@ app.get('/admin', (_req: Request, res: Response) => {
 });
 
 app.get('/', (_req: Request, res: Response) => {
+  if (env.NODE_ENV === 'production') {
+    res.json({ service: 'PausePulse API', status: 'ok' });
+    return;
+  }
   res.redirect('/admin');
 });
 
