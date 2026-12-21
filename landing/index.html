@@ -772,8 +772,8 @@
           Start free, upgrade when you're ready. No hidden fees, cancel anytime.
         </p>
 
-        <!-- Billing Cycle & Currency Toggles -->
-        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+        <!-- Billing Cycle Toggle -->
+        <div class="mt-8 flex items-center justify-center">
           <div class="inline-flex items-center p-1 rounded-2xl glass" style="border: 1px solid rgba(255,255,255,0.1);">
             <button type="button" id="billing-monthly-btn"
                     class="px-5 py-2 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition-all duration-200">
@@ -783,19 +783,7 @@
                     class="px-5 py-2 rounded-xl text-sm font-bold text-white transition-all duration-200 inline-flex items-center gap-2"
                     style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
               Yearly
-              <span class="text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full bg-emerald-400/20 text-emerald-300 border border-emerald-400/30">Save 35%</span>
-            </button>
-          </div>
-
-          <div role="group" aria-label="Select currency" class="inline-flex items-center p-1 rounded-2xl glass" style="border: 1px solid rgba(255,255,255,0.1);">
-            <button type="button" id="currency-usd-btn"
-                    class="px-4 py-2 rounded-xl text-sm font-bold text-white transition-all duration-200"
-                    style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
-              USD ($)
-            </button>
-            <button type="button" id="currency-eur-btn"
-                    class="px-4 py-2 rounded-xl text-sm font-bold text-slate-400 hover:text-white transition-all duration-200">
-              EUR (€)
+              <span class="text-[10px] font-extrabold uppercase tracking-wide px-2 py-0.5 rounded-full bg-emerald-400 text-slate-950">Save 35%</span>
             </button>
           </div>
         </div>
@@ -864,13 +852,13 @@
             <li class="!text-slate-500"><span class="!text-slate-600">✗</span>&nbsp; Team HR Portal &amp; Sync</li>
           </ul>
 
-          <a href="#download" id="pro-cta-btn" data-paddle-plan="pro_yearly" data-currency="USD"
+          <a href="#download" id="pro-cta-btn" data-paddle-plan="pro_yearly"
              class="btn-glow w-full text-center py-3.5 rounded-xl text-sm font-bold text-white transition-all duration-200 shadow-xl"
              style="background: linear-gradient(135deg, #6366f1 0%, #4f46e5 100%);">
             Get Pro Yearly — $39/yr
           </a>
 
-          <p class="text-xs text-center text-slate-400 mt-3">Pay in USD or EUR · Up to 3 personal devices</p>
+          <p class="text-xs text-center text-slate-400 mt-3">Up to 3 personal PCs · Auto local currency at checkout</p>
         </div>
 
         <!-- Team Plan (Per-Seat, Min 5 Seats) -->
@@ -913,23 +901,23 @@
             <li>1 paid seat = 1 connected PC</li>
           </ul>
 
-          <a href="#download" id="team-cta-btn" data-paddle-plan="team_yearly" data-seats="5" data-currency="USD"
+          <a href="#download" id="team-cta-btn" data-paddle-plan="team_yearly" data-seats="5"
              class="w-full text-center py-3.5 rounded-xl text-sm font-bold text-slate-950 transition-all duration-200 shadow-lg hover:brightness-110"
              style="background: linear-gradient(135deg, #22d3ee 0%, #38bdf8 100%);">
             Start Team (5 seats — $150/yr)
           </a>
 
-          <p class="text-xs text-center text-slate-400 mt-3">USD &amp; EUR via Paddle · Minimum 5 seats</p>
+          <p class="text-xs text-center text-slate-400 mt-3">Minimum 5 seats · Auto local currency via Paddle</p>
         </div>
 
       </div>
 
-      <!-- Guarantee -->
+      <!-- Guarantee & Local Currency Note -->
       <div class="mt-12 text-center">
         <div class="inline-flex items-center gap-3 glass rounded-xl px-6 py-4">
           <div class="text-left">
-            <div class="text-sm font-semibold text-white">14-day money-back guarantee</div>
-            <div class="text-xs text-slate-400">Not happy? Request a full refund within 14 days — see our <a href="./refund.html" class="underline text-purple-300 hover:text-purple-200">Refund Policy</a>.</div>
+            <div class="text-sm font-semibold text-white">14-day money-back guarantee · Local currency checkout</div>
+            <div class="text-xs text-slate-400">Powered by Paddle — automatically billed in your local currency (EUR, GBP, USD &amp; 25+ currencies). Full refund within 14 days via our <a href="./refund.html" class="underline text-purple-300 hover:text-purple-200">Refund Policy</a>.</div>
           </div>
         </div>
       </div>
@@ -964,7 +952,7 @@
            style="border: 1px solid rgba(99,102,241,0.25);">
 
         <!-- Windows -->
-        <div class="flex flex-col items-center mb-8">
+        <div class="flex flex-col items-center">
           <div class="w-20 h-20 rounded-2xl flex items-center justify-center mb-5 shadow-xl"
                style="background: linear-gradient(135deg, #0078d4, #005a9e);">
             <svg viewBox="0 0 88 88" fill="none" xmlns="http://www.w3.org/2000/svg" width="44" height="44">
@@ -986,27 +974,6 @@
             Download for Windows (v1.0.0)
           </a>
           <p class="text-xs text-slate-500 mt-3">PausePulse-Setup-1.0.0.exe · Free Core Trial included · Upgrade anytime inside the app</p>
-        </div>
-
-        <div class="gradient-divider mb-8"></div>
-
-        <!-- macOS coming soon -->
-        <div class="flex items-center justify-between p-4 rounded-xl" style="background: rgba(255,255,255,0.03); border: 1px dashed rgba(255,255,255,0.1);">
-          <div class="flex items-center gap-4">
-            <div class="w-12 h-12 rounded-xl flex items-center justify-center" style="background: rgba(255,255,255,0.05);">
-              <svg viewBox="0 0 24 24" fill="currentColor" class="w-7 h-7 text-slate-500">
-                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.8-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/>
-              </svg>
-            </div>
-            <div class="text-left">
-              <div class="text-sm font-semibold text-slate-400">macOS</div>
-              <div class="text-xs text-slate-600">Apple Silicon & Intel</div>
-            </div>
-          </div>
-          <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg" style="background: rgba(251,191,36,0.1); border: 1px solid rgba(251,191,36,0.2);">
-            <div class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></div>
-            <span class="text-xs font-bold text-amber-400">Coming Soon</span>
-          </div>
         </div>
 
       </div>
@@ -1116,37 +1083,12 @@
       }
     });
 
-    // Interactive Monthly/Yearly + USD/EUR toggle & Per-Seat Team Calculator (min 5 seats)
-    const EUROZONE_TZS = new Set([
-      'Europe/Amsterdam', 'Europe/Athens', 'Europe/Berlin', 'Europe/Bratislava',
-      'Europe/Brussels', 'Europe/Dublin', 'Europe/Helsinki', 'Europe/Lisbon',
-      'Europe/Ljubljana', 'Europe/Luxembourg', 'Europe/Madrid', 'Europe/Malta',
-      'Europe/Nicosia', 'Europe/Paris', 'Europe/Riga', 'Europe/Rome',
-      'Europe/Tallinn', 'Europe/Vienna', 'Europe/Vilnius', 'Europe/Zagreb',
-      'Atlantic/Canary', 'Atlantic/Madeira', 'Atlantic/Azores',
-    ]);
-
-    function detectInitialCurrency() {
-      try {
-        const saved = localStorage.getItem('pausepulse_landing_currency');
-        if (saved === 'USD' || saved === 'EUR') return saved;
-      } catch {}
-      try {
-        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
-        if (tz && EUROZONE_TZS.has(tz)) return 'EUR';
-      } catch {}
-      return 'USD';
-    }
-
+    // Interactive Monthly/Yearly toggle & Per-Seat Team Calculator (min 5 seats; clean USD with Paddle auto local-currency checkout)
     let billingCycle = 'yearly';
-    let billingCurrency = detectInitialCurrency();
     let teamSeats = 5;
 
     const monthlyBtn = document.getElementById('billing-monthly-btn');
     const yearlyBtn = document.getElementById('billing-yearly-btn');
-    const usdBtn = document.getElementById('currency-usd-btn');
-    const eurBtn = document.getElementById('currency-eur-btn');
-    const freePriceMain = document.getElementById('free-price-main');
     const proBadge = document.getElementById('pro-badge');
     const proPriceMain = document.getElementById('pro-price-main');
     const proPriceUnit = document.getElementById('pro-price-unit');
@@ -1163,8 +1105,6 @@
 
     function renderPricing() {
       const isYearly = billingCycle === 'yearly';
-      const isEur = billingCurrency === 'EUR';
-      const sym = isEur ? '€' : '$';
 
       if (monthlyBtn && yearlyBtn) {
         monthlyBtn.style.background = isYearly ? 'transparent' : 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)';
@@ -1173,51 +1113,38 @@
         yearlyBtn.className = 'px-5 py-2 rounded-xl text-sm font-bold transition-all duration-200 inline-flex items-center gap-2 ' + (isYearly ? 'text-white' : 'text-slate-400 hover:text-white');
       }
 
-      if (usdBtn && eurBtn) {
-        usdBtn.style.background = isEur ? 'transparent' : 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)';
-        usdBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 ' + (isEur ? 'text-slate-400 hover:text-white' : 'text-white');
-        eurBtn.style.background = isEur ? 'linear-gradient(135deg, #6366f1 0%, #4f46e5 100%)' : 'transparent';
-        eurBtn.className = 'px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 ' + (isEur ? 'text-white' : 'text-slate-400 hover:text-white');
-      }
-
-      if (freePriceMain) {
-        freePriceMain.textContent = `${sym}0`;
-      }
-
       if (proPriceMain && proPriceUnit && proPriceSub && proCtaBtn && proBadge) {
         if (isYearly) {
           proBadge.textContent = 'Best Value · Save 35%';
-          proPriceMain.textContent = `${sym}39`;
+          proPriceMain.textContent = '$39';
           proPriceUnit.textContent = '/year';
-          proPriceSub.innerHTML = `<span class="line-through text-slate-500 text-sm">${sym}59.88/yr</span><span class="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">${sym}3.25/mo · Save 35%</span>`;
-          proCtaBtn.textContent = `Get Pro Yearly — ${sym}39/yr`;
+          proPriceSub.innerHTML = '<span class="line-through text-slate-500 text-sm">$59.88/yr</span><span class="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">$3.25/mo · Save 35%</span>';
+          proCtaBtn.textContent = 'Get Pro Yearly — $39/yr';
           proCtaBtn.setAttribute('data-paddle-plan', 'pro_yearly');
         } else {
           proBadge.textContent = 'Flexible Monthly';
-          proPriceMain.textContent = `${sym}4.99`;
+          proPriceMain.textContent = '$4.99';
           proPriceUnit.textContent = '/month';
           proPriceSub.innerHTML = '<span class="text-slate-400 text-xs">Billed monthly · Switch to yearly anytime</span>';
-          proCtaBtn.textContent = `Get Pro Monthly — ${sym}4.99/mo`;
+          proCtaBtn.textContent = 'Get Pro Monthly — $4.99/mo';
           proCtaBtn.setAttribute('data-paddle-plan', 'pro_monthly');
         }
-        proCtaBtn.setAttribute('data-currency', billingCurrency);
       }
 
       const total = isYearly ? teamSeats * 30 : teamSeats * 3;
       if (teamPriceMain && teamPriceUnit && teamPriceSub && teamSeatsCount && teamTotalLabel && teamCtaBtn) {
-        teamPriceMain.textContent = isYearly ? `${sym}30` : `${sym}3`;
+        teamPriceMain.textContent = isYearly ? '$30' : '$3';
         teamPriceUnit.textContent = isYearly ? '/seat/yr' : '/seat/mo';
         teamPriceSub.textContent = isYearly
-          ? `${sym}2.50/seat/mo · Save 17% · Min 5 seats`
+          ? '$2.50/seat/mo · Save 17% · Min 5 seats'
           : 'Flexible monthly seat billing · Min 5 seats';
         teamSeatsCount.textContent = String(teamSeats);
-        teamTotalLabel.textContent = isYearly ? `${sym}${total.toLocaleString()} / year` : `${sym}${total.toLocaleString()} / month`;
+        teamTotalLabel.textContent = isYearly ? `$${total.toLocaleString()} / year` : `$${total.toLocaleString()} / month`;
         teamCtaBtn.textContent = isYearly
-          ? `Start Team (${teamSeats} seats — ${sym}${total.toLocaleString()}/yr)`
-          : `Start Team (${teamSeats} seats — ${sym}${total.toLocaleString()}/mo)`;
+          ? `Start Team (${teamSeats} seats — $${total.toLocaleString()}/yr)`
+          : `Start Team (${teamSeats} seats — $${total.toLocaleString()}/mo)`;
         teamCtaBtn.setAttribute('data-paddle-plan', isYearly ? 'team_yearly' : 'team_monthly');
         teamCtaBtn.setAttribute('data-seats', String(teamSeats));
-        teamCtaBtn.setAttribute('data-currency', billingCurrency);
       }
       if (seatsMinusBtn) {
         seatsMinusBtn.disabled = teamSeats <= 5;
@@ -1227,16 +1154,6 @@
 
     monthlyBtn?.addEventListener('click', () => { billingCycle = 'monthly'; renderPricing(); });
     yearlyBtn?.addEventListener('click', () => { billingCycle = 'yearly'; renderPricing(); });
-    usdBtn?.addEventListener('click', () => {
-      billingCurrency = 'USD';
-      try { localStorage.setItem('pausepulse_landing_currency', 'USD'); } catch {}
-      renderPricing();
-    });
-    eurBtn?.addEventListener('click', () => {
-      billingCurrency = 'EUR';
-      try { localStorage.setItem('pausepulse_landing_currency', 'EUR'); } catch {}
-      renderPricing();
-    });
     seatsMinusBtn?.addEventListener('click', () => { teamSeats = Math.max(5, teamSeats - 1); renderPricing(); });
     seatsPlusBtn?.addEventListener('click', () => { teamSeats = Math.min(500, teamSeats + 1); renderPricing(); });
     renderPricing();

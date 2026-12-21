@@ -131,6 +131,9 @@ export async function createPaddleCheckoutSession(params: {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 10000);
 
+    // Omit currency_code so Paddle Billing automatically detects the buyer's location
+    // and converts our base USD price into EUR, GBP, CAD, AUD, JPY & 25+ local currencies
+    // at fair live exchange rates without locking European buyers to inflated 1:1 EUR numbers.
     const response = await fetch(`${getPaddleApiBase()}/transactions`, {
       method: 'POST',
       headers: {
@@ -139,12 +142,11 @@ export async function createPaddleCheckoutSession(params: {
       },
       body: JSON.stringify({
         items: [{ price_id: priceId, quantity }],
-        currency_code: normalizedCurrency,
         collection_mode: 'automatic',
         custom_data: {
           plan: params.plan,
           seats: String(quantity),
-          currency: normalizedCurrency,
+          base_currency: 'USD',
         },
         ...(env.PADDLE_CHECKOUT_URL ? { checkout: { url: env.PADDLE_CHECKOUT_URL } } : {}),
       }),

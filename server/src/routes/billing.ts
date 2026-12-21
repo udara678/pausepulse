@@ -26,7 +26,8 @@ router.get('/config', (_req: Request, res: Response): void => {
     provider: activeProvider,
     paddleEnv: env.PADDLE_ENV,
     checkoutConfigured: paddleConfigured || stripeConfigured,
-    currencies: ['USD', 'EUR'],
+    baseCurrency: 'USD',
+    autoLocalCurrency: true,
     minTeamSeats: 5,
     maxTeamSeats: 500,
   });
