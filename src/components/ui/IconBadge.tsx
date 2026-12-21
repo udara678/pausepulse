@@ -1,43 +1,49 @@
 import React from 'react';
-import { FilledIcon, FilledIconName, IconTone } from './FilledIcon';
+import { FilledIcon, SolarIcon, AppIcon, FilledIconName, SolarIconName, IconTone, IconVariant } from './FilledIcon';
 
-export type { FilledIconName, IconTone };
-export { FilledIcon };
+export type { FilledIconName, SolarIconName, IconTone, IconVariant };
+export { FilledIcon, SolarIcon, AppIcon };
 
 export type IconBadgeSize = 'xs' | 'sm' | 'md' | 'lg' | 'xl';
 
 const SIZE_CLASSES: Record<IconBadgeSize, { box: string; icon: number }> = {
-  xs: { box: 'w-7 h-7 rounded-lg', icon: 17 },
-  sm: { box: 'w-8 h-8 rounded-xl', icon: 19 },
-  md: { box: 'w-10 h-10 rounded-xl', icon: 22 },
-  lg: { box: 'w-12 h-12 rounded-2xl', icon: 27 },
-  xl: { box: 'w-14 h-14 rounded-2xl', icon: 32 },
+  xs: { box: 'w-7 h-7 rounded-lg', icon: 16 },
+  sm: { box: 'w-8 h-8 rounded-xl', icon: 18 },
+  md: { box: 'w-10 h-10 rounded-xl', icon: 21 },
+  lg: { box: 'w-12 h-12 rounded-2xl', icon: 25 },
+  xl: { box: 'w-14 h-14 rounded-2xl', icon: 30 },
 };
 
 export interface IconBadgeProps {
   name: FilledIconName;
   tone?: IconTone;
+  variant?: IconVariant;
   size?: IconBadgeSize;
   className?: string;
 }
 
 /**
- * Crisp neutral tile housing a Filled Line icon (Blendicons-style container).
- * Keeps the container clean so the filled-line icon's own outline and solid color pop.
+ * Apple VisionOS / Opal Tinted Glass Squircle housing a Solar Bold-Duotone icon.
+ * Translucent color-matched glass surface with delicate top specular highlight
+ * and luminous 2-layer glyph depth — zero harsh white or black cartoon outlines.
  */
 export const IconBadge: React.FC<IconBadgeProps> = ({
   name,
   tone = 'indigo',
+  variant = 'duotone',
   size = 'md',
   className = '',
 }) => {
   const dims = SIZE_CLASSES[size];
+  const tileToneClass =
+    tone === 'current' || tone === 'muted' ? 'pp-icon-tone-slate' : `pp-icon-tone-${tone}`;
+
   return (
     <span
       aria-hidden="true"
-      className={`pp-icon-tile inline-flex items-center justify-center shrink-0 border transition-transform duration-200 ${dims.box} ${className}`}
+      className={`pp-icon-tile ${tileToneClass} inline-flex items-center justify-center shrink-0 border transition-all duration-200 ${dims.box} ${className}`}
     >
-      <FilledIcon name={name} tone={tone} size={dims.icon} />
+      <FilledIcon name={name} tone={tone} variant={variant} size={dims.icon} />
     </span>
   );
 };

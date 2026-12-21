@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { CalendarDots, CheckCircle } from '@phosphor-icons/react';
 import { AppTheme, UserPlan, UserStats } from '../types';
-import { IconBadge, FilledIcon, FilledIconName, IconTone } from './ui/IconBadge';
+import { IconBadge, FilledIcon, SolarIcon, FilledIconName, IconTone } from './ui/IconBadge';
 
 export interface DetailedAnalyticsProps {
   theme: AppTheme;
@@ -526,7 +525,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
           </p>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: mutedColor }}>
-          <CalendarDots size={15} weight="duotone" />
+          <SolarIcon name="ui-calendar-range" tone="current" variant="linear" size={15} />
           <span style={{ fontWeight: 700 }}>Last 7 Days</span>
         </div>
       </div>
@@ -556,7 +555,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
               fontWeight: 800, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px',
               boxShadow: '0 0 24px rgba(99,102,241,0.35)'
             }}>
-              <FilledIcon name="crown-three" tone="amber" size={16} /> Unlock with Pro
+              <SolarIcon name="crown-three" tone="current" variant="duotone" size={16} /> Unlock with Pro
             </button>
           </div>
         )}
@@ -611,7 +610,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                 value: `${Math.floor(waterIntakeMl / 250)}/${Math.round(waterTargetMl / 250)} glasses`,
                 badge: waterIntakeMl >= waterTargetMl ? (
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                    <CheckCircle size={11} weight="duotone" /> Goal
+                    <SolarIcon name="check-one" tone="current" variant="duotone" size={12} /> Goal
                   </span>
                 ) : (
                   `${Math.round((waterIntakeMl / waterTargetMl) * 100)}%`

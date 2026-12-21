@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
-import { Plus, CheckCircle } from '@phosphor-icons/react';
+import { Plus } from '@phosphor-icons/react';
 import { AppTheme } from '../types';
-import { IconBadge, FilledIcon } from './ui/IconBadge';
+import { IconBadge, FilledIcon, SolarIcon } from './ui/IconBadge';
 
 interface HydrationCardProps {
   currentMl: number;
@@ -45,7 +45,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
               <span className="text-[var(--text)] font-extrabold">Daily Water</span>
               {isGoalMet && (
                 <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/30">
-                  <CheckCircle size={12} weight="duotone" />
+                  <SolarIcon name="check-one" tone="current" variant="duotone" size={13} />
                   Goal Reached
                 </span>
               )}

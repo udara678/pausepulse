@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
-import { ArrowCounterClockwise, CaretDown, CaretUp, SlidersHorizontal } from '@phosphor-icons/react';
 import { AppTheme } from '../types';
-import { FilledIcon } from './ui/FilledIcon';
+import { SolarIcon, IconBadge } from './ui/IconBadge';
 
 export interface SuitableColorPreset {
   id: string;
@@ -281,11 +280,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
       {/* ── Header Row ── */}
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center space-x-2 min-w-0">
-          <div
-            className="w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-transform duration-300 shadow-sm pp-icon-tile border"
-          >
-            <FilledIcon name="platte" tone="pink" size={17} />
-          </div>
+          <IconBadge name="platte" tone="pink" size="xs" />
 
           <div className="flex items-center space-x-2 min-w-0">
             <span className="text-xs font-bold text-[var(--text)] tracking-tight">
@@ -317,7 +312,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
               className="px-2 py-1 rounded-lg text-[10px] font-bold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1 cursor-pointer"
               title="Reset to default Purple"
             >
-              <ArrowCounterClockwise size={12} weight="bold" />
+              <SolarIcon name="ui-restart" tone="current" variant="linear" size={13} />
               <span className="hidden sm:inline">Reset</span>
             </button>
           )}
@@ -330,7 +325,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
             }`}
             title="More color options"
           >
-            <SlidersHorizontal size={14} weight="duotone" />
+            <SolarIcon name="ui-sliders" tone="current" variant={showAdvanced ? 'duotone' : 'linear'} size={15} />
           </button>
 
           <button
@@ -339,7 +334,7 @@ export const BackgroundColorMixer: React.FC<BackgroundColorMixerProps> = ({
             className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
             title={isExpanded ? 'Hide color picker' : 'Show color picker'}
           >
-            {isExpanded ? <CaretUp size={14} weight="bold" /> : <CaretDown size={14} weight="bold" />}
+            <SolarIcon name={isExpanded ? 'ui-chevron-up' : 'ui-chevron-down'} tone="current" variant="linear" size={15} />
           </button>
         </div>
       </div>

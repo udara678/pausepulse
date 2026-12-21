@@ -1,22 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
-import {
-  SpeakerHigh,
-  SpeakerSlash,
-  Play,
-  Pause,
-  ArrowCounterClockwise,
-  CheckCircle,
-  BookmarkSimple,
-  X,
-  Sparkle,
-  ArrowUpRight,
-  ArrowLeft,
-  Minus,
-  Square,
-  Brain,
-  Heartbeat,
-} from '@phosphor-icons/react';
-import { IconBadge, FilledIcon, getActivityVisual, getRewardVisual } from './components/ui/IconBadge';
+import { X, Minus, Square } from '@phosphor-icons/react';
+import { IconBadge, FilledIcon, SolarIcon, getActivityVisual, getRewardVisual } from './components/ui/IconBadge';
 import { DeskStretch } from './components/activities/DeskStretch';
 import { EyeRest } from './components/activities/EyeRest';
 import { Grounding54321 } from './components/activities/Grounding54321';
@@ -1694,16 +1678,16 @@ export default function App() {
             title="Click to view plan features or switch plans"
           >
             {userPlan === 'team' ? (
-              <FilledIcon name="crown-three" tone="amber" size={16} />
+              <SolarIcon name="crown-three" tone="current" variant="duotone" size={15} />
             ) : userPlan === 'pro' ? (
-              <FilledIcon name="crown-three" tone="accent" size={16} />
+              <SolarIcon name="crown-three" tone="current" variant="duotone" size={15} />
             ) : (
-              <FilledIcon name="star" tone="emerald" size={15} />
+              <SolarIcon name="star" tone="current" variant="duotone" size={14} />
             )}
             <span className="uppercase text-[10px] tracking-wider">
               {userPlan === 'team' ? 'Team Plan' : userPlan === 'pro' ? 'Pro Monthly' : 'Free Trial'}
             </span>
-            <ArrowUpRight size={12} weight="bold" className="opacity-65" />
+            <SolarIcon name="ui-arrow-up-right" tone="current" variant="linear" size={13} className="opacity-70" />
           </button>
 
           {/* Light / Dark Mode Toggle Button */}
@@ -1714,11 +1698,12 @@ export default function App() {
             title={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             aria-label={isDark ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
           >
-            {isDark ? (
-              <FilledIcon name="brightness" tone="amber" size={16} />
-            ) : (
-              <FilledIcon name="moon" tone="violet" size={16} />
-            )}
+            <SolarIcon
+              name={isDark ? 'brightness' : 'moon'}
+              tone="current"
+              variant="linear"
+              size={16}
+            />
           </button>
 
           {/* Silent Mode Toggle Button (Sound On / Silent Mode On) */}
@@ -1733,11 +1718,12 @@ export default function App() {
             title={settings.soundEnabled ? 'Sound is Enabled — Click for Silent Mode' : 'Silent Mode is Active (Muted) — Click to enable sound'}
             aria-label={settings.soundEnabled ? 'Mute audio' : 'Unmute audio'}
           >
-            {settings.soundEnabled ? (
-              <SpeakerHigh size={15} weight="duotone" />
-            ) : (
-              <SpeakerSlash size={15} weight="duotone" className="text-rose-600 dark:text-rose-400" />
-            )}
+            <SolarIcon
+              name={settings.soundEnabled ? 'ui-volume-on' : 'ui-volume-off'}
+              tone="current"
+              variant={settings.soundEnabled ? 'linear' : 'duotone'}
+              size={16}
+            />
           </button>
 
           {/* Desktop Frameless Window Controls (Electron only) */}
@@ -1897,7 +1883,12 @@ export default function App() {
                           : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
-                      <FilledIcon name="target" tone="indigo" size={16} />
+                      <SolarIcon
+                        name="target"
+                        tone="current"
+                        variant={displayedMode === 'FOCUS' ? 'duotone' : 'linear'}
+                        size={15}
+                      />
                       <span>Focus</span>
                     </button>
                     <button
@@ -1909,7 +1900,12 @@ export default function App() {
                           : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
-                      <FilledIcon name="tea-drink" tone="emerald" size={16} />
+                      <SolarIcon
+                        name="tea-drink"
+                        tone="current"
+                        variant={displayedMode === 'BREAK' ? 'duotone' : 'linear'}
+                        size={15}
+                      />
                       <span>Break</span>
                     </button>
                     <button
@@ -1921,7 +1917,12 @@ export default function App() {
                           : 'text-[var(--text-muted)] hover:text-[var(--text)]'
                       }`}
                     >
-                      <FilledIcon name="chopsticks-fork" tone="amber" size={16} />
+                      <SolarIcon
+                        name="chopsticks-fork"
+                        tone="current"
+                        variant={displayedMode === 'LUNCH' ? 'duotone' : 'linear'}
+                        size={15}
+                      />
                       <span>Lunch</span>
                     </button>
                   </div>
@@ -1933,7 +1934,7 @@ export default function App() {
                   {showWelcomeBackBanner && stats.lastCheckpointNote && (
                     <div className="absolute top-0 left-0 right-0 z-20 w-full p-2.5 rounded-2xl glass-2 border border-[var(--border)] flex items-center justify-between shadow-sm">
                       <div className="flex items-center space-x-2.5 min-w-0">
-                        <BookmarkSimple size={16} weight="duotone" className="text-[var(--accent)] shrink-0" />
+                        <SolarIcon name="bookmark-one" tone="accent" variant="duotone" size={16} className="shrink-0" />
                         <div className="min-w-0">
                           <span className="text-[10px] font-bold text-[var(--accent)] uppercase tracking-wider">
                             Last Saved Note:
@@ -2024,7 +2025,7 @@ export default function App() {
                         onClick={() => handleStartTimer(displayedMode)}
                         className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/25 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                       >
-                        <Play size={15} weight="fill" />
+                        <SolarIcon name="ui-play" tone="current" variant="duotone" size={15} />
                         <span>
                           {timers[displayedMode].status === 'paused'
                             ? 'Resume'
@@ -2040,7 +2041,7 @@ export default function App() {
                         onClick={() => handlePauseTimer(displayedMode)}
                         className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/25 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
                       >
-                        <Pause size={15} weight="fill" />
+                        <SolarIcon name="ui-pause" tone="current" variant="duotone" size={15} />
                         <span>Pause</span>
                       </button>
                     )}
@@ -2051,7 +2052,7 @@ export default function App() {
                       onClick={() => handleResetTimer(displayedMode)}
                       className="px-4 py-2.5 rounded-xl text-xs font-bold glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
                     >
-                      <ArrowCounterClockwise size={14} weight="bold" />
+                      <SolarIcon name="ui-restart" tone="current" variant="linear" size={15} />
                       <span>Reset</span>
                     </button>
 
@@ -2074,7 +2075,7 @@ export default function App() {
                             : 'glass-pill text-[var(--text-muted)] cursor-not-allowed opacity-60'
                         }`}
                       >
-                        <CheckCircle size={15} weight="duotone" />
+                        <SolarIcon name="check-one" tone="current" variant="duotone" size={15} />
                         <span>{breakClaimed ? 'Claimed' : breakCompleted ? 'Claim (+50 pts)' : 'Complete break'}</span>
                       </button>
                     )}
@@ -2086,7 +2087,7 @@ export default function App() {
                         onClick={() => setIsCheckpointOpen(true)}
                         className="px-4 py-2.5 rounded-xl text-xs font-bold glass-pill text-[var(--accent)] hover:bg-[var(--surface-2)] transition-all cursor-pointer flex items-center gap-1.5"
                       >
-                        <BookmarkSimple size={14} weight="duotone" />
+                        <SolarIcon name="bookmark-one" tone="current" variant="duotone" size={15} />
                         <span>Save Note</span>
                       </button>
                     )}
@@ -2136,7 +2137,7 @@ export default function App() {
                   {/* Streak */}
                   <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col items-center justify-center text-center shadow-md gap-1">
                     <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
-                      <FilledIcon name="fire" tone="orange" size={20} />
+                      <FilledIcon name="fire" tone="amber" size={20} />
                       <span className="text-xl font-bold tabular-nums">{stats.streakDays}d</span>
                     </div>
                     <div className="text-[11px] text-[var(--text-muted)] font-medium">Day streak</div>
@@ -2154,7 +2155,7 @@ export default function App() {
                   onClick={() => setActiveTab('HOME')}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                 >
-                  <ArrowLeft size={14} weight="bold" />
+                  <SolarIcon name="ui-arrow-left" tone="current" variant="linear" size={14} />
                   <span>Back to Home</span>
                 </button>
                 <span className="text-xs font-bold text-[var(--accent)] font-mono">+20 pts per log</span>
@@ -2184,13 +2185,13 @@ export default function App() {
                           onClick={() => setActiveBreakActivity(null)}
                           className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                         >
-                          <ArrowLeft size={14} weight="bold" />
+                          <SolarIcon name="ui-arrow-left" tone="current" variant="linear" size={14} />
                           <span>Back to Breaks Hub</span>
                         </button>
                         <span className="text-xs font-bold text-[var(--accent)] font-mono flex items-center gap-1">
                           {claimedActivityIds.includes(currentAct.id) ? (
                             <>
-                              <CheckCircle size={14} weight="duotone" />
+                              <SolarIcon name="check-one" tone="current" variant="duotone" size={14} />
                               <span>Claimed this session</span>
                             </>
                           ) : (
@@ -2245,7 +2246,7 @@ export default function App() {
                       <div className="space-y-2">
                         <div className="flex items-center justify-between px-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                            <Sparkle size={14} weight="duotone" className="text-[var(--accent)]" />
+                            <SolarIcon name="ui-sparkles" tone="accent" variant="duotone" size={14} />
                             <span>Main Break Tools</span>
                           </span>
                           <span className="text-[10px] text-[var(--text-muted)] font-mono">3 tools</span>
@@ -2322,7 +2323,7 @@ export default function App() {
                       <div className="space-y-2">
                         <div className="flex items-center justify-between px-1">
                           <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                            <Heartbeat size={14} weight="duotone" className="text-[var(--accent)]" />
+                            <SolarIcon name="helpcenter" tone="accent" variant="duotone" size={14} />
                             <span>Body & Eye Rest</span>
                           </span>
                           <span className="text-[10px] text-[var(--text-muted)] font-mono">4 activities</span>
@@ -2366,7 +2367,7 @@ export default function App() {
                     <div className="w-full md:w-[250px] lg:w-[300px] xl:w-[350px] shrink-0 space-y-2">
                       <div className="flex items-center justify-between px-1">
                         <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                          <Brain size={14} weight="duotone" className="text-[var(--accent)]" />
+                          <SolarIcon name="brain" tone="accent" variant="duotone" size={14} />
                           <span>Calm Your Mind</span>
                         </span>
                         <span className="text-[10px] text-[var(--text-muted)] font-mono">6 activities</span>
@@ -2416,7 +2417,7 @@ export default function App() {
                   onClick={() => setActiveTab('BREAKS')}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                 >
-                  <ArrowLeft size={14} weight="bold" />
+                  <SolarIcon name="ui-arrow-left" tone="current" variant="linear" size={14} />
                   <span>Back to Breaks Hub</span>
                 </button>
                 <span className="text-xs font-bold text-[var(--accent)] font-mono">+30 pts per activity</span>
@@ -2451,7 +2452,7 @@ export default function App() {
                   onClick={() => setActiveTab('BREAKS')}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                 >
-                  <ArrowLeft size={14} weight="bold" />
+                  <SolarIcon name="ui-arrow-left" tone="current" variant="linear" size={14} />
                   <span>Back to Breaks Hub</span>
                 </button>
                 <span className="text-xs font-bold text-[var(--accent)] font-mono">+30 pts reward</span>
@@ -2511,7 +2512,7 @@ export default function App() {
                     onClick={() => setIsBreathingActive(!isBreathingActive)}
                     className="px-5 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg transition-all cursor-pointer flex items-center space-x-1.5"
                   >
-                    {isBreathingActive ? <Pause size={15} weight="fill" /> : <Play size={15} weight="fill" />}
+                    <SolarIcon name={isBreathingActive ? 'ui-pause' : 'ui-play'} tone="current" variant="duotone" size={15} />
                     <span>{isBreathingActive ? 'Pause Breathing' : 'Start Guided Breathing'}</span>
                   </button>
 
@@ -2525,7 +2526,7 @@ export default function App() {
                     }}
                     className="px-4 py-2.5 rounded-xl text-xs font-bold border border-[var(--border)] glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] transition-all cursor-pointer inline-flex items-center gap-1.5"
                   >
-                    <ArrowCounterClockwise size={14} weight="bold" />
+                    <SolarIcon name="ui-restart" tone="current" variant="linear" size={14} />
                     <span>Reset</span>
                   </button>
 
@@ -2542,9 +2543,9 @@ export default function App() {
                     }`}
                   >
                     {breathSessionClaimed ? (
-                      <CheckCircle size={14} weight="duotone" />
+                      <SolarIcon name="check-one" tone="current" variant="duotone" size={14} />
                     ) : (
-                      <Sparkle size={14} weight="duotone" />
+                      <SolarIcon name="ui-sparkles" tone="current" variant="duotone" size={14} />
                     )}
                     <span>{breathSessionClaimed ? 'Claimed' : 'Claim +30 Pts'}</span>
                   </button>
@@ -2562,7 +2563,7 @@ export default function App() {
                   onClick={() => setActiveTab('BREAKS')}
                   className="flex items-center gap-2 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
                 >
-                  <ArrowLeft size={14} weight="bold" />
+                  <SolarIcon name="ui-arrow-left" tone="current" variant="linear" size={14} />
                   <span>Back to Breaks Hub</span>
                 </button>
                 <span className="text-xs font-bold text-[var(--accent)] font-mono">+30 pts reward</span>
@@ -2691,7 +2692,7 @@ export default function App() {
                               <span className={isUnlocked ? 'text-[var(--accent)] font-bold inline-flex items-center gap-1' : ''}>
                                 {isUnlocked ? (
                                   <>
-                                    <Sparkle size={12} weight="duotone" />
+                                    <SolarIcon name="ui-sparkles" tone="current" variant="duotone" size={12} />
                                     <span>Ready to claim</span>
                                   </>
                                 ) : (
@@ -2728,7 +2729,7 @@ export default function App() {
                             className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs"
                           >
                             <div className="flex items-center gap-2">
-                              <CheckCircle size={15} weight="duotone" className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              <SolarIcon name="check-one" tone="emerald" variant="duotone" size={15} className="shrink-0" />
                               <span className="font-bold text-[var(--text)]">{item.title}</span>
                               <span className="text-[10px] font-mono text-[var(--text-muted)]">
                                 (-{item.pointsSpent.toLocaleString()} pts)
@@ -2814,7 +2815,7 @@ export default function App() {
                   onClick={handleOrbReset}
                   className="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1.5 cursor-pointer"
                 >
-                  <ArrowCounterClockwise size={14} weight="bold" />
+                  <SolarIcon name="ui-restart" tone="current" variant="linear" size={14} />
                   <span>Reset Color</span>
                 </button>
               </div>

@@ -1,20 +1,13 @@
 import React, { useState, useRef, useEffect } from 'react';
 import {
   Play,
-  ArrowCounterClockwise,
-  CheckCircle,
-  Pulse,
-  Heart,
   ArrowSquareOut,
   UploadSimple,
   MusicNotes,
   Trash,
-  ArrowUpRight,
-  Scales,
-  ShieldCheck,
 } from '@phosphor-icons/react';
 import { Settings, AppTheme, SoundTone } from '../types';
-import { IconBadge, FilledIcon } from './ui/IconBadge';
+import { IconBadge, FilledIcon, SolarIcon } from './ui/IconBadge';
 import { LegalModal } from './LegalModal';
 import { LEGAL_INFO, LegalDocId } from '../config/legal';
 import { ToggleSwitch } from './common/ToggleSwitch';
@@ -155,7 +148,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               Settings
               {savedFeedback && (
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1 animate-in fade-in">
-                  <CheckCircle size={13} weight="duotone" /> Saved
+                  <SolarIcon name="check-one" tone="current" variant="duotone" size={13} /> Saved
                 </span>
               )}
             </h1>
@@ -171,7 +164,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           className="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1.5 cursor-pointer"
           title="Reset all settings to default"
         >
-          <ArrowCounterClockwise size={14} weight="bold" />
+          <SolarIcon name="ui-restart" tone="current" variant="linear" size={14} />
           <span className="hidden sm:inline">Reset Defaults</span>
         </button>
       </div>
@@ -536,7 +529,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 <div className="text-[10px] text-[var(--text-muted)]">Easy on eyes</div>
               </div>
             </div>
-            {settings.theme === 'dark' && <CheckCircle size={17} weight="duotone" className="text-[var(--accent)] shrink-0" />}
+            {settings.theme === 'dark' && <SolarIcon name="check-one" tone="accent" variant="duotone" size={18} className="shrink-0" />}
           </button>
 
           {/* Light Mode */}
@@ -556,7 +549,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 <div className="text-[10px] text-[var(--text-muted)]">Daylight mode</div>
               </div>
             </div>
-            {settings.theme === 'light' && <CheckCircle size={17} weight="duotone" className="text-[var(--accent)] shrink-0" />}
+            {settings.theme === 'light' && <SolarIcon name="check-one" tone="accent" variant="duotone" size={18} className="shrink-0" />}
           </button>
 
           {/* System Mode */}
@@ -576,7 +569,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 <div className="text-[10px] text-[var(--text-muted)]">Match OS theme</div>
               </div>
             </div>
-            {settings.theme === 'system' && <CheckCircle size={17} weight="duotone" className="text-[var(--accent)] shrink-0" />}
+            {settings.theme === 'system' && <SolarIcon name="check-one" tone="accent" variant="duotone" size={18} className="shrink-0" />}
           </button>
         </div>
 
@@ -595,9 +588,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                 onClick={onOpenOrbMixer}
                 className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/10 transition-colors cursor-pointer shrink-0"
               >
-                <FilledIcon name="platte" tone="pink" size={15} />
+                <SolarIcon name="platte" tone="current" variant="duotone" size={15} />
                 <span>Open Full View</span>
-                <ArrowUpRight size={12} weight="bold" />
+                <SolarIcon name="ui-arrow-up-right" tone="current" variant="linear" size={13} />
               </button>
             )}
           </div>
@@ -615,7 +608,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         {/* Reduce Motion Toggle */}
         <div className="flex items-center justify-between p-3 rounded-2xl glass-pill border border-[var(--border)]">
           <div className="flex items-center space-x-2.5">
-            <Pulse size={17} weight="duotone" className="text-[var(--accent)]" />
+            <SolarIcon name="ui-pulse" tone="accent" variant="duotone" size={18} />
             <div>
               <div className="text-xs font-bold text-[var(--text)]">Reduce animations</div>
               <div className="text-[10px] text-[var(--text-muted)]">
@@ -721,7 +714,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               onClick={() => setLegalDocOpen('terms')}
               className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Scales size={14} weight="duotone" className="text-indigo-500" />
+              <SolarIcon name="notebook-one" tone="indigo" variant="duotone" size={15} />
               <span>Terms</span>
             </button>
             <button
@@ -729,7 +722,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               onClick={() => setLegalDocOpen('privacy')}
               className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <ShieldCheck size={14} weight="duotone" className="text-emerald-500" />
+              <SolarIcon name="protect" tone="emerald" variant="duotone" size={15} />
               <span>Privacy</span>
             </button>
             <button
@@ -737,7 +730,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               onClick={() => setLegalDocOpen('refund')}
               className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <ArrowCounterClockwise size={14} weight="duotone" className="text-amber-500" />
+              <SolarIcon name="ui-restart" tone="amber" variant="duotone" size={15} />
               <span>14d Refunds</span>
             </button>
             <button
@@ -745,7 +738,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
               onClick={() => setLegalDocOpen('disclaimer')}
               className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
             >
-              <Heart size={14} weight="duotone" className="text-rose-500" />
+              <SolarIcon name="like" tone="rose" variant="duotone" size={15} />
               <span>Health Note</span>
             </button>
           </div>

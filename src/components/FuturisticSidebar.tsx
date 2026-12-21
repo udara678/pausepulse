@@ -1,6 +1,5 @@
 import React, { useState, useRef, useEffect } from 'react';
-import { CaretLeft, CaretRight } from '@phosphor-icons/react';
-import { FilledIcon, FilledIconName, IconTone } from './ui/FilledIcon';
+import { SolarIcon, FilledIconName } from './ui/FilledIcon';
 import { UserPlan, ActiveNavTab } from '../types';
 
 interface FuturisticSidebarProps {
@@ -61,49 +60,42 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
     id: ActiveNavTab;
     label: string;
     icon: FilledIconName;
-    tone: IconTone;
     isActive: boolean;
   }[] = [
     {
       id: 'HOME',
       label: 'Home',
       icon: 'home',
-      tone: 'indigo',
       isActive: activeTab === 'HOME' || activeTab === 'TIMER',
     },
     {
       id: 'BREAKS',
       label: 'Breaks',
       icon: 'tea-drink',
-      tone: 'amber',
       isActive: ['BREAKS', 'MOOD', 'BREATHING', 'GAMES'].includes(activeTab),
     },
     {
       id: 'CALENDAR',
       label: 'Calendar',
       icon: 'calendar-thirty-two',
-      tone: 'violet',
       isActive: activeTab === 'CALENDAR',
     },
     {
       id: 'BACKGROUND_COLOR',
       label: 'Colors',
       icon: 'platte',
-      tone: 'pink',
       isActive: activeTab === 'BACKGROUND_COLOR',
     },
     {
       id: 'ANALYTICS',
       label: 'My Stats',
       icon: 'chart-histogram-two',
-      tone: 'cyan',
       isActive: activeTab === 'ANALYTICS',
     },
     {
       id: 'REWARDS',
       label: userPlan === 'team' ? 'Rewards' : 'Milestones',
       icon: userPlan === 'team' ? 'gift' : 'trophy',
-      tone: userPlan === 'team' ? 'rose' : 'amber',
       isActive: activeTab === 'REWARDS' || activeTab === 'ACHIEVEMENTS',
     },
   ];
@@ -131,10 +123,15 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
             type="button"
             onClick={onToggleExpanded}
             aria-label={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
-            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--accent)] hover:bg-[var(--accent)]/10 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none transition-colors cursor-pointer"
+            className="p-1.5 rounded-lg text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none transition-colors cursor-pointer"
             title={isExpanded ? 'Collapse sidebar' : 'Expand sidebar'}
           >
-            {isExpanded ? <CaretLeft size={16} weight="bold" /> : <CaretRight size={16} weight="bold" />}
+            <SolarIcon
+              name={isExpanded ? 'ui-chevron-left' : 'ui-chevron-right'}
+              tone="current"
+              variant="linear"
+              size={16}
+            />
           </button>
         </div>
 
@@ -160,11 +157,16 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                       className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[var(--accent)]"
                     />
                   )}
-                  <FilledIcon
+                  <SolarIcon
                     name={item.icon}
-                    tone={item.tone}
+                    tone={item.isActive ? 'accent' : 'current'}
+                    variant={item.isActive ? 'duotone' : 'linear'}
                     size={21}
-                    className={`transition-transform duration-150 ${item.isActive ? 'scale-105' : 'opacity-85 group-hover:opacity-100 group-hover:scale-105'}`}
+                    className={`transition-all duration-150 ${
+                      item.isActive
+                        ? 'scale-105 drop-shadow-[0_0_8px_var(--accent-glow)]'
+                        : 'opacity-70 group-hover:opacity-100 group-hover:scale-105'
+                    }`}
                   />
                   {isExpanded && <span className="truncate">{item.label}</span>}
                 </button>
@@ -202,11 +204,16 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                 className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 rounded-r-full bg-[var(--accent)]"
               />
             )}
-            <FilledIcon
+            <SolarIcon
               name="setting-two"
-              tone="slate"
+              tone={isSettingsActive ? 'accent' : 'current'}
+              variant={isSettingsActive ? 'duotone' : 'linear'}
               size={21}
-              className={`transition-transform duration-150 ${isSettingsActive ? 'scale-105' : 'opacity-85 group-hover:opacity-100 group-hover:scale-105'}`}
+              className={`transition-all duration-150 ${
+                isSettingsActive
+                  ? 'scale-105 drop-shadow-[0_0_8px_var(--accent-glow)]'
+                  : 'opacity-70 group-hover:opacity-100 group-hover:scale-105'
+              }`}
             />
             {isExpanded && <span className="truncate">Settings</span>}
           </button>
@@ -226,12 +233,20 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
             aria-haspopup="menu"
             aria-expanded={isProfileOpen}
             aria-label="User Profile & Settings"
-            className={`w-full flex items-center gap-2.5 p-1.5 rounded-xl hover:bg-[var(--accent)]/10 focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none transition-colors cursor-pointer group ${
-              !isExpanded ? 'justify-center' : ''
-            }`}
+            className={`w-full flex items-center gap-2.5 p-1.5 rounded-xl transition-colors cursor-pointer group focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:outline-none ${
+              isProfileOpen
+                ? 'bg-[var(--accent)]/15 text-[var(--accent)]'
+                : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--accent)]/10'
+            } ${!isExpanded ? 'justify-center' : ''}`}
           >
             <div className="shrink-0 transition-transform group-hover:scale-105">
-              <FilledIcon name="user" tone="sky" size={24} />
+              <SolarIcon
+                name="user"
+                tone={isProfileOpen ? 'accent' : 'current'}
+                variant={isProfileOpen ? 'duotone' : 'linear'}
+                size={22}
+                className={isProfileOpen ? 'drop-shadow-[0_0_8px_var(--accent-glow)]' : 'opacity-75 group-hover:opacity-100'}
+              />
             </div>
             {isExpanded && (
               <div className="flex flex-col text-left overflow-hidden">
@@ -266,7 +281,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                 <p className="text-[10px] text-[var(--text-muted)] font-mono flex items-center gap-1">
                   {levelInfo.level >= 4 ? (
                     <>
-                      <FilledIcon name="trophy" tone="amber" size={14} />
+                      <SolarIcon name="trophy" tone="amber" variant="duotone" size={14} />
                       <span>Max Level Reached</span>
                     </>
                   ) : (
@@ -287,8 +302,8 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
                     }}
                     className="w-full flex items-center gap-2 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer text-left"
                   >
-                    <FilledIcon name="building-four" tone="amber" size={17} />
-                    <span>Team Portal</span>
+                      <SolarIcon name="building-four" tone="amber" variant="duotone" size={17} />
+                      <span>Team Portal</span>
                   </button>
                 </div>
               )}

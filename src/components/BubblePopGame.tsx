@@ -14,8 +14,7 @@ import React, {
   useRef,
   useCallback,
 } from 'react';
-import { ArrowCounterClockwise, CheckCircle } from '@phosphor-icons/react';
-import { IconBadge, FilledIcon } from './ui/IconBadge';
+import { IconBadge, FilledIcon, SolarIcon } from './ui/IconBadge';
 import { soundEngine } from '../utils/audio';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -386,7 +385,7 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
           color: isDark ? '#94a3b8' : '#6b7280',
           fontSize: '0.73rem', fontWeight: 700, cursor: 'pointer',
         }}>
-          <ArrowCounterClockwise size={13} weight="bold" /> New Wave
+          <SolarIcon name="ui-restart" tone="current" variant="linear" size={14} /> New Wave
         </button>
 
         <span style={{ fontSize: '0.72rem', color: isDark ? '#94a3b8' : '#475569', fontFamily: 'monospace', fontWeight: 700 }}>
@@ -421,9 +420,9 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
           }}
         >
           {gameSessionClaimed ? (
-            <><CheckCircle size={13} weight="duotone" /> Claimed</>
+            <><SolarIcon name="check-one" tone="current" variant="duotone" size={14} /> Claimed</>
           ) : (
-            <><FilledIcon name="five-star-badge" tone="amber" size={14} /> Claim +30 pts</>
+            <><SolarIcon name="five-star-badge" tone="current" variant="duotone" size={14} /> Claim +30 pts</>
           )}
         </button>
       </div>

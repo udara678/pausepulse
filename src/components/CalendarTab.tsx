@@ -1,17 +1,14 @@
 import React, { useState, useEffect, useRef, useCallback, useMemo } from 'react';
 import {
-  CaretLeft,
-  CaretRight,
   PencilSimple,
   Trash,
   Plus,
   Check,
   X,
   FloppyDisk,
-  ArrowCounterClockwise,
 } from '@phosphor-icons/react';
 import { AppTheme } from '../types';
-import { IconBadge, FilledIcon } from './ui/IconBadge';
+import { IconBadge, FilledIcon, SolarIcon } from './ui/IconBadge';
 import {
   COUNTRY_TIMEZONES,
   getUtcOffsetLabel,
@@ -434,7 +431,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
               title="Switch back to automatic device time"
               className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-emerald-500/40 bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 text-xs font-bold hover:bg-emerald-500/25 transition-colors cursor-pointer"
             >
-              <ArrowCounterClockwise size={14} weight="bold" />
+              <SolarIcon name="ui-restart" tone="current" variant="linear" size={14} />
               Auto
             </button>
           )}
@@ -454,7 +451,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
               onClick={prevMonth}
               className="p-1.5 rounded-xl hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
             >
-              <CaretLeft size={16} weight="bold" />
+              <SolarIcon name="ui-chevron-left" tone="current" variant="linear" size={16} />
             </button>
             <div className="text-center">
               <div className="text-sm font-black text-[var(--text)] tracking-tight">
@@ -467,7 +464,7 @@ export const CalendarTab: React.FC<CalendarTabProps> = () => {
               onClick={nextMonth}
               className="p-1.5 rounded-xl hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
             >
-              <CaretRight size={16} weight="bold" />
+              <SolarIcon name="ui-chevron-right" tone="current" variant="linear" size={16} />
             </button>
           </div>
 
