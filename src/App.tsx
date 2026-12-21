@@ -33,6 +33,7 @@ import { getEntitlement, refreshEntitlement, getTeamConfig, syncTeamMetrics } fr
 import { FocusCheckpointModal } from './components/FocusCheckpointModal';
 import { HydrationCard } from './components/HydrationCard';
 import { GamificationPoints } from './components/GamificationPoints';
+import { PersonalMilestonesPanel } from './components/PersonalMilestonesPanel';
 import { AdminDashboard } from './components/AdminDashboard';
 import { LicenseGate } from './components/LicenseGate';
 import { UpgradeModal } from './components/UpgradeModal';
@@ -2596,7 +2597,7 @@ export default function App() {
             </div>
           )}
 
-          {/* TAB 7: REWARDS & ACHIEVEMENTS */}
+          {/* TAB 7: MILESTONES (Personal/Trial) & COMPANY REWARDS (Team Plan Only) */}
           {(activeTab === 'REWARDS' || activeTab === 'ACHIEVEMENTS') && (
             <div className="relative z-10 max-w-2xl mx-auto space-y-5">
               {/* Top: Gamification Tiers & Lifetime Health Level */}
@@ -2608,124 +2609,139 @@ export default function App() {
                 userPlan={userPlan}
               />
 
-              {/* Bottom: Company Rewards */}
-              <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <IconBadge name="gift" tone="rose" size="sm" />
-                    <div>
-                      <h3 className="text-sm font-bold text-[var(--text)]">
-                        Company Rewards
-                      </h3>
-                      <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                        Earn points from focus sessions, drinking water, and breaks to claim rewards.
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 shrink-0">
-                    {stats.points.toLocaleString()} pts available
-                  </span>
-                </div>
-
-                {companyRewards.length === 0 ? (
-                  <div className="p-6 rounded-2xl border border-dashed border-[var(--border)] text-center text-xs text-[var(--text-muted)]">
-                    No rewards added yet. Check back after your team admin adds rewards.
-                  </div>
-                ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  {companyRewards.map((reward: any) => {
-                    const reqPts = Math.max(1, Number(reward.pointsRequired) || 1000);
-                    const isUnlocked = stats.points >= reqPts;
-                    const progress = Math.min(Math.round((stats.points / reqPts) * 100), 100);
-                    const rewardVisual = getRewardVisual(reward.type, reward.title);
-                    return (
-                      <div
-                        key={reward.id}
-                        className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
-                          isUnlocked
-                            ? 'bg-[var(--accent)]/10 border-[var(--accent)]/40 shadow-sm'
-                            : 'bg-[var(--surface-card)] border-[var(--border)] opacity-85'
-                        }`}
-                      >
-                        <div className="flex items-start justify-between gap-2 mb-2">
-                          <div className="flex items-center gap-2.5">
-                            <IconBadge name={rewardVisual.name} tone={rewardVisual.tone} size="md" />
-                            <div>
-                              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md font-mono uppercase bg-[var(--surface-2)] text-[var(--text-muted)] border border-[var(--border)]">
-                                {reward.type}
-                              </span>
-                              <h4 className="text-xs font-bold text-[var(--text)] mt-1">{reward.title}</h4>
-                            </div>
-                          </div>
-                          <span className={`text-[11px] font-mono font-bold shrink-0 ${isUnlocked ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>
-                            {reqPts.toLocaleString()} pts
-                          </span>
-                        </div>
-
-                        <div className="space-y-2 mt-3">
-                          <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--track-bg)]">
-                            <div
-                              className={`h-full transition-all duration-500 ${isUnlocked ? 'bg-[var(--accent)]' : 'bg-[var(--text-muted)]/50'}`}
-                              style={{ width: `${progress}%` }}
-                            />
-                          </div>
-                          <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] font-mono">
-                            <span>{progress}% done</span>
-                            <span className={isUnlocked ? 'text-[var(--accent)] font-bold inline-flex items-center gap-1' : ''}>
-                              {isUnlocked ? (
-                                <>
-                                  <Sparkle size={12} weight="duotone" />
-                                  <span>Ready to claim</span>
-                                </>
-                              ) : (
-                                `${(reqPts - stats.points).toLocaleString()} pts needed`
-                              )}
-                            </span>
-                          </div>
-                          {isUnlocked && (
-                            <button
-                              type="button"
-                              onClick={() => handleRedeemReward({ id: reward.id, title: reward.title, pointsRequired: reqPts })}
-                              className="w-full mt-1 py-1.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-sm"
-                            >
-                              Claim Reward ({reqPts.toLocaleString()} pts)
-                            </button>
-                          )}
-                        </div>
+              {/* Company Rewards — STRICTLY Team Plan Only (synced from HR Admin Portal) */}
+              {userPlan === 'team' && (
+                <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-2.5">
+                      <IconBadge name="gift" tone="rose" size="sm" />
+                      <div>
+                        <h3 className="text-sm font-bold text-[var(--text)]">
+                          Company Rewards
+                        </h3>
+                        <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                          Synced from your organization&apos;s Team Portal. Redeem points for perks managed by your HR Admin.
+                        </p>
                       </div>
-                    );
-                  })}
-                </div>
-                )}
+                    </div>
+                    <span className="text-xs font-mono font-bold px-2.5 py-1 rounded-xl bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30 shrink-0">
+                      {stats.points.toLocaleString()} pts available
+                    </span>
+                  </div>
 
-                {/* Claimed History */}
-                {redeemedRewards.length > 0 && (
-                  <div className="pt-3 border-t border-[var(--border)] space-y-2">
-                    <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
-                      Claimed Rewards ({redeemedRewards.length})
-                    </h4>
-                    <div className="space-y-1.5">
-                      {redeemedRewards.slice(0, 5).map((item) => (
+                  {companyRewards.length === 0 ? (
+                    <div className="p-6 rounded-2xl border border-dashed border-[var(--border)] text-center text-xs text-[var(--text-muted)]">
+                      No company rewards added yet. Check back after your team admin publishes rewards.
+                    </div>
+                  ) : (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                    {companyRewards.map((reward: any) => {
+                      const reqPts = Math.max(1, Number(reward.pointsRequired) || 1000);
+                      const isUnlocked = stats.points >= reqPts;
+                      const progress = Math.min(Math.round((stats.points / reqPts) * 100), 100);
+                      const rewardVisual = getRewardVisual(reward.type, reward.title);
+                      return (
                         <div
-                          key={item.id}
-                          className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs"
+                          key={reward.id}
+                          className={`p-4 rounded-2xl border transition-all flex flex-col justify-between ${
+                            isUnlocked
+                              ? 'bg-[var(--accent)]/10 border-[var(--accent)]/40 shadow-sm'
+                              : 'bg-[var(--surface-card)] border-[var(--border)] opacity-85'
+                          }`}
                         >
-                          <div className="flex items-center gap-2">
-                            <CheckCircle size={15} weight="duotone" className="text-emerald-600 dark:text-emerald-400 shrink-0" />
-                            <span className="font-bold text-[var(--text)]">{item.title}</span>
-                            <span className="text-[10px] font-mono text-[var(--text-muted)]">
-                              (-{item.pointsSpent.toLocaleString()} pts)
+                          <div className="flex items-start justify-between gap-2 mb-2">
+                            <div className="flex items-center gap-2.5">
+                              <IconBadge name={rewardVisual.name} tone={rewardVisual.tone} size="md" />
+                              <div>
+                                <span className="text-[10px] font-bold px-2 py-0.5 rounded-md font-mono uppercase bg-[var(--surface-2)] text-[var(--text-muted)] border border-[var(--border)]">
+                                  {reward.type}
+                                </span>
+                                <h4 className="text-xs font-bold text-[var(--text)] mt-1">{reward.title}</h4>
+                              </div>
+                            </div>
+                            <span className={`text-[11px] font-mono font-bold shrink-0 ${isUnlocked ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'}`}>
+                              {reqPts.toLocaleString()} pts
                             </span>
                           </div>
-                          <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
-                            {item.code}
-                          </span>
+
+                          <div className="space-y-2 mt-3">
+                            <div className="w-full h-1.5 rounded-full overflow-hidden bg-[var(--track-bg)]">
+                              <div
+                                className={`h-full transition-all duration-500 ${isUnlocked ? 'bg-[var(--accent)]' : 'bg-[var(--text-muted)]/50'}`}
+                                style={{ width: `${progress}%` }}
+                              />
+                            </div>
+                            <div className="flex items-center justify-between text-[10px] text-[var(--text-muted)] font-mono">
+                              <span>{progress}% done</span>
+                              <span className={isUnlocked ? 'text-[var(--accent)] font-bold inline-flex items-center gap-1' : ''}>
+                                {isUnlocked ? (
+                                  <>
+                                    <Sparkle size={12} weight="duotone" />
+                                    <span>Ready to claim</span>
+                                  </>
+                                ) : (
+                                  `${(reqPts - stats.points).toLocaleString()} pts needed`
+                                )}
+                              </span>
+                            </div>
+                            {isUnlocked && (
+                              <button
+                                type="button"
+                                onClick={() => handleRedeemReward({ id: reward.id, title: reward.title, pointsRequired: reqPts })}
+                                className="w-full mt-1 py-1.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold transition-all active:scale-95 cursor-pointer shadow-sm"
+                              >
+                                Claim Reward ({reqPts.toLocaleString()} pts)
+                              </button>
+                            )}
+                          </div>
                         </div>
-                      ))}
-                    </div>
+                      );
+                    })}
                   </div>
-                )}
-              </div>
+                  )}
+
+                  {/* Claimed History */}
+                  {redeemedRewards.length > 0 && (
+                    <div className="pt-3 border-t border-[var(--border)] space-y-2">
+                      <h4 className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        Claimed Company Rewards ({redeemedRewards.length})
+                      </h4>
+                      <div className="space-y-1.5">
+                        {redeemedRewards.slice(0, 5).map((item) => (
+                          <div
+                            key={item.id}
+                            className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs"
+                          >
+                            <div className="flex items-center gap-2">
+                              <CheckCircle size={15} weight="duotone" className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                              <span className="font-bold text-[var(--text)]">{item.title}</span>
+                              <span className="text-[10px] font-mono text-[var(--text-muted)]">
+                                (-{item.pointsSpent.toLocaleString()} pts)
+                              </span>
+                            </div>
+                            <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+                              {item.code}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+
+              {/* Personal Milestones (All Plans) + Private Self-Rewards (Trial & Pro Personal) */}
+              <PersonalMilestonesPanel
+                stats={stats}
+                theme={effectiveTheme}
+                userPlan={userPlan}
+                showSelfRewards={userPlan !== 'team'}
+                onSpendPoints={(pts, title) => {
+                  setStats((prev) => ({ ...prev, points: Math.max(0, prev.points - pts) }));
+                  showToastMessage(`Celebrated "${title}" (-${pts.toLocaleString()} pts)!`, 4000);
+                }}
+                onOpenUpgrade={openUpgradeModal}
+              />
             </div>
           )}
 

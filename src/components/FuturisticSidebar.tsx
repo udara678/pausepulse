@@ -101,9 +101,9 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
     },
     {
       id: 'REWARDS',
-      label: 'Rewards',
-      icon: 'gift',
-      tone: 'rose',
+      label: userPlan === 'team' ? 'Rewards' : 'Milestones',
+      icon: userPlan === 'team' ? 'gift' : 'trophy',
+      tone: userPlan === 'team' ? 'rose' : 'amber',
       isActive: activeTab === 'REWARDS' || activeTab === 'ACHIEVEMENTS',
     },
   ];
