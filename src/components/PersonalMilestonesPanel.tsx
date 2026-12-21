@@ -40,7 +40,7 @@ const DEFAULT_PERSONAL_TREATS: PersonalTreatGoal[] = [
   },
   {
     id: 'treat_relax',
-    title: 'Take an extra 30-min guilt-free break',
+    title: 'Enjoy an extra 30-min relaxing break',
     pointsRequired: 1000,
     icon: 'sofa-two',
     tone: 'emerald',
@@ -83,7 +83,20 @@ export const PersonalMilestonesPanel: React.FC<PersonalMilestonesPanelProps> = (
       const raw = localStorage.getItem(PERSONAL_TREATS_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) return parsed;
+        if (Array.isArray(parsed)) {
+          let migrated = false;
+          const cleaned = parsed.map((item: PersonalTreatGoal) => {
+            if (item?.id === 'treat_relax' && /guilt/i.test(item.title || '')) {
+              migrated = true;
+              return { ...item, title: 'Enjoy an extra 30-min relaxing break' };
+            }
+            return item;
+          });
+          if (migrated) {
+            localStorage.setItem(PERSONAL_TREATS_KEY, JSON.stringify(cleaned));
+          }
+          return cleaned;
+        }
       }
     } catch {}
     return DEFAULT_PERSONAL_TREATS;
