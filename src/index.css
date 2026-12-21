@@ -307,10 +307,10 @@
   overflow: hidden;
 }
 
-/* Light Mode Background: Daytime ambient sky matching the chosen color */
+/* Light Mode Background: Keep orb container transparent so the seamless page sky shines behind the vivid orb */
 [data-theme="light"] .energy-orb,
 .theme-light .energy-orb {
-  background: var(--sky-gradient) !important;
+  background: transparent !important;
 }
 
 [data-theme="light"],
@@ -329,9 +329,8 @@ html[data-theme="light"] body {
 
 [data-theme="light"] .energy-orb .energy-orb__shader,
 .theme-light .energy-orb .energy-orb__shader {
-  filter: brightness(1.06) saturate(0.88);
-  opacity: 0.78 !important;
-  mix-blend-mode: multiply;
+  opacity: 1 !important;
+  mix-blend-mode: normal;
 }
 
 /* Reduced motion: disable transitions and animations both for OS preference and app toggle */

@@ -1523,23 +1523,23 @@ export default function App() {
     
     if (fullPages.includes(activeTab)) {
       return {
-        opacity: isDark ? 0.95 : 0.55,
+        opacity: isDark ? 0.95 : 0.98,
         blur: false,
-        filter: isDark ? 'brightness(1)' : 'brightness(1.3) saturate(0.7)',
+        filter: isDark ? 'brightness(1)' : 'saturate(1.12) contrast(1.04)',
       };
     }
     if (subtlePages.includes(activeTab)) {
       return {
-        opacity: isDark ? 0.3 : 0.2,
+        opacity: isDark ? 0.3 : 0.28,
         blur: true,
-        filter: isDark ? 'brightness(0.8) blur(12px)' : 'brightness(1.1) saturate(0.5) blur(12px)',
+        filter: isDark ? 'brightness(0.8) blur(12px)' : 'saturate(1.15) blur(12px)',
       };
     }
     // HR_PORTAL - static and dim
     return {
-      opacity: isDark ? 0.12 : 0.08,
+      opacity: isDark ? 0.12 : 0.12,
       blur: true,
-      filter: isDark ? 'brightness(0.5) blur(16px)' : 'brightness(0.8) saturate(0.3) blur(16px)',
+      filter: isDark ? 'brightness(0.5) blur(16px)' : 'saturate(1.0) blur(16px)',
     };
   }, [activeTab, isDark]);
 
@@ -1552,10 +1552,11 @@ export default function App() {
       scale: 1.0,
       smokeSpeed: activeSpeed,
       hue: orbConfig.hue,
-      saturation: orbConfig.saturation,
-      glow: orbConfig.glow * (isDark ? 1.0 : 0.7),
+      saturation: orbConfig.saturation * (isDark ? 1.0 : 1.12),
+      glow: orbConfig.glow,
       starSpeed: activeSpeed,
-      brightness: isDark ? 1.0 : 1.15,
+      brightness: 1.0,
+      lightMode: !isDark,
     };
   }, [orbConfig, isDark, isReducedMotion]);
 
@@ -1569,7 +1570,7 @@ export default function App() {
             className="w-[460px] h-[460px] max-w-[80vw] max-h-[80vh] rounded-full"
             style={{
               background: `radial-gradient(circle at 42% 38%, ${getOrbColorPreview(orbAnimProps.hue, orbAnimProps.saturation)}, transparent 72%)`,
-              opacity: isDark ? 0.42 : 0.32,
+              opacity: isDark ? 0.42 : 0.55,
             }}
           />
         </div>
@@ -1591,6 +1592,7 @@ export default function App() {
         starSize={1.00}
         brightness={orbAnimProps.brightness}
         opacity={1.00}
+        lightMode={orbAnimProps.lightMode}
       />
     );
   }, [isReducedMotion, orbAnimProps, isDark]);
@@ -1956,7 +1958,7 @@ export default function App() {
                         cy="80"
                         r={circleRadius}
                         fill="none"
-                        stroke="var(--track-bg)"
+                        stroke={!isDark && !isReducedMotion ? 'rgba(255, 255, 255, 0.32)' : 'var(--track-bg)'}
                         strokeWidth="7"
                       />
                       {/* Draining progress ring */}
@@ -1965,21 +1967,34 @@ export default function App() {
                         cy="80"
                         r={circleRadius}
                         fill="none"
-                        stroke="var(--accent)"
+                        stroke={!isDark && !isReducedMotion ? '#ffffff' : 'var(--accent)'}
                         strokeWidth="7"
                         strokeLinecap="round"
                         strokeDasharray={circumference}
                         strokeDashoffset={strokeDashoffset}
+                        style={!isDark && !isReducedMotion ? { filter: 'drop-shadow(0 0 8px rgba(15, 23, 42, 0.35))' } : undefined}
                         className="transition-all duration-1000 ease-linear"
                       />
                     </svg>
 
                     {/* Timer numbers directly over orb — NO dark box */}
                     <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none">
-                      <div className="text-5xl font-black tabular-nums tracking-tight text-[var(--text)] drop-shadow-md">
+                      <div
+                        className={`text-5xl font-black tabular-nums tracking-tight ${
+                          !isDark && !isReducedMotion
+                            ? 'text-white [text-shadow:0_2px_16px_rgba(9,8,18,0.68),0_1px_3px_rgba(9,8,18,0.48)]'
+                            : 'text-[var(--text)] drop-shadow-md'
+                        }`}
+                      >
                         {formatTime(currentRemaining)}
                       </div>
-                      <div className="text-xs font-semibold text-[var(--text-muted)] mt-1.5 flex items-center gap-1.5">
+                      <div
+                        className={`text-xs font-semibold mt-1.5 flex items-center gap-1.5 ${
+                          !isDark && !isReducedMotion
+                            ? 'text-white/95 [text-shadow:0_1px_10px_rgba(9,8,18,0.72)]'
+                            : 'text-[var(--text-muted)]'
+                        }`}
+                      >
                         <span className={`w-2 h-2 rounded-full ${timers[displayedMode].status === 'running' ? 'bg-[var(--success)] animate-pulse' : 'bg-[var(--warning)]'}`} />
                         <span>
                           {timers[displayedMode].status === 'idle'

@@ -15,6 +15,7 @@ export type EnergyOrbProps = {
   starSize?: number;
   brightness?: number;
   opacity?: number;
+  lightMode?: boolean;
   className?: string;
 };
 
@@ -32,6 +33,7 @@ export const ENERGY_ORB_DEFAULTS = {
   starSize: 1,
   brightness: 1,
   opacity: 1,
+  lightMode: false,
 } as const;
 
 type Star = { x: number; y: number; depth: number; phase: number; drift: number; size: number };
@@ -119,6 +121,7 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
       hue: gl.getUniformLocation(program, "uHue"),
       saturation: gl.getUniformLocation(program, "uSaturation"),
       glow: gl.getUniformLocation(program, "uGlow"),
+      lightMode: gl.getUniformLocation(program, "uLightMode"),
     };
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
@@ -215,6 +218,7 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
         gl.uniform1f(uniforms.hue, options.hue * Math.PI / 180);
         gl.uniform1f(uniforms.saturation, Math.max(0, options.saturation));
         gl.uniform1f(uniforms.glow, Math.max(0, options.glow));
+        gl.uniform1f(uniforms.lightMode, options.lightMode ? 1.0 : 0.0);
         gl.clear(gl.COLOR_BUFFER_BIT);
         gl.drawArrays(gl.TRIANGLES, 0, 3);
         return; // Stop animation loop
@@ -237,6 +241,7 @@ export function EnergyOrb({ className = "", ...props }: EnergyOrbProps) {
       gl.uniform1f(uniforms.hue, options.hue * Math.PI / 180);
       gl.uniform1f(uniforms.saturation, Math.max(0, options.saturation));
       gl.uniform1f(uniforms.glow, Math.max(0, options.glow));
+      gl.uniform1f(uniforms.lightMode, options.lightMode ? 1.0 : 0.0);
       gl.clear(gl.COLOR_BUFFER_BIT);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       if (visible && !document.hidden) frame = requestAnimationFrame(render);
