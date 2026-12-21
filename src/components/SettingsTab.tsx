@@ -9,6 +9,7 @@ import {
 import { Settings, AppTheme, SoundTone } from '../types';
 import { IconBadge, FilledIcon, SolarIcon } from './ui/IconBadge';
 import { LegalModal } from './LegalModal';
+import { UserGuideModal } from './UserGuideModal';
 import { LEGAL_INFO, LegalDocId } from '../config/legal';
 import { ToggleSwitch } from './common/ToggleSwitch';
 import { soundEngine } from '../utils/audio';
@@ -48,6 +49,7 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   const [savedFeedback, setSavedFeedback] = useState<boolean>(false);
   const [audioUploadError, setAudioUploadError] = useState<string | null>(null);
   const [legalDocOpen, setLegalDocOpen] = useState<LegalDocId | null>(null);
+  const [userGuideOpen, setUserGuideOpen] = useState(false);
   const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -703,6 +705,27 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           </div>
         </div>
 
+        {/* Help & User Guide Banner */}
+        <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <IconBadge name="rocket-one" tone="indigo" size="xs" />
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-[var(--text)]">Quick-Start User Guide &amp; FAQ</div>
+              <div className="text-[10px] text-[var(--text-muted)]">
+                Learn timers, 13 break tools, Pro &amp; Team activation, and shortcuts (works offline)
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setUserGuideOpen(true)}
+            className="px-3.5 py-1.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
+          >
+            <SolarIcon name="notebook-and-pen" tone="current" variant="duotone" size={14} />
+            <span>Open Guide</span>
+          </button>
+        </div>
+
         {/* Legal & Policies Links */}
         <div className="pt-2 border-t border-[var(--border)]/60 space-y-2">
           <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
@@ -752,6 +775,11 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
         isOpen={legalDocOpen !== null}
         initialDoc={legalDocOpen || 'terms'}
         onClose={() => setLegalDocOpen(null)}
+      />
+
+      <UserGuideModal
+        isOpen={userGuideOpen}
+        onClose={() => setUserGuideOpen(false)}
       />
     </div>
   );
