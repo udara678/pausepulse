@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
-import { Droplets, Plus, GlassWater } from 'lucide-react';
+import { Plus } from '@phosphor-icons/react';
 import { AppTheme } from '../types';
+import { IconBadge, FilledIcon, SolarIcon } from './ui/IconBadge';
 
 interface HydrationCardProps {
   currentMl: number;
@@ -15,6 +16,9 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
 
   const isDark = theme === 'dark';
   const percentage = Math.min(100, Math.round((currentMl / targetMl) * 100));
+  const totalGlasses = Math.round(targetMl / 250);
+  const currentGlasses = Math.floor(currentMl / 250);
+  const isGoalMet = currentMl >= targetMl;
 
   const handleCustomAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -28,42 +32,42 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
 
   return (
     <div
-      className={`border rounded-2xl p-4 shadow-lg relative overflow-hidden group backdrop-blur-md transition-all duration-300 ${
-        isDark ? 'bg-slate-900/90 border-slate-800 text-slate-100' : 'bg-white border-slate-200/80 shadow-slate-200/50 text-slate-900'
-      }`}
+      className="glass-panel border border-[var(--border)] rounded-3xl p-5 shadow-md relative overflow-hidden group transition-all duration-300 text-[var(--text)]"
     >
       {/* Dynamic Cyan Glow */}
       <div className="absolute -right-8 -bottom-8 w-32 h-32 bg-cyan-500/15 rounded-full blur-2xl group-hover:bg-cyan-500/25 transition-all duration-500 pointer-events-none" />
 
-      <div className="flex items-center justify-between mb-3 relative z-10">
+      <div className="flex flex-wrap items-center justify-between gap-2 mb-3 relative z-10">
         <div className="flex items-center space-x-2.5">
-          <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-cyan-500/20 to-blue-500/20 border border-cyan-500/30 flex items-center justify-center text-cyan-500 shadow-md shadow-cyan-500/10">
-            <Droplets className="w-5 h-5 animate-pulse" />
-          </div>
+          <IconBadge name="water-level" tone="cyan" size="md" />
           <div>
             <h2 className="text-xs font-bold flex items-center gap-1.5">
-              <span className={isDark ? 'text-slate-100' : 'text-slate-900 font-extrabold'}>Hydration Tracker</span>
-              {percentage >= 100 && (
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-600 font-bold border border-emerald-500/30">
-                  Goal Met! 💧
+              <span className="text-[var(--text)] font-extrabold">Daily Water</span>
+              {isGoalMet && (
+                <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-bold border border-emerald-500/30">
+                  <SolarIcon name="check-one" tone="current" variant="duotone" size={13} />
+                  Goal Reached
                 </span>
               )}
             </h2>
-            <p className={`text-[11px] font-semibold ${isDark ? 'text-slate-400' : 'text-slate-600'}`}>Target: {targetMl} ml per day</p>
+            <p className="text-[11px] font-semibold text-[var(--text-muted)]">
+              Goal: {targetMl} ml ({totalGlasses} glasses) per day
+            </p>
           </div>
         </div>
 
         <div className="text-right">
           <span className="text-base font-black text-cyan-600 dark:text-cyan-400 font-mono tracking-tight">{currentMl}</span>
-          <span className={`text-xs font-semibold ${isDark ? 'text-slate-400' : 'text-slate-600'}`}> / {targetMl} ml</span>
+          <span className="text-xs font-semibold text-[var(--text-muted)]"> / {targetMl} ml</span>
+          <div className="text-[10px] text-cyan-600 dark:text-cyan-400 font-mono font-bold mt-0.5">
+            {currentGlasses} of {totalGlasses} glasses
+          </div>
         </div>
       </div>
 
       {/* Animated Progress Bar */}
       <div
-        className={`w-full h-3 rounded-full overflow-hidden mb-3 border p-0.5 relative z-10 ${
-          isDark ? 'bg-slate-950 border-slate-800/80' : 'bg-slate-100 border-slate-200'
-        }`}
+        className="w-full h-3 rounded-full overflow-hidden mb-3 border border-[var(--border)] bg-[var(--track-bg)] p-0.5 relative z-10"
       >
         <div
           className="h-full bg-gradient-to-r from-cyan-500 via-teal-400 to-blue-500 rounded-full transition-all duration-500 shadow-md shadow-cyan-500/40 relative"
@@ -77,8 +81,8 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
       <div className="relative z-10 space-y-2">
         <div className="flex items-center justify-between">
           <span className={`text-[11px] font-bold flex items-center gap-1 ${isDark ? 'text-slate-300' : 'text-slate-700'}`}>
-            <GlassWater className="w-3.5 h-3.5 text-cyan-500" />
-            <span>Quick Log Water:</span>
+            <FilledIcon name="bottle-one" tone="cyan" size={15} />
+            <span>Add Water:</span>
           </span>
 
           <div className="flex items-center space-x-1.5">
@@ -111,7 +115,7 @@ export const HydrationCard: React.FC<HydrationCardProps> = ({ currentMl, targetM
               }`}
               title="Add Custom Amount"
             >
-              <Plus className="w-3.5 h-3.5" />
+              <Plus size={14} weight="bold" />
             </button>
           </div>
         </div>

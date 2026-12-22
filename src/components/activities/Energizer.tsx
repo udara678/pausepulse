@@ -1,6 +1,16 @@
-import React, { useState, useEffect } from 'react';
-import { Zap, CheckCircle2, RotateCw, MoveUp, RefreshCw, Wind } from 'lucide-react';
+import React, { useState, useEffect, useRef } from 'react';
+import {
+  CheckCircle,
+  ArrowsClockwise,
+  ArrowUp,
+  PersonArmsSpread,
+  Wind,
+  Play,
+  Pause,
+  ArrowCounterClockwise,
+} from '@phosphor-icons/react';
 import { AppTheme } from '../../types';
+import { IconBadge } from '../ui/IconBadge';
 
 interface EnergizerProps {
   onComplete: (id: string) => void;
@@ -11,17 +21,17 @@ const STEPS = [
   {
     title: 'Arm Circles',
     desc: 'Extend arms wide and make 10 big circles forward, then 10 backward.',
-    icon: RefreshCw,
+    icon: PersonArmsSpread,
   },
   {
     title: 'High Knees',
     desc: 'March or jog lightly on the spot, lifting your knees to hip level.',
-    icon: MoveUp,
+    icon: ArrowUp,
   },
   {
     title: 'Shoulder Rolls',
     desc: 'Roll shoulders up, back, and down 5 times with big circles.',
-    icon: RotateCw,
+    icon: ArrowsClockwise,
   },
   {
     title: 'Power Breaths',
@@ -33,29 +43,32 @@ const STEPS = [
 export const Energizer: React.FC<EnergizerProps> = ({ onComplete }) => {
   const [currentStep, setCurrentStep] = useState(0);
   const [stepSeconds, setStepSeconds] = useState(15);
+  const [isRunning, setIsRunning] = useState(true);
   const [isCompleted, setIsCompleted] = useState(false);
   const [claimed, setClaimed] = useState(false);
 
+  const stateRef = useRef({ currentStep, stepSeconds });
+  stateRef.current = { currentStep, stepSeconds };
+
   useEffect(() => {
-    if (isCompleted) return;
+    if (!isRunning || isCompleted) return;
 
     const interval = setInterval(() => {
-      setStepSeconds((prev) => {
-        if (prev > 1) return prev - 1;
-
-        // Move to next step or finish
-        if (currentStep < STEPS.length - 1) {
-          setCurrentStep((s) => s + 1);
-          return 15;
-        } else {
-          setIsCompleted(true);
-          return 0;
-        }
-      });
+      const { currentStep: stepIdx, stepSeconds: secs } = stateRef.current;
+      if (secs > 1) {
+        setStepSeconds(secs - 1);
+      } else if (stepIdx < STEPS.length - 1) {
+        setCurrentStep(stepIdx + 1);
+        setStepSeconds(15);
+      } else {
+        setStepSeconds(0);
+        setIsCompleted(true);
+        setIsRunning(false);
+      }
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [currentStep, isCompleted]);
+  }, [isRunning, isCompleted]);
 
   const handleClaim = () => {
     if (claimed) return;
@@ -72,26 +85,27 @@ export const Energizer: React.FC<EnergizerProps> = ({ onComplete }) => {
   if (isCompleted) {
     return (
       <div className="p-6 max-w-sm mx-auto text-center space-y-4">
-        <div className="w-14 h-14 rounded-2xl bg-amber-500/20 border border-amber-500/30 text-amber-500 flex items-center justify-center mx-auto">
-          <CheckCircle2 className="w-8 h-8" />
+        <div className="flex justify-center">
+          <IconBadge name="lightning" tone="amber" size="xl" />
         </div>
         <div>
-          <h2 className="text-base font-black text-[var(--text)]">Energy Restored! ⚡</h2>
+          <h2 className="text-base font-black text-[var(--text)]">Energy Boost Done!</h2>
           <p className="text-xs text-[var(--text-muted)] mt-1">
-            Great job! You pumped fresh oxygen to your brain and beat the slump.
+            Great job! Your body is awake and refreshed.
           </p>
         </div>
         <button
           type="button"
           onClick={handleClaim}
           disabled={claimed}
-          className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all shadow-md ${
+          className={`w-full py-2.5 rounded-xl text-xs font-bold transition-all shadow-md inline-flex items-center justify-center gap-1.5 ${
             claimed
               ? 'glass-pill text-[var(--success)] border border-[var(--success)]/40 cursor-not-allowed'
               : 'bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] shadow-purple-500/25 cursor-pointer active:scale-95'
           }`}
         >
-          {claimed ? 'Claimed ✓' : 'Claim +30 pts'}
+          {claimed && <CheckCircle size={14} weight="duotone" />}
+          {claimed ? 'Claimed' : 'Claim +30 pts'}
         </button>
       </div>
     );
@@ -133,7 +147,7 @@ export const Energizer: React.FC<EnergizerProps> = ({ onComplete }) => {
           />
         </svg>
         <div className="absolute inset-0 flex flex-col items-center justify-center">
-          <StepIcon className="w-5 h-5 text-[var(--accent)] mb-0.5 animate-pulse" />
+          <StepIcon size={22} weight="duotone" className="text-[var(--accent)] mb-0.5 animate-pulse" />
           <span className="text-xs font-black font-mono text-[var(--text)]">{stepSeconds}s</span>
         </div>
       </div>
@@ -146,6 +160,30 @@ export const Energizer: React.FC<EnergizerProps> = ({ onComplete }) => {
         <p className="text-xs text-[var(--text-muted)] mt-1 leading-relaxed px-2">
           {step.desc}
         </p>
+      </div>
+
+      <div className="flex items-center justify-center gap-2 pt-1">
+        <button
+          type="button"
+          onClick={() => setIsRunning((r) => !r)}
+          className="px-4 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs font-bold text-[var(--text)] hover:bg-[var(--surface-2)] transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          {isRunning ? <Pause size={14} weight="fill" /> : <Play size={14} weight="fill" />}
+          <span>{isRunning ? 'Pause' : 'Resume'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setCurrentStep(0);
+            setStepSeconds(15);
+            setIsCompleted(false);
+            setIsRunning(true);
+          }}
+          className="px-3.5 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs font-bold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-all flex items-center gap-1.5 cursor-pointer"
+        >
+          <ArrowCounterClockwise size={14} weight="bold" />
+          <span>Reset</span>
+        </button>
       </div>
     </div>
   );

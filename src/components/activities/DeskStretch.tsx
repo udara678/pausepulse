@@ -1,15 +1,16 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import {
-  RotateCcw,
+  ArrowCounterClockwise,
   ArrowUp,
   Heart,
-  Circle,
-  Rotate3d,
-  PersonStanding,
-  CheckCircle2,
-  ChevronRight,
-  SkipForward,
-} from 'lucide-react';
+  ArrowsClockwise,
+  PersonArmsSpread,
+  PersonSimpleTaiChi,
+  CheckCircle,
+  CaretRight,
+  FastForward,
+} from '@phosphor-icons/react';
+import { IconBadge } from '../ui/IconBadge';
 
 export type AppTheme = 'dark' | 'light';
 
@@ -28,7 +29,7 @@ const STEPS: Step[] = [
   {
     title: 'Neck Roll',
     instruction: 'Slowly roll your head to the left, then to the right. Keep movements smooth and gentle.',
-    Icon: RotateCcw,
+    Icon: ArrowCounterClockwise,
   },
   {
     title: 'Shoulder Shrug',
@@ -37,23 +38,23 @@ const STEPS: Step[] = [
   },
   {
     title: 'Chest Opener',
-    instruction: 'Clasp your hands behind your back, straighten your arms and gently open your chest upward.',
+    instruction: 'Hold your hands behind your back, straighten your arms, and lift your chest gently.',
     Icon: Heart,
   },
   {
     title: 'Wrist Circles',
-    instruction: 'Extend both arms in front of you. Rotate your wrists slowly clockwise, then counter-clockwise.',
-    Icon: Circle,
+    instruction: 'Hold both arms in front of you. Slowly circle your wrists one way, then the other way.',
+    Icon: ArrowsClockwise,
   },
   {
-    title: 'Seated Spinal Twist',
-    instruction: 'Place your right hand on your left knee and twist gently to the left. Then switch sides.',
-    Icon: Rotate3d,
+    title: 'Seated Back Twist',
+    instruction: 'Put your right hand on your left knee and gently turn to the left. Then switch sides.',
+    Icon: PersonSimpleTaiChi,
   },
   {
-    title: 'Forward Fold',
-    instruction: 'Push your chair back slightly, then fold forward from the hips with a straight back toward the floor.',
-    Icon: PersonStanding,
+    title: 'Lean Forward',
+    instruction: 'Move your chair back a little, then gently lean forward toward the floor with a relaxed back.',
+    Icon: PersonArmsSpread,
   },
 ];
 
@@ -149,11 +150,7 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
         className="flex flex-col items-center justify-center gap-6 py-10 px-6 text-center"
         style={{ color: 'var(--text)' }}
       >
-        <CheckCircle2
-          size={64}
-          style={{ color: skipped ? 'var(--text-muted)' : 'var(--success)' }}
-          strokeWidth={1.5}
-        />
+        <IconBadge name="check-one" tone={skipped ? 'slate' : 'emerald'} size="xl" />
         <div>
           <h2 className="text-2xl font-bold mb-1">
             {skipped ? 'Stretch Skipped' : 'Stretch Complete!'}
@@ -165,34 +162,55 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
           </p>
         </div>
 
-        <div className="relative inline-block">
-          <button
-            onClick={handleClaim}
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {skipped && (
+            <button
+              type="button"
+              onClick={() => {
+                setStepIndex(0);
+                setTimeLeft(STEP_DURATION);
+                setSkipped(false);
+                setCompleted(false);
+                setRunning(true);
+              }}
+              className="px-5 py-3 rounded-xl font-semibold text-sm transition-all cursor-pointer border border-[var(--border)] glass-pill text-[var(--text)] hover:bg-[var(--surface-2)]"
+            >
+              Restart Stretch
+            </button>
+          )}
+          <div
+            className="relative inline-block"
             onMouseEnter={() => skipped && setShowTooltip(true)}
             onMouseLeave={() => setShowTooltip(false)}
-            disabled={skipped || claimed}
-            className="px-6 py-3 rounded-xl font-semibold text-sm transition-all"
-            style={{
-              background: skipped || claimed ? 'var(--surface-2)' : 'var(--accent)',
-              color: claimed ? 'var(--success)' : skipped ? 'var(--text-muted)' : 'var(--accent-contrast)',
-              cursor: skipped || claimed ? 'not-allowed' : 'pointer',
-              opacity: skipped ? 0.6 : 1,
-            }}
           >
-            {claimed ? 'Claimed ✓' : 'Claim +30 pts'}
-          </button>
-          {showTooltip && skipped && (
-            <div
-              className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs px-3 py-1.5 rounded-lg shadow-lg z-10"
+            <button
+              type="button"
+              onClick={handleClaim}
+              disabled={skipped || claimed}
+              className="inline-flex items-center gap-1.5 px-6 py-3 rounded-xl font-semibold text-sm transition-all"
               style={{
-                background: 'var(--surface-2)',
-                color: 'var(--text-muted)',
-                border: '1px solid var(--border)',
+                background: skipped || claimed ? 'var(--surface-2)' : 'var(--accent)',
+                color: claimed ? 'var(--success)' : skipped ? 'var(--text-muted)' : 'var(--accent-contrast)',
+                cursor: skipped || claimed ? 'not-allowed' : 'pointer',
+                opacity: skipped ? 0.6 : 1,
               }}
             >
-              Complete all steps to claim
-            </div>
-          )}
+              {claimed && <CheckCircle size={16} weight="duotone" />}
+              {claimed ? 'Claimed' : 'Claim +30 pts'}
+            </button>
+            {showTooltip && skipped && (
+              <div
+                className="absolute -top-10 left-1/2 -translate-x-1/2 whitespace-nowrap text-xs px-3 py-1.5 rounded-lg shadow-lg z-10"
+                style={{
+                  background: 'var(--surface-2)',
+                  color: 'var(--text-muted)',
+                  border: '1px solid var(--border)',
+                }}
+              >
+                Complete all steps to claim
+              </div>
+            )}
+          </div>
         </div>
       </div>
     );
@@ -230,7 +248,7 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
             border: '1px solid var(--border)',
           }}
         >
-          <SkipForward size={12} />
+          <FastForward size={13} weight="duotone" />
           Skip
         </button>
       </div>
@@ -271,7 +289,7 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
 
           {/* Icon + timer inside */}
           <div className="flex flex-col items-center gap-0.5 z-10">
-            <StepIcon size={22} style={{ color: 'var(--accent)' }} strokeWidth={1.8} />
+            <StepIcon size={24} weight="duotone" style={{ color: 'var(--accent)' }} />
             <span className="text-lg font-bold leading-none tabular-nums" style={{ color: 'var(--text)' }}>
               {timeLeft}
             </span>
@@ -297,7 +315,7 @@ export function DeskStretch({ onComplete }: DeskStretchProps) {
         }}
       >
         {stepIndex < STEPS.length - 1 ? 'Next Step' : 'Finish'}
-        <ChevronRight size={16} />
+        <CaretRight size={16} weight="bold" />
       </button>
     </div>
   );

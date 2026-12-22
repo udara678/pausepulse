@@ -11,6 +11,21 @@ class SoundEngine {
     }
   }
 
+  private withAudioContext(fn: (ctx: AudioContext) => void) {
+    try {
+      this.init();
+      const ctx = this.ctx;
+      if (!ctx) return;
+      if (ctx.state === 'suspended') {
+        ctx.resume().then(() => fn(ctx)).catch(() => {});
+      } else {
+        fn(ctx);
+      }
+    } catch {
+      // Audio fallback
+    }
+  }
+
   playTone(tone: SoundTone = 'chime', customUrl?: string) {
     if (tone === 'custom' && customUrl) {
       try {
@@ -35,6 +50,12 @@ class SoundEngine {
       case 'zen':
         this.playZenBell();
         break;
+      case 'bell':
+        this.playSoftBell();
+        break;
+      case 'marimba':
+        this.playMarimba();
+        break;
       case 'digital':
         this.playDigitalBeep();
         break;
@@ -46,15 +67,11 @@ class SoundEngine {
   }
 
   playChime() {
-    try {
-      this.init();
-      if (!this.ctx) return;
-      if (this.ctx.state === 'suspended') this.ctx.resume();
-
-      const now = this.ctx.currentTime;
-      const osc1 = this.ctx.createOscillator();
-      const osc2 = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
+    this.withAudioContext((ctx) => {
+      const now = ctx.currentTime;
+      const osc1 = ctx.createOscillator();
+      const osc2 = ctx.createOscillator();
+      const gain = ctx.createGain();
 
       osc1.type = 'sine';
       osc1.frequency.setValueAtTime(523.25, now); // C5
@@ -69,26 +86,20 @@ class SoundEngine {
 
       osc1.connect(gain);
       osc2.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(ctx.destination);
 
       osc1.start(now);
       osc2.start(now + 0.1);
       osc1.stop(now + 0.8);
       osc2.stop(now + 0.8);
-    } catch {
-      // Audio fallback
-    }
+    });
   }
 
   playWaterSplash() {
-    try {
-      this.init();
-      if (!this.ctx) return;
-      if (this.ctx.state === 'suspended') this.ctx.resume();
-
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
+    this.withAudioContext((ctx) => {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
 
       osc.type = 'sine';
       osc.frequency.setValueAtTime(300, now);
@@ -98,24 +109,18 @@ class SoundEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
 
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(ctx.destination);
 
       osc.start(now);
       osc.stop(now + 0.2);
-    } catch {
-      // Audio fallback
-    }
+    });
   }
 
   playZenBell() {
-    try {
-      this.init();
-      if (!this.ctx) return;
-      if (this.ctx.state === 'suspended') this.ctx.resume();
-
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
+    this.withAudioContext((ctx) => {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
 
       osc.type = 'sine';
       osc.frequency.setValueAtTime(440, now); // A4 singing bowl
@@ -125,24 +130,57 @@ class SoundEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
 
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(ctx.destination);
 
       osc.start(now);
       osc.stop(now + 1.5);
-    } catch {
-      // Audio fallback
-    }
+    });
+  }
+
+  playSoftBell() {
+    this.withAudioContext((ctx) => {
+      const now = ctx.currentTime;
+      const freqs = [587.33, 1174.66]; // D5 + D6 harmonic bell
+      freqs.forEach((f, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(f, now);
+        gain.gain.setValueAtTime(idx === 0 ? 0.22 : 0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 1.1);
+      });
+    });
+  }
+
+  playMarimba() {
+    this.withAudioContext((ctx) => {
+      const now = ctx.currentTime;
+      const notes = [392.0, 493.88, 587.33]; // G4 - B4 - D5 warm triad
+      notes.forEach((freq, i) => {
+        const t = now + i * 0.09;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.24, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.28);
+      });
+    });
   }
 
   playDigitalBeep() {
-    try {
-      this.init();
-      if (!this.ctx) return;
-      if (this.ctx.state === 'suspended') this.ctx.resume();
-
-      const now = this.ctx.currentTime;
-      const osc = this.ctx.createOscillator();
-      const gain = this.ctx.createGain();
+    this.withAudioContext((ctx) => {
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
 
       osc.type = 'square';
       osc.frequency.setValueAtTime(880, now);
@@ -152,13 +190,11 @@ class SoundEngine {
       gain.gain.exponentialRampToValueAtTime(0.001, now + 0.2);
 
       osc.connect(gain);
-      gain.connect(this.ctx.destination);
+      gain.connect(ctx.destination);
 
       osc.start(now);
       osc.stop(now + 0.2);
-    } catch {
-      // Audio fallback
-    }
+    });
   }
 }
 

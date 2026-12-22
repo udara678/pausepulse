@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { CheckCircle, Trash2 } from 'lucide-react';
+import { CheckCircle, Trash } from '@phosphor-icons/react';
+import { IconBadge, FilledIcon } from '../ui/IconBadge';
 
 type AppTheme = 'dark' | 'light';
 
@@ -16,6 +17,7 @@ export function BrainDump({ onComplete }: Props) {
   const [timeLeft, setTimeLeft] = useState(TOTAL_SECONDS);
   const [completed, setCompleted] = useState(false);
   const [claimed, setClaimed] = useState(false);
+  const [savedWordCount, setSavedWordCount] = useState<number | null>(null);
   const [typingMs, setTypingMs] = useState(0); // milliseconds user has typed
   const [doneEnabled, setDoneEnabled] = useState(false);
 
@@ -68,6 +70,8 @@ export function BrainDump({ onComplete }: Props) {
 
   const handleClaimAndClear = () => {
     if (!claimed) {
+      const currentWords = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+      setSavedWordCount(currentWords);
       setClaimed(true);
       setText('');
       onComplete('brain-dump');
@@ -75,26 +79,23 @@ export function BrainDump({ onComplete }: Props) {
   };
 
   const wordCount = text.trim() === '' ? 0 : text.trim().split(/\s+/).length;
+  const displayedWords = savedWordCount !== null ? savedWordCount : wordCount;
+  const remainingUnlockSec = Math.max(0, Math.ceil((DONE_ENABLE_AFTER_MS - typingMs) / 1000));
   const progressPct = ((TOTAL_SECONDS - timeLeft) / TOTAL_SECONDS) * 100;
   const barWidth = Math.min(progressPct, 100);
 
   if (completed) {
     return (
       <div className="flex flex-col items-center justify-center gap-6 py-10 px-6 text-center">
-        <div
-          className="flex items-center justify-center w-20 h-20 rounded-full"
-          style={{ background: 'color-mix(in srgb, var(--success) 15%, transparent)' }}
-        >
-          <CheckCircle size={44} style={{ color: 'var(--success)' }} />
-        </div>
+        <IconBadge name="check-one" tone="emerald" size="xl" />
         <div>
           <h2 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>
-            Mind cleared ✦
+            Mind Cleared
           </h2>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
             You wrote{' '}
             <span className="font-semibold" style={{ color: 'var(--accent)' }}>
-              {wordCount} {wordCount === 1 ? 'word' : 'words'}
+              {displayedWords} {displayedWords === 1 ? 'word' : 'words'}
             </span>{' '}
             — great release!
           </p>
@@ -102,7 +103,7 @@ export function BrainDump({ onComplete }: Props) {
         <button
           onClick={handleClaimAndClear}
           disabled={claimed}
-          className="px-8 py-3 rounded-xl font-semibold text-sm transition-all"
+          className="inline-flex items-center gap-2 px-8 py-3 rounded-xl font-semibold text-sm transition-all"
           style={{
             background: claimed ? 'var(--surface-2)' : 'var(--accent)',
             color: claimed ? 'var(--success)' : 'var(--accent-contrast)',
@@ -110,7 +111,8 @@ export function BrainDump({ onComplete }: Props) {
             cursor: claimed ? 'not-allowed' : 'pointer',
           }}
         >
-          {claimed ? 'Claimed ✓' : 'Clear & Claim +30 pts'}
+          {claimed && <CheckCircle size={16} weight="duotone" />}
+          {claimed ? 'Claimed' : 'Clear & Claim +30 pts'}
         </button>
       </div>
     );
@@ -124,8 +126,9 @@ export function BrainDump({ onComplete }: Props) {
       {/* Countdown bar */}
       <div className="flex flex-col gap-1">
         <div className="flex justify-between items-center">
-          <span className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
-            Brain Dump
+          <span className="text-xs font-semibold flex items-center gap-1.5" style={{ color: 'var(--text-muted)' }}>
+            <FilledIcon name="notebook-and-pen" tone="indigo" size={16} />
+            Clear Your Mind
           </span>
           <span
             className="text-xs font-mono font-bold tabular-nums"
@@ -153,34 +156,32 @@ export function BrainDump({ onComplete }: Props) {
       <textarea
         value={text}
         onChange={handleChange}
-        placeholder="Write everything on your mind — no judgment, no editing…"
-        className="flex-1 w-full resize-none rounded-xl p-4 text-sm leading-relaxed outline-none focus:ring-2"
+        placeholder="Write anything on your mind — this note stays private and clears when you finish…"
+        className="flex-1 w-full resize-none rounded-xl p-4 text-sm leading-relaxed outline-none focus:border-[var(--accent)] transition-colors"
         style={{
           minHeight: 220,
           background: 'var(--surface-2)',
           color: 'var(--text)',
-          border: '1px solid var(--border)',
+          border: '1.5px solid var(--border)',
           caretColor: 'var(--accent)',
-          // focus ring via Tailwind focus:ring uses accent
-          // We'll override focus ring color via inline style trick
         }}
-        onFocus={(e) => (e.currentTarget.style.outline = `2px solid var(--accent)`)}
-        onBlur={(e) => (e.currentTarget.style.outline = 'none')}
         autoFocus
       />
 
       {/* Word count + actions */}
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
           {wordCount} {wordCount === 1 ? 'word' : 'words'}
+          {!doneEnabled && ` · keep typing (${remainingUnlockSec}s to unlock Done)`}
         </span>
 
         <div className="flex items-center gap-2">
           {/* Clear button */}
           <button
+            type="button"
             onClick={handleClear}
             disabled={text.length === 0}
-            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium transition-opacity hover:opacity-80 active:opacity-60 disabled:opacity-30"
+            className="flex items-center gap-1.5 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer transition-opacity hover:opacity-80 active:opacity-60 disabled:opacity-30 disabled:cursor-not-allowed"
             style={{
               background: 'var(--surface-2)',
               color: 'var(--text-muted)',
@@ -188,15 +189,16 @@ export function BrainDump({ onComplete }: Props) {
             }}
             title="Clear text"
           >
-            <Trash2 size={13} />
+            <Trash size={14} weight="duotone" />
             Clear
           </button>
 
           {/* Done button */}
           <button
+            type="button"
             onClick={handleDone}
             disabled={!doneEnabled}
-            className="px-5 py-2 rounded-lg text-xs font-semibold transition-opacity hover:opacity-90 active:opacity-75 disabled:opacity-35 disabled:cursor-not-allowed"
+            className="px-5 py-2 rounded-lg text-xs font-semibold cursor-pointer transition-opacity hover:opacity-90 active:opacity-75 disabled:opacity-35 disabled:cursor-not-allowed"
             style={{
               background: 'var(--accent)',
               color: 'var(--accent-contrast)',

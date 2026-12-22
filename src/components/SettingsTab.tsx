@@ -1,28 +1,17 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import {
-  Sliders,
-  Palette,
-  Sun,
-  Moon,
-  Clock,
-  Coffee,
-  Utensils,
-  Droplets,
-  Volume2,
-  VolumeX,
   Play,
-  RotateCcw,
-  ShieldAlert,
-  CheckCircle,
-  Activity,
-  Heart,
-  ExternalLink,
-  Sparkles,
-  Upload,
-  Music,
-  Trash2,
-} from 'lucide-react';
+  ArrowSquareOut,
+  UploadSimple,
+  MusicNotes,
+  Trash,
+} from '@phosphor-icons/react';
 import { Settings, AppTheme, SoundTone } from '../types';
+import { IconBadge, FilledIcon, SolarIcon } from './ui/IconBadge';
+import { LegalModal } from './LegalModal';
+import { UserGuideModal } from './UserGuideModal';
+import { LEGAL_INFO, LegalDocId } from '../config/legal';
+import { ToggleSwitch } from './common/ToggleSwitch';
 import { soundEngine } from '../utils/audio';
 import { BackgroundColorMixer, SUITABLE_COLOR_PRESETS, getOrbColorPreview } from './BackgroundColorMixer';
 
@@ -32,6 +21,7 @@ interface SettingsTabProps {
   onSaveSettings: (newSettings: Settings) => void;
   onOrbConfigChange: (updates: { hue?: number; saturation?: number; glow?: number }) => void;
   onOrbReset: () => void;
+  onOpenOrbMixer?: () => void;
 }
 
 export const SettingsTab: React.FC<SettingsTabProps> = ({
@@ -40,14 +30,39 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   onSaveSettings,
   onOrbConfigChange,
   onOrbReset,
+  onOpenOrbMixer,
 }) => {
-  const isDark = settings.theme === 'dark';
+  const [isSystemDark, setIsSystemDark] = useState<boolean>(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
+  );
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const handler = (e: MediaQueryListEvent) => setIsSystemDark(e.matches);
+    mq.addEventListener('change', handler);
+    return () => mq.removeEventListener('change', handler);
+  }, []);
+
+  const effectiveTheme: AppTheme = settings.theme === 'system'
+    ? (isSystemDark ? 'dark' : 'light')
+    : (settings.theme === 'light' ? 'light' : 'dark');
   const [savedFeedback, setSavedFeedback] = useState<boolean>(false);
+  const [audioUploadError, setAudioUploadError] = useState<string | null>(null);
+  const [legalDocOpen, setLegalDocOpen] = useState<LegalDocId | null>(null);
+  const [userGuideOpen, setUserGuideOpen] = useState(false);
+  const savedTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    };
+  }, []);
 
   // Trigger brief visual save confirmation
   const triggerSaved = () => {
     setSavedFeedback(true);
-    setTimeout(() => setSavedFeedback(false), 2000);
+    if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    savedTimerRef.current = setTimeout(() => setSavedFeedback(false), 2000);
   };
 
   const updateSetting = <K extends keyof Settings>(key: K, value: Settings[K]) => {
@@ -77,13 +92,12 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       orbHue: 0,
       orbSaturation: 1.0,
       orbGlow: 1.0,
+      eapHelplineUrl: settings.eapHelplineUrl, // Preserve HR-configured helpline
     };
     onSaveSettings(defaults);
     onOrbReset();
     triggerSaved();
   };
-
-  const currentColorRgb = getOrbColorPreview(orbConfig.hue, orbConfig.saturation);
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -91,6 +105,14 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    const MAX_AUDIO_BYTES = 1.5 * 1024 * 1024; // 1.5 MB safe limit for localStorage
+    if (file.size > MAX_AUDIO_BYTES) {
+      setAudioUploadError('Audio file must be under 1.5 MB to save reliably.');
+      e.target.value = '';
+      return;
+    }
+
+    setAudioUploadError(null);
     const reader = new FileReader();
     reader.onload = () => {
       const dataUrl = reader.result as string;
@@ -122,20 +144,18 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       {/* ── Page Header ── */}
       <div className="flex items-center justify-between glass-panel p-4 rounded-3xl border border-[var(--border)] shadow-md">
         <div className="flex items-center space-x-3">
-          <div className="w-10 h-10 rounded-2xl bg-[var(--accent)]/15 border border-[var(--accent)]/30 text-[var(--accent)] flex items-center justify-center shadow-xs">
-            <Sliders className="w-5 h-5" />
-          </div>
+          <IconBadge name="setting-two" tone="slate" size="md" />
           <div>
             <h1 className="text-lg font-black tracking-tight text-[var(--text)] flex items-center gap-2">
-              Settings & Customization
+              Settings
               {savedFeedback && (
-                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 flex items-center gap-1 animate-in fade-in">
-                  <CheckCircle className="w-3 h-3" /> Saved
+                <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30 flex items-center gap-1 animate-in fade-in">
+                  <SolarIcon name="check-one" tone="current" variant="duotone" size={13} /> Saved
                 </span>
               )}
             </h1>
             <p className="text-xs text-[var(--text-muted)]">
-              Customize pacing timers, ambient background animation & sound chimes
+              Change timer lengths, water goal, sounds, and colors
             </p>
           </div>
         </div>
@@ -144,173 +164,129 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
           type="button"
           onClick={handleResetAllDefaults}
           className="px-3 py-1.5 rounded-xl border border-[var(--border)] text-xs font-semibold text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors flex items-center gap-1.5 cursor-pointer"
-          title="Restore factory default settings"
+          title="Reset all settings to default"
         >
-          <RotateCcw className="w-3.5 h-3.5" />
+          <SolarIcon name="ui-restart" tone="current" variant="linear" size={14} />
           <span className="hidden sm:inline">Reset Defaults</span>
         </button>
       </div>
 
-      {/* ── SECTION 1: 3D BACKGROUND ANIMATION & COLOR MIXER ── */}
-      <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md bg-slate-900/40 backdrop-blur-md">
-        <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-2.5">
-            <div
-              className="w-7 h-7 rounded-xl flex items-center justify-center shadow-xs"
-              style={{
-                backgroundColor: `${currentColorRgb}25`,
-                color: currentColorRgb,
-              }}
-            >
-              <Palette className="w-4 h-4" />
-            </div>
-            <div>
-              <h2 className="text-sm font-black text-[var(--text)]">Background Animation Color Mixer</h2>
-              <p className="text-[11px] text-[var(--text-muted)]">
-                Tune the 3D energy orb shader color, saturation, and ambient luminosity (interacts live with the background)
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* Embedded Full Color Mixer */}
-        <BackgroundColorMixer
-          hue={orbConfig.hue}
-          saturation={orbConfig.saturation}
-          glow={orbConfig.glow}
-          theme={settings.theme}
-          onChange={onOrbConfigChange}
-          onReset={onOrbReset}
-          className="shadow-none border-[var(--border)]/70"
-        />
-      </div>
-
-      {/* ── SECTION 2: APP APPEARANCE & THEME ── */}
+      {/* ── SECTION 1: TIMER & BREAKS ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center shadow-xs">
-            <Sun className="w-4 h-4" />
-          </div>
+          <IconBadge name="alarm-clock" tone="indigo" size="xs" />
           <div>
-            <h2 className="text-sm font-black text-[var(--text)]">App Theme & Performance</h2>
+            <h2 className="text-sm font-black text-[var(--text)]">Timers & Breaks</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Switch visual mode and reduce motion for energy saving
+              Choose how long your focus time, short breaks, and lunch breaks last
             </p>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-          {/* Dark Mode Card */}
-          <button
-            type="button"
-            onClick={() => updateSetting('theme', 'dark')}
-            className={`p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-              isDark
-                ? 'bg-slate-950/80 border-[var(--accent)] ring-1 ring-[var(--accent)] shadow-md shadow-purple-500/20'
-                : 'glass-pill hover:bg-[var(--surface-2)]'
-            }`}
-          >
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 rounded-xl bg-purple-900/40 border border-purple-500/30 flex items-center justify-center text-purple-300">
-                <Moon className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-xs font-bold text-[var(--text)]">Dark Cosmic</div>
-                <div className="text-[10px] text-[var(--text-muted)]">OLED-friendly dark palette</div>
-              </div>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          {/* Focus Duration */}
+          <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
+                <FilledIcon name="target" tone="indigo" size={16} /> Focus Session
+              </span>
+              <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                {settings.breakIntervalMins}m
+              </span>
             </div>
-            {isDark && <CheckCircle className="w-4 h-4 text-[var(--accent)]" />}
-          </button>
-
-          {/* Light Mode Card */}
-          <button
-            type="button"
-            onClick={() => updateSetting('theme', 'light')}
-            className={`p-3.5 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
-              !isDark
-                ? 'bg-white border-purple-500 ring-1 ring-purple-500 shadow-md shadow-purple-500/20'
-                : 'glass-pill hover:bg-[var(--surface-2)]'
-            }`}
-          >
-            <div className="flex items-center space-x-3">
-              <div className="w-8 h-8 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-500">
-                <Sun className="w-4 h-4" />
-              </div>
-              <div>
-                <div className="text-xs font-bold text-[var(--text)]">Crisp Daylight</div>
-                <div className="text-[10px] text-[var(--text-muted)]">High contrast light theme</div>
-              </div>
-            </div>
-            {!isDark && <CheckCircle className="w-4 h-4 text-[var(--accent)]" />}
-          </button>
-        </div>
-
-        {/* Reduce Motion Toggle */}
-        <div className="flex items-center justify-between p-3 rounded-2xl glass-pill border border-[var(--border)]">
-          <div className="flex items-center space-x-2.5">
-            <Activity className="w-4 h-4 text-[var(--accent)]" />
-            <div>
-              <div className="text-xs font-bold text-[var(--text)]">Reduce 3D Motion</div>
-              <div className="text-[10px] text-[var(--text-muted)]">
-                Stops background orb and particle floating for maximum battery life
-              </div>
+            <div className="grid grid-cols-3 gap-1">
+              {[20, 25, 45].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => updateSetting('breakIntervalMins', m)}
+                  className={`py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    settings.breakIntervalMins === m
+                      ? 'bg-indigo-600 text-white border-indigo-500 shadow-xs'
+                      : 'bg-[var(--surface-card)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {m}m
+                </button>
+              ))}
             </div>
           </div>
-          <input
-            type="checkbox"
-            checked={settings.reduceMotion || false}
-            onChange={(e) => updateSetting('reduceMotion', e.target.checked)}
-            className="w-4 h-4 accent-[var(--accent)] rounded cursor-pointer"
-          />
-        </div>
-      </div>
 
-      {/* ── SECTION 3: ERGONOMIC PACING TIMERS ── */}
-      <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
-        <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center shadow-xs">
-            <Clock className="w-4 h-4" />
+          {/* Break Duration */}
+          <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
+                <FilledIcon name="tea-drink" tone="emerald" size={16} /> Rest Break
+              </span>
+              <span className="text-xs font-mono font-bold text-emerald-600 dark:text-emerald-400">
+                {settings.breakDurationMins}m
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {[3, 5, 10].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => updateSetting('breakDurationMins', m)}
+                  className={`py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    settings.breakDurationMins === m
+                      ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
+                      : 'bg-[var(--surface-card)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {m}m
+                </button>
+              ))}
+            </div>
           </div>
+
+          {/* Lunch Duration */}
+          <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
+                <FilledIcon name="chopsticks-fork" tone="amber" size={16} /> Lunch Meal
+              </span>
+              <span className="text-xs font-mono font-bold text-amber-600 dark:text-amber-400">
+                {settings.lunchBreakMins}m
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-1">
+              {[30, 45, 60].map((m) => (
+                <button
+                  key={m}
+                  type="button"
+                  onClick={() => updateSetting('lunchBreakMins', m)}
+                  className={`py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                    settings.lunchBreakMins === m
+                      ? 'bg-amber-600 text-white border-amber-500 shadow-xs'
+                      : 'bg-[var(--surface-card)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)]'
+                  }`}
+                >
+                  {m}m
+                </button>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* 20-20-20 Eye Rest Interval */}
+        <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h2 className="text-sm font-black text-[var(--text)]">Pacing & Break Durations</h2>
-            <p className="text-[11px] text-[var(--text-muted)]">
-              Tailor your Pomodoro work sprint, restorative micro-break, and lunch duration
-            </p>
-          </div>
-        </div>
-
-        {/* Focus Sprint Duration */}
-        <div className="space-y-3 p-3.5 rounded-2xl glass-pill border border-[var(--border)]">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-              <Clock className="w-3.5 h-3.5 text-[var(--accent)]" /> Focus Session Duration
-            </label>
-            <div className="flex items-center gap-1.5">
-              <input
-                type="number"
-                min="1"
-                max="180"
-                value={settings.breakIntervalMins}
-                onChange={(e) => {
-                  const val = parseInt(e.target.value, 10);
-                  if (!isNaN(val) && val > 0) updateSetting('breakIntervalMins', val);
-                }}
-                className="w-16 px-2 py-0.5 text-xs font-mono font-bold text-center rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-[var(--accent)] focus:outline-none focus:border-[var(--accent)]"
-              />
-              <span className="text-xs text-[var(--text-muted)] font-semibold">min</span>
+            <div className="text-xs font-bold text-[var(--text)]">Eye Rest Reminder</div>
+            <div className="text-[10px] text-[var(--text-muted)]">
+              Reminds you every {settings.eyeRestIntervalMins || 20} minutes to look away from the screen for 20 seconds
             </div>
           </div>
-
-          <div className="grid grid-cols-4 gap-2">
-            {[15, 20, 25, 45].map((mins) => (
+          <div className="flex items-center gap-1">
+            {[15, 20, 30].map((mins) => (
               <button
                 key={mins}
                 type="button"
-                onClick={() => updateSetting('breakIntervalMins', mins)}
-                className={`py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                  settings.breakIntervalMins === mins
-                    ? 'bg-[var(--accent)] text-[var(--accent-contrast)] border-[var(--accent)] shadow-xs'
-                    : 'glass-panel text-[var(--text-muted)] hover:text-[var(--text)]'
+                onClick={() => updateSetting('eyeRestIntervalMins', mins)}
+                className={`px-2.5 py-1 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  (settings.eyeRestIntervalMins || 20) === mins
+                    ? 'bg-[var(--accent)] text-[var(--accent-contrast)] border-[var(--accent)]'
+                    : 'bg-[var(--surface-card)] text-[var(--text-muted)] border-[var(--border)]'
                 }`}
               >
                 {mins}m
@@ -318,293 +294,493 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
             ))}
           </div>
         </div>
+      </div>
 
-        {/* Rest Break Duration */}
-        <div className="space-y-3 p-3.5 rounded-2xl glass-pill border border-[var(--border)]">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-              <Coffee className="w-3.5 h-3.5 text-emerald-400" /> Rest Break Duration
-            </label>
-            <div className="flex items-center gap-1.5">
-              <input
-                type="number"
-                min="1"
-                max="60"
-                value={settings.breakDurationMins || 3}
-                onChange={(e) => {
-                  const val = parseInt(e.target.value, 10);
-                  if (!isNaN(val) && val > 0) updateSetting('breakDurationMins', val);
-                }}
-                className="w-16 px-2 py-0.5 text-xs font-mono font-bold text-center rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-emerald-400 focus:outline-none focus:border-emerald-500"
-              />
-              <span className="text-xs text-[var(--text-muted)] font-semibold">min</span>
+      {/* ── SECTION 2: DAILY WATER ── */}
+      <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center space-x-2.5">
+            <IconBadge name="bottle-one" tone="cyan" size="xs" />
+            <div>
+              <h2 className="text-sm font-black text-[var(--text)]">Daily Water Goal</h2>
+              <p className="text-[11px] text-[var(--text-muted)]">
+                How much water you want to drink each day
+              </p>
             </div>
           </div>
-
-          <div className="grid grid-cols-4 gap-2">
-            {[2, 3, 5, 10].map((bmins) => (
-              <button
-                key={bmins}
-                type="button"
-                onClick={() => updateSetting('breakDurationMins', bmins)}
-                className={`py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                  (settings.breakDurationMins || 3) === bmins
-                    ? 'bg-emerald-600 text-white border-emerald-500 shadow-xs'
-                    : 'glass-panel text-[var(--text-muted)] hover:text-[var(--text)]'
-                }`}
-              >
-                {bmins}m Break
-              </button>
-            ))}
+          <div className="flex items-center gap-1.5">
+            <input
+              type="number"
+              aria-label="Daily hydration target in milliliters"
+              min="250"
+              max="10000"
+              step="50"
+              value={settings.waterTargetMl}
+              onChange={(e) => {
+                const val = parseInt(e.target.value, 10);
+                if (!isNaN(val) && val > 0) updateSetting('waterTargetMl', val);
+              }}
+              className="w-20 px-2 py-1 text-xs font-mono font-bold text-center rounded-xl bg-[var(--surface-2)] border border-[var(--border)] text-cyan-700 dark:text-cyan-400 focus:outline-hidden focus:border-cyan-500"
+            />
+            <span className="text-xs text-[var(--text-muted)] font-semibold">ml</span>
           </div>
         </div>
 
-        {/* Lunch Break Duration */}
-        <div className="space-y-3 p-3.5 rounded-2xl glass-pill border border-[var(--border)]">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-              <Utensils className="w-3.5 h-3.5 text-amber-400" /> Dedicated Lunch Duration
-            </label>
-            <div className="flex items-center gap-1.5">
-              <input
-                type="number"
-                min="5"
-                max="180"
-                value={settings.lunchBreakMins || 45}
-                onChange={(e) => {
-                  const val = parseInt(e.target.value, 10);
-                  if (!isNaN(val) && val > 0) updateSetting('lunchBreakMins', val);
-                }}
-                className="w-16 px-2 py-0.5 text-xs font-mono font-bold text-center rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-amber-400 focus:outline-none focus:border-amber-500"
-              />
-              <span className="text-xs text-[var(--text-muted)] font-semibold">min</span>
+        <div className="grid grid-cols-3 gap-2 pt-1">
+          {[1500, 2000, 2500].map((ml) => (
+            <button
+              key={ml}
+              type="button"
+              onClick={() => updateSetting('waterTargetMl', ml)}
+              className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                settings.waterTargetMl === ml
+                  ? 'bg-cyan-600 text-white border-cyan-500 shadow-xs'
+                  : 'glass-pill text-[var(--text-muted)] hover:text-[var(--text)]'
+              }`}
+            >
+              {ml} ml ({Math.round(ml / 250)} glasses)
+            </button>
+          ))}
+        </div>
+
+        {/* Water Reminder Interval */}
+        <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div className="text-xs font-bold text-[var(--text)]">Water Reminder</div>
+            <div className="text-[10px] text-[var(--text-muted)]">
+              Reminds you to drink water every {settings.hydrationIntervalMins || 60} minutes until you reach your goal
             </div>
           </div>
-
-          <div className="grid grid-cols-3 gap-2">
-            {[30, 45, 60].map((lmins) => (
+          <div className="flex items-center gap-1">
+            {[30, 45, 60, 90].map((mins) => (
               <button
-                key={lmins}
+                key={mins}
                 type="button"
-                onClick={() => updateSetting('lunchBreakMins', lmins)}
-                className={`py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer flex items-center justify-center gap-1.5 ${
-                  (settings.lunchBreakMins || 45) === lmins
-                    ? 'bg-amber-600 text-white border-amber-500 shadow-xs'
-                    : 'glass-panel text-[var(--text-muted)] hover:text-[var(--text)]'
+                onClick={() => updateSetting('hydrationIntervalMins', mins)}
+                className={`px-2.5 py-1 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                  (settings.hydrationIntervalMins || 60) === mins
+                    ? 'bg-cyan-600 text-white border-cyan-500'
+                    : 'bg-[var(--surface-card)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)]'
                 }`}
               >
-                <Utensils className="w-3 h-3" />
-                <span>{lmins}m Lunch</span>
+                {mins}m
               </button>
             ))}
           </div>
         </div>
       </div>
 
-      {/* ── SECTION 4: HYDRATION & SOUND ALERTS ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {/* Hydration Goal */}
-        <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md flex flex-col justify-between">
-          <div>
-            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-2">
-              <div className="flex items-center space-x-2">
-                <div className="w-6 h-6 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center shrink-0">
-                  <Droplets className="w-3.5 h-3.5" />
-                </div>
-                <h3 className="text-xs font-black text-[var(--text)] whitespace-nowrap">Daily Hydration Goal</h3>
-              </div>
-              <div className="flex items-center gap-1.5 self-start sm:self-auto">
-                <input
-                  type="number"
-                  min="250"
-                  max="10000"
-                  step="50"
-                  value={settings.waterTargetMl}
-                  onChange={(e) => {
-                    const val = parseInt(e.target.value, 10);
-                    if (!isNaN(val) && val > 0) updateSetting('waterTargetMl', val);
-                  }}
-                  className="w-20 px-2 py-0.5 text-xs font-mono font-bold text-center rounded-lg bg-[var(--surface-2)] border border-[var(--border)] text-cyan-400 focus:outline-none focus:border-cyan-500"
-                />
-                <span className="text-xs text-[var(--text-muted)] font-semibold">ml</span>
-              </div>
-            </div>
-            <p className="text-[11px] text-[var(--text-muted)] mb-3">
-              Target fluid intake to sustain cognitive energy
-            </p>
-
-            <div className="grid grid-cols-3 gap-1.5">
-              {[1500, 2000, 2500].map((ml) => (
-                <button
-                  key={ml}
-                  type="button"
-                  onClick={() => updateSetting('waterTargetMl', ml)}
-                  className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
-                    settings.waterTargetMl === ml
-                      ? 'bg-cyan-600 text-white border-cyan-500 shadow-xs'
-                      : 'glass-pill text-[var(--text-muted)] hover:text-[var(--text)]'
-                  }`}
-                >
-                  {ml} ml
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="text-[10px] text-cyan-400/90 font-mono text-center pt-2">
-            ≈ {Math.round(settings.waterTargetMl / 250)} standard glasses
-          </div>
-        </div>
-
-        {/* Audio Alerts */}
-        <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md flex flex-col justify-between">
-          <div>
-            <div className="flex items-center space-x-2 mb-2">
-              <div className="w-6 h-6 rounded-lg bg-purple-500/20 text-purple-400 flex items-center justify-center">
-                <Volume2 className="w-3.5 h-3.5" />
-              </div>
-              <h3 className="text-xs font-black text-[var(--text)]">Audio Chime Alerts</h3>
-            </div>
-            <p className="text-[11px] text-[var(--text-muted)] mb-3">
-              Gentle acoustic notification when sessions complete
-            </p>
-
-            <div className="space-y-2.5">
-              <div className="flex items-center justify-between p-2 rounded-xl glass-pill">
-                <span className="text-xs font-bold text-[var(--text)]">Sound Enabled</span>
-                <input
-                  type="checkbox"
-                  checked={settings.soundEnabled}
-                  onChange={(e) => updateSetting('soundEnabled', e.target.checked)}
-                  className="w-4 h-4 accent-[var(--accent)] rounded cursor-pointer"
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <select
-                  value={settings.selectedTone}
-                  onChange={(e) => updateSetting('selectedTone', e.target.value as SoundTone)}
-                  className="flex-1 rounded-xl px-3 py-1.5 text-xs font-semibold glass-pill border border-[var(--border)] text-[var(--text)] focus:outline-hidden cursor-pointer"
-                >
-                  <option value="chime">Gentle Chime</option>
-                  <option value="zen">Zen Singing Bowl</option>
-                  <option value="bell">Soft Bell</option>
-                  <option value="marimba">Warm Marimba</option>
-                  <option value="splash">Gentle Splash</option>
-                  {settings.customSoundUrl && (
-                    <option value="custom">🎵 {settings.customSoundName || 'Custom Audio'}</option>
-                  )}
-                </select>
-
-                <button
-                  type="button"
-                  onClick={handleTestSound}
-                  className="px-3 py-1.5 rounded-xl bg-[var(--accent)]/20 hover:bg-[var(--accent)]/30 border border-[var(--accent)]/40 text-[var(--accent)] text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
-                  title="Test selected alert tone"
-                >
-                  <Play className="w-3 h-3 fill-current" />
-                  <span>Test</span>
-                </button>
-              </div>
-
-              {/* Upload music from device */}
-              <div className="pt-1">
-                <input
-                  type="file"
-                  ref={fileInputRef}
-                  accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac"
-                  onChange={handleFileUpload}
-                  className="hidden"
-                />
-
-                {!settings.customSoundUrl ? (
-                  <button
-                    type="button"
-                    onClick={() => fileInputRef.current?.click()}
-                    className="w-full py-2 px-3 rounded-xl border border-dashed border-[var(--border)] hover:border-[var(--accent)] bg-[var(--surface-2)]/60 hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all"
-                  >
-                    <Upload className="w-3.5 h-3.5 text-[var(--accent)]" />
-                    <span>Upload Alert Music from Device</span>
-                  </button>
-                ) : (
-                  <div className="flex items-center justify-between p-2 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/30">
-                    <div className="flex items-center gap-2 overflow-hidden">
-                      <Music className="w-3.5 h-3.5 text-[var(--accent)] shrink-0" />
-                      <span className="text-[11px] font-bold text-[var(--text)] truncate">
-                        {settings.customSoundName || 'Custom Audio'}
-                      </span>
-                    </div>
-                    <div className="flex items-center gap-1 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        className="px-2 py-1 rounded-lg text-[10px] font-bold text-[var(--accent)] hover:bg-[var(--accent)]/20 cursor-pointer"
-                      >
-                        Change
-                      </button>
-                      <button
-                        type="button"
-                        onClick={handleRemoveCustomAudio}
-                        className="p-1 rounded-lg text-rose-400 hover:bg-rose-500/20 cursor-pointer"
-                        title="Remove custom audio"
-                      >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ── SECTION 5: STRICT MODE & WELLNESS SUPPORT ── */}
+      {/* ── SECTION 3: NOTIFICATIONS & SOUND ── */}
       <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
         <div className="flex items-center space-x-2.5">
-          <div className="w-7 h-7 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shadow-xs">
-            <ShieldAlert className="w-4 h-4" />
-          </div>
+          <IconBadge name="volume-notice" tone="violet" size="xs" />
           <div>
-            <h2 className="text-sm font-black text-[var(--text)]">Discipline & Employee Wellness</h2>
+            <h2 className="text-sm font-black text-[var(--text)]">Sounds & Alerts</h2>
             <p className="text-[11px] text-[var(--text-muted)]">
-              Anti-cheat screen lock and mental health support links
+              Choose your timer alert sound or mute sounds when busy
             </p>
           </div>
         </div>
 
         <div className="space-y-3 pt-1">
-          {/* Strict Mode */}
+          {/* Sound Enabled */}
           <div className="flex items-center justify-between p-3 rounded-2xl glass-pill border border-[var(--border)]">
             <div>
-              <div className="text-xs font-bold text-[var(--text)]">Anti-Cheat Strict Break Lock</div>
+              <div className="text-xs font-bold text-[var(--text)]">Play alert sounds</div>
               <div className="text-[10px] text-[var(--text-muted)]">
-                Locks break window to prevent skipping rest periods
+                Plays a sound when a timer finishes or a reminder pops up
               </div>
             </div>
-            <input
-              type="checkbox"
-              checked={settings.strictMode}
-              onChange={(e) => updateSetting('strictMode', e.target.checked)}
-              className="w-4 h-4 accent-rose-500 rounded cursor-pointer"
+            <ToggleSwitch
+              checked={settings.soundEnabled}
+              onChange={(checked) => updateSetting('soundEnabled', checked)}
+              label="Play alert sounds"
             />
           </div>
 
-          {/* EAP Helpline URL */}
-          <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] space-y-1.5">
-            <label className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
-              <Heart className="w-3.5 h-3.5 text-rose-400" />
-              Employee Assistance Helpline / EAP Portal URL
-            </label>
-            <input
-              type="url"
-              placeholder="https://company-eap-helpline.org"
-              value={settings.eapHelplineUrl || ''}
-              onChange={(e) => updateSetting('eapHelplineUrl', e.target.value)}
-              className="w-full rounded-xl px-3 py-1.5 text-xs font-mono glass-panel border border-[var(--border)] text-[var(--text)] focus:outline-hidden focus:border-[var(--accent)]"
+          {/* Auto-Mute in Meetings */}
+          <div className="flex items-center justify-between p-3 rounded-2xl glass-pill border border-[var(--border)]">
+            <div>
+              <div className="text-xs font-bold text-[var(--text)]">Mute during meetings</div>
+              <div className="text-[10px] text-[var(--text-muted)]">
+                Mutes alert sounds automatically during calendar meetings and calls
+              </div>
+            </div>
+            <ToggleSwitch
+              checked={settings.autoMuteInMeetings || false}
+              onChange={(checked) => updateSetting('autoMuteInMeetings', checked)}
+              label="Mute during meetings"
             />
+          </div>
+
+          {/* Chime selector + Test */}
+          <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] space-y-2">
+            <label className="text-xs font-bold text-[var(--text)] block">Alert Sound</label>
+            <div className="flex items-center gap-2">
+              <select
+                value={settings.selectedTone}
+                onChange={(e) => updateSetting('selectedTone', e.target.value as SoundTone)}
+                className="flex-1 rounded-xl px-3 py-1.5 text-xs font-semibold glass-panel border border-[var(--border)] text-[var(--text)] focus:outline-hidden cursor-pointer"
+              >
+                <option value="chime">Gentle Chime</option>
+                <option value="zen">Zen Singing Bowl</option>
+                <option value="bell">Soft Bell</option>
+                <option value="marimba">Warm Marimba</option>
+                <option value="splash">Gentle Splash</option>
+                <option value="digital">Crisp Digital Beep</option>
+                {settings.customSoundUrl && (
+                  <option value="custom">Custom: {settings.customSoundName || 'Audio File'}</option>
+                )}
+              </select>
+
+              <button
+                type="button"
+                onClick={handleTestSound}
+                className="px-3 py-1.5 rounded-xl bg-[var(--accent)]/20 hover:bg-[var(--accent)]/30 border border-[var(--accent)]/40 text-[var(--accent)] text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors"
+                title="Test selected alert tone"
+              >
+                <Play size={13} weight="fill" />
+                <span>Test</span>
+              </button>
+            </div>
+
+            {/* Custom Audio Upload */}
+            <div className="pt-1">
+              <input
+                type="file"
+                ref={fileInputRef}
+                accept="audio/*,.mp3,.wav,.ogg,.m4a,.aac"
+                onChange={handleFileUpload}
+                className="hidden"
+              />
+
+              {!settings.customSoundUrl ? (
+                <button
+                  type="button"
+                  onClick={() => fileInputRef.current?.click()}
+                  className="w-full py-2.5 px-3 rounded-xl border border-dashed border-[var(--border)] hover:border-[var(--accent)] bg-[var(--surface-2)]/70 hover:bg-[var(--surface-2)] text-[var(--text)] text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-all shadow-xs"
+                >
+                  <UploadSimple size={15} weight="duotone" className="text-[var(--accent)]" />
+                  <span>Upload Alert Audio from Device</span>
+                </button>
+              ) : (
+                <div className="flex items-center justify-between p-2 rounded-xl bg-[var(--accent)]/10 border border-[var(--accent)]/30">
+                  <div className="flex items-center gap-2 overflow-hidden">
+                    <MusicNotes size={15} weight="duotone" className="text-[var(--accent)] shrink-0" />
+                    <span className="text-[11px] font-bold text-[var(--text)] truncate">
+                      {settings.customSoundName || 'Custom Audio'}
+                    </span>
+                  </div>
+                  <div className="flex items-center gap-1 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => fileInputRef.current?.click()}
+                      className="px-2 py-1 rounded-lg text-[10px] font-bold text-[var(--accent)] hover:bg-[var(--accent)]/20 cursor-pointer"
+                    >
+                      Change
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleRemoveCustomAudio}
+                      className="p-1 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-500/20 cursor-pointer"
+                      title="Remove custom audio"
+                    >
+                      <Trash size={14} weight="duotone" />
+                    </button>
+                  </div>
+                </div>
+              )}
+              {audioUploadError && (
+                <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400 mt-1.5">
+                  {audioUploadError}
+                </p>
+              )}
+            </div>
           </div>
         </div>
       </div>
+
+      {/* ── SECTION 4: THEME & COLORS ── */}
+      <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
+        <div className="flex items-center space-x-2.5">
+          <IconBadge name="platte" tone="pink" size="xs" />
+          <div>
+            <h2 className="text-sm font-black text-[var(--text)]">Theme & Colors</h2>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Choose Dark, Light, or System theme and pick your favorite background color
+            </p>
+          </div>
+        </div>
+
+        {/* Theme Cards: Light, Dark, System */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-1">
+          {/* Dark Mode */}
+          <button
+            type="button"
+            onClick={() => updateSetting('theme', 'dark')}
+            className={`p-3 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
+              settings.theme === 'dark'
+                ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/40 bg-[var(--accent)]/15 shadow-sm'
+                : 'glass-pill hover:bg-[var(--surface-2)] border-[var(--border)]'
+            }`}
+          >
+            <div className="flex items-center space-x-2.5">
+              <IconBadge name="moon" tone="violet" size="xs" />
+              <div>
+                <div className="text-xs font-bold text-[var(--text)]">Dark</div>
+                <div className="text-[10px] text-[var(--text-muted)]">Easy on eyes</div>
+              </div>
+            </div>
+            {settings.theme === 'dark' && <SolarIcon name="check-one" tone="accent" variant="duotone" size={18} className="shrink-0" />}
+          </button>
+
+          {/* Light Mode */}
+          <button
+            type="button"
+            onClick={() => updateSetting('theme', 'light')}
+            className={`p-3 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
+              settings.theme === 'light'
+                ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/40 bg-[var(--accent)]/15 shadow-sm'
+                : 'glass-pill hover:bg-[var(--surface-2)] border-[var(--border)]'
+            }`}
+          >
+            <div className="flex items-center space-x-2.5">
+              <IconBadge name="brightness" tone="amber" size="xs" />
+              <div>
+                <div className="text-xs font-bold text-[var(--text)]">Light</div>
+                <div className="text-[10px] text-[var(--text-muted)]">Daylight mode</div>
+              </div>
+            </div>
+            {settings.theme === 'light' && <SolarIcon name="check-one" tone="accent" variant="duotone" size={18} className="shrink-0" />}
+          </button>
+
+          {/* System Mode */}
+          <button
+            type="button"
+            onClick={() => updateSetting('theme', 'system')}
+            className={`p-3 rounded-2xl border text-left flex items-center justify-between transition-all cursor-pointer ${
+              settings.theme === 'system'
+                ? 'border-[var(--accent)] ring-2 ring-[var(--accent)]/40 bg-[var(--accent)]/15 shadow-sm'
+                : 'glass-pill hover:bg-[var(--surface-2)] border-[var(--border)]'
+            }`}
+          >
+            <div className="flex items-center space-x-2.5">
+              <IconBadge name="laptop" tone="sky" size="xs" />
+              <div>
+                <div className="text-xs font-bold text-[var(--text)]">System</div>
+                <div className="text-[10px] text-[var(--text-muted)]">Match OS theme</div>
+              </div>
+            </div>
+            {settings.theme === 'system' && <SolarIcon name="check-one" tone="accent" variant="duotone" size={18} className="shrink-0" />}
+          </button>
+        </div>
+
+        {/* Background Color Picker */}
+        <div className="p-4 rounded-2xl glass-pill border border-[var(--border)] space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-bold text-[var(--text)]">Background Color</div>
+              <div className="text-[10px] text-[var(--text-muted)]">
+                Pick a color for the background and buttons
+              </div>
+            </div>
+            {onOpenOrbMixer && (
+              <button
+                type="button"
+                onClick={onOpenOrbMixer}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)]/10 transition-colors cursor-pointer shrink-0"
+              >
+                <SolarIcon name="platte" tone="current" variant="duotone" size={15} />
+                <span>Open Full View</span>
+                <SolarIcon name="ui-arrow-up-right" tone="current" variant="linear" size={13} />
+              </button>
+            )}
+          </div>
+          <BackgroundColorMixer
+            hue={orbConfig.hue}
+            saturation={orbConfig.saturation}
+            glow={orbConfig.glow}
+            theme={effectiveTheme}
+            onChange={onOrbConfigChange}
+            onReset={onOrbReset}
+            className="shadow-none border-[var(--border)]/70 bg-transparent p-0"
+          />
+        </div>
+
+        {/* Reduce Motion Toggle */}
+        <div className="flex items-center justify-between p-3 rounded-2xl glass-pill border border-[var(--border)]">
+          <div className="flex items-center space-x-2.5">
+            <SolarIcon name="ui-pulse" tone="accent" variant="duotone" size={18} />
+            <div>
+              <div className="text-xs font-bold text-[var(--text)]">Reduce animations</div>
+              <div className="text-[10px] text-[var(--text-muted)]">
+                Turns off background movement to save battery
+              </div>
+            </div>
+          </div>
+          <ToggleSwitch
+            checked={settings.reduceMotion || false}
+            onChange={(checked) => updateSetting('reduceMotion', checked)}
+            label="Reduce animations"
+          />
+        </div>
+      </div>
+
+      {/* ── SECTION 5: BREAK RULES & SUPPORT ── */}
+      <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-4 shadow-md">
+        <div className="flex items-center space-x-2.5">
+          <IconBadge name="protect" tone="rose" size="xs" />
+          <div>
+            <h2 className="text-sm font-black text-[var(--text)]">Break Rules & Support</h2>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Break reminders and company support link
+            </p>
+          </div>
+        </div>
+
+        <div className="space-y-3 pt-1">
+          {/* Strict break mode */}
+          <div className="flex items-center justify-between p-3 rounded-2xl glass-pill border border-[var(--border)]">
+            <div>
+              <div className="text-xs font-bold text-[var(--text)]">Strict break mode</div>
+              <div className="text-[10px] text-[var(--text-muted)]">
+                Asks you to confirm before skipping or stopping a break early
+              </div>
+            </div>
+            <ToggleSwitch
+              checked={settings.strictMode}
+              onChange={(checked) => updateSetting('strictMode', checked)}
+              label="Strict break mode"
+            />
+          </div>
+
+          {/* Support Link */}
+          <div className="p-3 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
+                <FilledIcon name="love-and-help" tone="rose" size={16} />
+                Company Support Link
+              </div>
+              <div className="text-[10px] text-[var(--text-muted)]">
+                {settings.eapHelplineUrl
+                  ? 'Private wellness & support link shared by your team'
+                  : 'No support link added by your team admin yet'}
+              </div>
+            </div>
+            {settings.eapHelplineUrl && /^https?:\/\//i.test(settings.eapHelplineUrl) && (
+              <a
+                href={settings.eapHelplineUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="px-3 py-1.5 rounded-xl bg-rose-500/15 text-rose-700 dark:text-rose-400 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors shrink-0"
+              >
+                <span>Open Link</span>
+                <ArrowSquareOut size={13} weight="bold" />
+              </a>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* ── SECTION 6: ABOUT ── */}
+      <div className="glass-panel p-5 rounded-3xl border border-[var(--border)] space-y-3 shadow-md">
+        <div className="flex items-center space-x-2.5">
+          <IconBadge name="info" tone="sky" size="xs" />
+          <div>
+            <h2 className="text-sm font-black text-[var(--text)]">About PausePulse</h2>
+            <p className="text-[11px] text-[var(--text-muted)]">
+              Application version and license information
+            </p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+          <div className="p-3 rounded-2xl glass-pill flex items-center justify-between">
+            <span className="text-xs text-[var(--text-muted)]">Version</span>
+            <span className="text-xs font-semibold text-[var(--text)] tabular-nums">v1.0.0</span>
+          </div>
+          <div className="p-3 rounded-2xl glass-pill flex items-center justify-between">
+            <span className="text-xs text-[var(--text-muted)]">License</span>
+            <span className="text-xs font-semibold text-[var(--text)]">Commercial License</span>
+          </div>
+        </div>
+
+        {/* Help & User Guide Banner */}
+        <div className="p-3.5 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <IconBadge name="rocket-one" tone="indigo" size="xs" />
+            <div className="min-w-0">
+              <div className="text-xs font-bold text-[var(--text)]">Quick-Start User Guide &amp; FAQ</div>
+              <div className="text-[10px] text-[var(--text-muted)]">
+                Learn timers, 13 break tools, Pro &amp; Team activation, and shortcuts (works offline)
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setUserGuideOpen(true)}
+            className="px-3.5 py-1.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold transition-all cursor-pointer shrink-0 flex items-center gap-1.5"
+          >
+            <SolarIcon name="notebook-and-pen" tone="current" variant="duotone" size={14} />
+            <span>Open Guide</span>
+          </button>
+        </div>
+
+        {/* Legal & Policies Links */}
+        <div className="pt-2 border-t border-[var(--border)]/60 space-y-2">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+            Legal & Policies
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('terms')}
+              className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <SolarIcon name="notebook-one" tone="indigo" variant="duotone" size={15} />
+              <span>Terms</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('privacy')}
+              className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <SolarIcon name="protect" tone="emerald" variant="duotone" size={15} />
+              <span>Privacy</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('refund')}
+              className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <SolarIcon name="ui-restart" tone="amber" variant="duotone" size={15} />
+              <span>14d Refunds</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setLegalDocOpen('disclaimer')}
+              className="p-2.5 rounded-xl border border-[var(--border)] glass-pill hover:bg-[var(--surface-2)] text-xs font-semibold text-[var(--text)] flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+            >
+              <SolarIcon name="like" tone="rose" variant="duotone" size={15} />
+              <span>Health Note</span>
+            </button>
+          </div>
+          <p className="text-[10px] text-[var(--text-muted)] pt-0.5">
+            © {LEGAL_INFO.copyrightYear} {LEGAL_INFO.companyName}. Billing & refunds handled securely by {LEGAL_INFO.paymentProvider} ({LEGAL_INFO.refundWindowDays}-day refund policy).
+          </p>
+        </div>
+      </div>
+
+      <LegalModal
+        isOpen={legalDocOpen !== null}
+        initialDoc={legalDocOpen || 'terms'}
+        onClose={() => setLegalDocOpen(null)}
+      />
+
+      <UserGuideModal
+        isOpen={userGuideOpen}
+        onClose={() => setUserGuideOpen(false)}
+      />
     </div>
   );
 };

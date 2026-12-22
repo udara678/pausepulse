@@ -1,5 +1,6 @@
 import { useState, useEffect } from 'react';
-import { Copy, CheckCircle2, Heart } from 'lucide-react';
+import { Copy, CheckCircle, Check } from '@phosphor-icons/react';
+import { IconBadge } from '../ui/IconBadge';
 
 const MAX_CHARS = 280;
 
@@ -20,7 +21,7 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
   const bothFilled = recipient.trim().length > 0 && message.trim().length > 0 && !isOverLimit;
   const canClaim = bothFilled && copied;
 
-  const composedNote = `💙 Kudos to ${recipient.trim()}!\n\n"${message.trim()}"`;
+  const composedNote = `Thank you, ${recipient.trim()}!\n\n"${message.trim()}"`;
 
   const handleCopy = async () => {
     if (!bothFilled) return;
@@ -54,23 +55,24 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
 
   return (
     <div
-      className="flex flex-col gap-5 p-6 rounded-2xl"
-      style={{ background: 'var(--surface)', color: 'var(--text)' }}
+      className="flex flex-col gap-5 py-1"
+      style={{ color: 'var(--text)' }}
     >
       {/* Header */}
-      <div className="flex items-center gap-2">
-        <Heart size={20} style={{ color: 'var(--accent)' }} />
+      <div className="flex items-center gap-2.5">
+        <IconBadge name="message-sent" tone="sky" size="sm" />
         <h2 className="text-xl font-bold" style={{ color: 'var(--text)' }}>
-          Send a Kudos 💙
+          Thank Someone
         </h2>
       </div>
 
       {/* Recipient */}
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
-          Who are you appreciating?
+        <label htmlFor="kudos-recipient" className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+          Who would you like to thank?
         </label>
         <input
+          id="kudos-recipient"
           type="text"
           value={recipient}
           onChange={(e) => setRecipient(e.target.value)}
@@ -88,10 +90,11 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
 
       {/* Message */}
       <div className="flex flex-col gap-1.5">
-        <label className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+        <label htmlFor="kudos-message" className="text-xs font-semibold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
           What did they do that helped you?
         </label>
         <textarea
+          id="kudos-message"
           value={message}
           onChange={(e) => setMessage(e.target.value.slice(0, MAX_CHARS + 20))}
           rows={4}
@@ -137,39 +140,42 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
         </div>
       )}
 
-      {/* Copy button + toast */}
-      <div className="relative flex items-center gap-3">
+      {/* Copy button + inline toast */}
+      <div className="flex flex-wrap items-center gap-3">
         <button
+          type="button"
           onClick={handleCopy}
           disabled={!bothFilled}
-          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+          className="flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
           style={{
             background: copied ? 'var(--success)' : 'var(--surface-2)',
             color: copied ? '#fff' : 'var(--text)',
             border: '1.5px solid var(--border)',
           }}
         >
-          <Copy size={15} />
+          <Copy size={15} weight="duotone" />
           {copied ? 'Copied!' : 'Copy to Clipboard'}
         </button>
 
-        {/* Toast */}
-        <span
-          className="absolute left-full ml-3 text-xs font-medium px-3 py-1.5 rounded-lg transition-all duration-300"
-          style={{
-            background: 'var(--success)',
-            color: '#fff',
-            opacity: showToast ? 1 : 0,
-            pointerEvents: 'none',
-            whiteSpace: 'nowrap',
-          }}
-        >
-          ✓ Copied to clipboard!
-        </span>
+        {/* Inline Toast (never clips outside card) */}
+        {showToast && (
+          <span
+            className="inline-flex items-center gap-1 text-xs font-medium px-3 py-1.5 rounded-lg animate-in fade-in"
+            style={{
+              background: 'var(--success)',
+              color: '#fff',
+              whiteSpace: 'nowrap',
+            }}
+          >
+            <Check size={13} weight="bold" />
+            Copied to clipboard
+          </span>
+        )}
       </div>
 
       {/* Claim button */}
       <button
+        type="button"
         onClick={() => {
           if (canClaim && !claimed) {
             setClaimed(true);
@@ -177,15 +183,15 @@ export function KudosNote({ onComplete }: KudosNoteProps) {
           }
         }}
         disabled={!canClaim || claimed}
-        className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-semibold transition-all disabled:opacity-40 disabled:cursor-not-allowed"
+        className="flex items-center justify-center gap-2 w-full py-3 rounded-xl text-sm font-semibold transition-all cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
         style={{
           background: claimed ? 'var(--surface-2)' : canClaim ? 'var(--accent)' : 'var(--surface-2)',
           color: claimed ? 'var(--success)' : canClaim ? 'var(--accent-contrast)' : 'var(--text-muted)',
           border: claimed ? '1px solid var(--success)' : 'none',
         }}
       >
-        <CheckCircle2 size={16} />
-        {claimed ? 'Claimed ✓' : 'Claim +30 pts'}
+        <CheckCircle size={16} weight="duotone" />
+        {claimed ? 'Claimed' : 'Claim +30 pts'}
       </button>
 
       {!canClaim && !claimed && (

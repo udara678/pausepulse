@@ -14,7 +14,8 @@ import React, {
   useRef,
   useCallback,
 } from 'react';
-import { Sparkles, RotateCcw } from 'lucide-react';
+import { IconBadge, FilledIcon, SolarIcon } from './ui/IconBadge';
+import { soundEngine } from '../utils/audio';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -223,6 +224,7 @@ export interface BubblePopGameProps {
 
 export const BubblePopGame: React.FC<BubblePopGameProps> = ({
   theme,
+  soundEnabled = true,
   gameSessionClaimed,
   onClaimPoints,
   onResetGame,
@@ -262,6 +264,9 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
 
     // Canvas FX — no React state involved
     emitBurst(cx, cy, bubble.color);
+    if (soundEnabled) {
+      soundEngine.playWaterSplash();
+    }
 
     // Respawn after pop animation finishes
     setTimeout(() => {
@@ -273,7 +278,7 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
         ),
       );
     }, POP_ANIM_MS);
-  }, [comboCount, emitBurst, onScoreChange]);
+  }, [comboCount, emitBurst, onScoreChange, soundEnabled]);
 
   const handleReset = () => {
     setBubbles(spawnBubbles());
@@ -282,7 +287,6 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
   };
 
   const progress      = Math.min(1, gameScore / CLAIM_THRESHOLD);
-  const poppedCount   = bubbles.filter(b => b.popped).length;
   const claimReady    = gameScore >= CLAIM_THRESHOLD && !gameSessionClaimed;
 
   // CSS keyframe bodies are injected once; animation props set per-bubble inline.
@@ -301,10 +305,11 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
 
       {/* ── Header ─────────────────────────────────────────────── */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.75rem' }}>
-        <div>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+          <IconBadge name="soap-bubble" tone="violet" size="sm" />
           <h2 style={{ margin: 0, fontSize: '1.05rem', fontWeight: 900, letterSpacing: '-0.03em',
-            color: isDark ? '#f1f5f9' : '#1e1b4b', display: 'flex', alignItems: 'center', gap: '0.4rem' }}>
-            <span>🫧</span> Bubble Pop
+            color: isDark ? '#f1f5f9' : '#1e1b4b' }}>
+            Bubble Pop
           </h2>
         </div>
 
@@ -313,8 +318,10 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
           <div style={{
             fontSize: '0.72rem', fontWeight: 800, letterSpacing: '.05em',
             color: comboCount >= 5 ? '#ef4444' : comboCount >= 3 ? '#f59e0b' : '#a78bfa',
+            display: 'inline-flex', alignItems: 'center', gap: '0.25rem',
           }}>
-            🔥 {comboCount}× COMBO
+            <FilledIcon name="fire" tone="orange" size={16} />
+            <span>{comboCount}× COMBO</span>
           </div>
         )}
       </div>
@@ -378,16 +385,17 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
           color: isDark ? '#94a3b8' : '#6b7280',
           fontSize: '0.73rem', fontWeight: 700, cursor: 'pointer',
         }}>
-          <RotateCcw size={12} /> New Wave
+          <SolarIcon name="ui-restart" tone="current" variant="linear" size={14} /> New Wave
         </button>
 
-        <span style={{ fontSize: '0.68rem', color: isDark ? '#475569' : '#9ca3af', fontFamily: 'monospace' }}>
-          {poppedCount} popped
+        <span style={{ fontSize: '0.72rem', color: isDark ? '#94a3b8' : '#475569', fontFamily: 'monospace', fontWeight: 700 }}>
+          {gameScore}/{CLAIM_THRESHOLD} pts
         </span>
 
         <button
-          disabled={!claimReady && !(gameSessionClaimed)}
-          onClick={!gameSessionClaimed ? onClaimPoints : undefined}
+          type="button"
+          disabled={!claimReady || gameSessionClaimed}
+          onClick={claimReady && !gameSessionClaimed ? onClaimPoints : undefined}
           style={{
             display: 'flex', alignItems: 'center', gap: '0.35rem',
             padding: '0.45rem 0.9rem',
@@ -395,9 +403,9 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
             fontSize: '0.73rem', fontWeight: 800, cursor: claimReady ? 'pointer' : 'not-allowed',
             transition: 'all .3s',
             ...(gameSessionClaimed ? {
-              background: 'rgba(16,185,129,.1)',
-              color: '#10b981',
-              border: '1px solid rgba(16,185,129,.28)',
+              background: 'rgba(16,185,129,.12)',
+              color: isDark ? '#34d399' : '#047857',
+              border: '1px solid rgba(16,185,129,.35)',
             } : claimReady ? {
               background: 'linear-gradient(135deg,#7c3aed,#a855f7)',
               color: '#fff',
@@ -405,13 +413,17 @@ export const BubblePopGame: React.FC<BubblePopGameProps> = ({
               boxShadow: '0 0 22px rgba(124,58,237,.55)',
               animation: 'ppClaimPulse 1.5s ease-in-out infinite',
             } : {
-              background: isDark ? 'rgba(255,255,255,.04)' : 'rgba(0,0,0,.04)',
-              color: isDark ? '#334155' : '#cbd5e1',
-              border: `1px solid ${isDark ? 'rgba(255,255,255,.06)' : 'rgba(0,0,0,.07)'}`,
+              background: isDark ? 'rgba(255,255,255,.06)' : 'rgba(15,23,42,.06)',
+              color: isDark ? '#94a3b8' : '#475569',
+              border: `1px solid ${isDark ? 'rgba(255,255,255,.12)' : 'rgba(15,23,42,.15)'}`,
             }),
           }}
         >
-          {gameSessionClaimed ? '✓ Claimed' : <><Sparkles size={12} /> Claim +30 pts</>}
+          {gameSessionClaimed ? (
+            <><SolarIcon name="check-one" tone="current" variant="duotone" size={14} /> Claimed</>
+          ) : (
+            <><SolarIcon name="five-star-badge" tone="current" variant="duotone" size={14} /> Claim +30 pts</>
+          )}
         </button>
       </div>
 
@@ -453,8 +465,11 @@ const BubbleButton: React.FC<{
 
   return (
     <button
+      type="button"
+      aria-label="Pop stress-relief bubble"
       onClick={e => onPop(bubble, e)}
       disabled={bubble.popped}
+      className="focus-visible:ring-2 focus-visible:ring-white"
       style={{
         position: 'absolute',
         left: `calc(${bubble.x}% - ${half}px)`,
@@ -462,7 +477,7 @@ const BubbleButton: React.FC<{
         width:  bubble.size,
         height: bubble.size,
         borderRadius: '50%',
-        border: 'none', padding: 0, outline: 'none',
+        border: 'none', padding: 0,
         cursor: bubble.popped ? 'default' : 'pointer',
         background: bubble.color.base,
         boxShadow: bubble.popped

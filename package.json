@@ -4,16 +4,17 @@
   "description": "PausePulse - Work-Rest Pacing & Ergonomic Health SaaS",
   "main": "dist-electron/main.js",
   "author": "PausePulse Team",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "scripts": {
-    "dev": "vite",
+    "dev": "vite --host",
     "build:electron": "node ./node_modules/typescript/lib/tsc.js -p tsconfig.electron.json",
     "build:ui": "vite build",
     "build:server": "node ./node_modules/typescript/lib/tsc.js -p server/tsconfig.json",
     "build": "npm run build:electron && npm run build:ui && npm run build:server",
     "dist": "npm run build && electron-builder",
     "server": "npx tsx server/src/index.ts",
-    "electron:dev": "concurrently \"vite\" \"node ./node_modules/typescript/lib/tsc.js -p tsconfig.electron.json --watch\" \"npx wait-on http://localhost:5173 && electron .\""
+    "electron:dev": "concurrently \"vite --host\" \"node ./node_modules/typescript/lib/tsc.js -p tsconfig.electron.json --watch\" \"npx wait-on http://127.0.0.1:5173 && electron .\"",
+    "typecheck": "node ./node_modules/typescript/lib/tsc.js --noEmit -p tsconfig.json && node ./node_modules/typescript/lib/tsc.js --noEmit -p tsconfig.electron.json"
   },
   "build": {
     "appId": "com.pausepulse.desktop",
@@ -26,6 +27,7 @@
       "dist-electron/**/*"
     ],
     "win": {
+      "icon": "public/app-icon.ico",
       "target": [
         "nsis",
         "portable"
@@ -37,7 +39,9 @@
     }
   },
   "dependencies": {
+    "@fontsource-variable/inter": "^5.3.0",
     "@heroicons/react": "^2.2.0",
+    "@phosphor-icons/react": "^2.1.10",
     "@types/three": "^0.186.0",
     "bcryptjs": "^3.0.2",
     "clsx": "^2.1.1",
@@ -56,6 +60,10 @@
     "zod": "^3.24.2"
   },
   "devDependencies": {
+    "@iconify-json/icon-park": "^1.2.4",
+    "@iconify-json/solar": "^1.2.18",
+    "@iconify-json/streamline-color": "^1.2.2",
+    "@iconify/utils": "^3.1.8",
     "@tailwindcss/vite": "^4.0.7",
     "@types/bcryptjs": "^2.4.6",
     "@types/cors": "^2.8.17",

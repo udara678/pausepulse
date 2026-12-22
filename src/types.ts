@@ -8,9 +8,11 @@ export interface UserStats {
   activeMinutes: number;
   lastCheckpointNote?: string;
   lastCheckpointTime?: string;
+  lastActiveDate?: string;          // YYYY-MM-DD for daily midnight reset
+  lastActivityLoggedDate?: string;  // YYYY-MM-DD for real streak tracking
 }
 
-export type SoundTone = 'chime' | 'splash' | 'zen' | 'digital' | 'custom';
+export type SoundTone = 'chime' | 'splash' | 'zen' | 'bell' | 'marimba' | 'digital' | 'custom';
 export type AppTheme = 'dark' | 'light';
 export type TimerMode = 'FOCUS' | 'BREAK' | 'LUNCH';
 export type UserPlan = 'trial' | 'pro' | 'team';
@@ -67,16 +69,20 @@ export interface ModeTimerState {
 export type AllTimersState = Record<TimerMode, ModeTimerState>;
 
 export type ActiveNavTab =
+  | 'HOME'
   | 'TIMER'
+  | 'BREAKS'
   | 'HYDRATION'
   | 'MOOD'
   | 'BREATHING'
   | 'GAMES'
   | 'ANALYTICS'
+  | 'REWARDS'
   | 'ACHIEVEMENTS'
   | 'HR_PORTAL'
   | 'SETTINGS'
-  | 'BACKGROUND_COLOR';
+  | 'BACKGROUND_COLOR'
+  | 'CALENDAR';
 
 export interface Settings {
   hydrationIntervalMins: number;
@@ -89,7 +95,7 @@ export interface Settings {
   autoMuteInMeetings: boolean;
   waterTargetMl: number;
   selectedTone: SoundTone;
-  theme: AppTheme;
+  theme: 'dark' | 'light' | 'system';
   reduceMotion: boolean;          // Pauses 3D planet animation
   customSoundUrl?: string;
   customSoundName?: string;
@@ -107,15 +113,113 @@ export interface CompletedActivityLog {
   timestamp: number;
 }
 
+export type CheckoutPlan =
+  | 'pro_monthly'
+  | 'pro_yearly'
+  | 'team_monthly'
+  | 'team_yearly';
+
+export type BillingCurrency = 'USD' | 'EUR';
+
+export interface VerifiedEntitlement {
+  plan: UserPlan;
+  status: 'active' | 'trial' | 'expired' | 'revoked';
+  email?: string;
+  keyPrefix?: string;
+  expiresAt?: string | null;
+  offlineGrace?: boolean;
+  deviceId: string;
+  maxDevices?: number;
+  activeDevices?: number;
+  error?: string;
+}
+
+export interface TeamRewardItem {
+  id: string;
+  title: string;
+  description?: string;
+  pointsRequired: number;
+  type: string;
+}
+
+export interface TeamSyncPayload {
+  date: string;
+  activeMinutes: number;
+  breaksCompleted: number;
+  waterIntakeMl: number;
+  pointsEarned: number;
+}
+
+export interface TeamConfigResponse {
+  ok: boolean;
+  companyName?: string | null;
+  hasWorkspace?: boolean;
+  hasAdminAccount?: boolean;
+  eapHelplineUrl?: string;
+  seatCount?: number;
+  activeSeats?: number;
+  rewardsActive?: TeamRewardItem[];
+  seatRemoved?: boolean;
+  error?: string;
+}
+
+export interface TeamSyncResponse {
+  ok: boolean;
+  syncedAt?: string;
+  companyName?: string | null;
+  eapHelplineUrl?: string;
+  rewardsActive?: TeamRewardItem[];
+  seatRemoved?: boolean;
+  error?: string;
+}
+
+export interface SetupWorkspacePayload {
+  companyName: string;
+  adminName: string;
+  email: string;
+  password: string;
+}
+
+export interface SetupWorkspaceResponse {
+  ok: boolean;
+  token?: string;
+  user?: {
+    id: string;
+    name: string;
+    email: string;
+    role: 'EMPLOYEE' | 'HR_ADMIN' | 'SUPER_ADMIN';
+    companyId?: string | null;
+  };
+  company?: {
+    id: string;
+    name: string;
+    seatCount: number;
+  };
+  error?: string;
+}
+
 declare global {
   interface Window {
     electronAPI?: {
       getIdleTime: () => Promise<number>;
-      sendNotification: (title: string, body: string, icon?: string) => Promise<boolean>;
+      sendNotification: (title: string, body: string, icon?: string, silent?: boolean) => Promise<boolean>;
       minimizeWindow: () => void;
+      toggleMaximizeWindow?: () => void;
       hideWindow: () => void;
       closeWindow: () => void;
-      onIdleStateChange: (callback: (data: { idleTime: number; isIdle: boolean }) => void) => void;
+      onIdleStateChange: (callback: (data: { idleTime: number; isIdle: boolean }) => void) => (() => void) | void;
+      getEntitlement?: () => Promise<VerifiedEntitlement>;
+      refreshEntitlement?: () => Promise<VerifiedEntitlement>;
+      activateLicense?: (key: string) => Promise<VerifiedEntitlement>;
+      deactivateLicense?: () => Promise<VerifiedEntitlement>;
+      startCheckout?: (
+        plan: CheckoutPlan,
+        seats?: number,
+        currency?: BillingCurrency
+      ) => Promise<{ ok: boolean; error?: string }>;
+      getTeamConfig?: () => Promise<TeamConfigResponse>;
+      syncTeamMetrics?: (payload: TeamSyncPayload) => Promise<TeamSyncResponse>;
+      setupTeamWorkspace?: (payload: SetupWorkspacePayload) => Promise<SetupWorkspaceResponse>;
     };
   }
 }

@@ -1,7 +1,8 @@
 import { Router, Response } from 'express';
+import { prisma } from '../lib/prisma';
 import { syncLimiter } from '../middleware/rateLimiter';
 import { validateBody, SyncDTOSchema } from '../middleware/validate';
-import { optionalAuth, AuthenticatedRequest } from '../middleware/auth';
+import { authenticateToken, AuthenticatedRequest } from '../middleware/auth';
 
 const router = Router();
 
@@ -9,15 +10,46 @@ router.use(syncLimiter);
 
 router.post(
   '/',
-  optionalAuth,
+  authenticateToken,
   validateBody(SyncDTOSchema),
-  (req: AuthenticatedRequest, res: Response): void => {
+  async (req: AuthenticatedRequest, res: Response): Promise<void> => {
     try {
-      // DTO whitelisting ensures ONLY allowed fields are present
+      const userId = req.user?.userId;
+      if (!userId) {
+        res.status(401).json({ error: 'Authentication required.' });
+        return;
+      }
+
       const { date, activeMinutes, idleMinutes, breaksCompleted, waterIntakeMl, pointsEarned } = req.body;
 
-      // Extract userId securely from authenticated token or default to session
-      const userId = req.user?.userId || 'usr_demo_101';
+      const user = await prisma.user.findUnique({ where: { id: userId } });
+      if (!user) {
+        res.status(404).json({ error: 'User account not found.' });
+        return;
+      }
+
+      await prisma.wellnessLog.create({
+        data: {
+          userId,
+          date,
+          activeMinutes,
+          idleMinutes,
+          breaksCompleted,
+          waterIntakeMl,
+          pointsEarned,
+        },
+      });
+
+      const updatedUser = await prisma.user.update({
+        where: { id: userId },
+        data: {
+          points: { increment: pointsEarned },
+        },
+        select: {
+          points: true,
+          streakDays: true,
+        },
+      });
 
       res.json({
         success: true,
@@ -29,8 +61,8 @@ router.post(
           idleMinutes,
           breaksCompleted,
           waterIntakeMl,
-          totalPoints: pointsEarned + 180,
-          streakDays: 5,
+          totalPoints: updatedUser.points,
+          streakDays: updatedUser.streakDays,
         },
       });
     } catch (err: any) {

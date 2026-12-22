@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { Eye, Ear, Hand, Wind, Coffee, CheckCircle } from 'lucide-react';
+import { CheckCircle, Play, Pause, ArrowCounterClockwise } from '@phosphor-icons/react';
+import { IconBadge, FilledIcon } from '../ui/IconBadge';
 
 type AppTheme = 'dark' | 'light';
 
@@ -23,35 +24,35 @@ const steps: Step[] = [
     number: 1,
     sense: 'SEE',
     prompt: 'Look around and name 5 things you can see right now.',
-    icon: <Eye size={56} strokeWidth={1.5} />,
+    icon: <FilledIcon name="eyes" tone="sky" size={48} />,
     color: 'var(--accent)',
   },
   {
     number: 2,
     sense: 'HEAR',
     prompt: 'Pause and notice 4 things you can hear around you.',
-    icon: <Ear size={56} strokeWidth={1.5} />,
+    icon: <FilledIcon name="music" tone="violet" size={48} />,
     color: 'var(--success)',
   },
   {
     number: 3,
     sense: 'TOUCH',
-    prompt: 'Reach out and touch 3 things near you — notice their texture.',
-    icon: <Hand size={56} strokeWidth={1.5} />,
+    prompt: 'Reach out and touch 3 things near you — notice how they feel.',
+    icon: <FilledIcon name="palm" tone="amber" size={48} />,
     color: 'var(--warning)',
   },
   {
     number: 4,
     sense: 'SMELL',
-    prompt: 'Take a slow breath and identify 2 things you can smell.',
-    icon: <Wind size={56} strokeWidth={1.5} />,
+    prompt: 'Take a slow breath and notice 2 things you can smell.',
+    icon: <FilledIcon name="leaves-one" tone="teal" size={48} />,
     color: 'var(--accent)',
   },
   {
     number: 5,
     sense: 'TASTE',
-    prompt: 'Bring your awareness inward — notice 1 thing you can taste.',
-    icon: <Coffee size={56} strokeWidth={1.5} />,
+    prompt: 'Focus quietly for a moment — notice 1 thing you can taste.',
+    icon: <FilledIcon name="tea-drink" tone="emerald" size={48} />,
     color: 'var(--success)',
   },
 ];
@@ -64,12 +65,18 @@ export function Grounding54321({ onComplete }: Props) {
   const [timeLeft, setTimeLeft] = useState(STEP_DURATION);
   const [completed, setCompleted] = useState(false);
   const [claimed, setClaimed] = useState(false);
+  const [isRunning, setIsRunning] = useState(true);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const advanceTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const clearTimer = () => {
     if (intervalRef.current) {
       clearInterval(intervalRef.current);
       intervalRef.current = null;
+    }
+    if (advanceTimeoutRef.current) {
+      clearTimeout(advanceTimeoutRef.current);
+      advanceTimeoutRef.current = null;
     }
   };
 
@@ -84,14 +91,13 @@ export function Grounding54321({ onComplete }: Props) {
   };
 
   useEffect(() => {
-    if (completed) return;
+    if (completed || !isRunning) return;
 
     intervalRef.current = setInterval(() => {
       setTimeLeft((t) => {
         if (t <= 1) {
           clearTimer();
-          // advance after a short delay so user sees 0
-          setTimeout(() => advanceStep(), 300);
+          advanceTimeoutRef.current = setTimeout(() => advanceStep(), 300);
           return 0;
         }
         return t - 1;
@@ -100,23 +106,18 @@ export function Grounding54321({ onComplete }: Props) {
 
     return () => clearTimer();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [currentStep, completed]);
+  }, [currentStep, completed, isRunning]);
 
   if (completed) {
     return (
       <div className="flex flex-col items-center justify-center gap-6 py-10 px-6 text-center">
-        <div
-          className="flex items-center justify-center w-20 h-20 rounded-full"
-          style={{ background: 'color-mix(in srgb, var(--success) 15%, transparent)' }}
-        >
-          <CheckCircle size={44} style={{ color: 'var(--success)' }} />
-        </div>
+        <IconBadge name="check-one" tone="emerald" size="xl" />
         <div>
           <h2 className="text-2xl font-bold" style={{ color: 'var(--text)' }}>
-            Calm restored
+            Feeling Calm Again
           </h2>
           <p className="mt-1 text-sm" style={{ color: 'var(--text-muted)' }}>
-            You've completed all 5 senses. Your nervous system thanks you.
+            Great job! You finished all 5 steps and slowed down your thoughts.
           </p>
         </div>
         <div className="flex gap-2 mt-2">
@@ -136,7 +137,7 @@ export function Grounding54321({ onComplete }: Props) {
             }
           }}
           disabled={claimed}
-          className="mt-2 px-8 py-3 rounded-xl font-semibold text-sm transition-all"
+          className="mt-2 inline-flex items-center gap-1.5 px-8 py-3 rounded-xl font-semibold text-sm transition-all"
           style={{
             background: claimed ? 'var(--surface-2)' : 'var(--accent)',
             color: claimed ? 'var(--success)' : 'var(--accent-contrast)',
@@ -144,7 +145,8 @@ export function Grounding54321({ onComplete }: Props) {
             cursor: claimed ? 'not-allowed' : 'pointer',
           }}
         >
-          {claimed ? 'Claimed ✓' : 'Claim +30 pts'}
+          {claimed && <CheckCircle size={16} weight="duotone" />}
+          {claimed ? 'Claimed' : 'Claim +30 pts'}
         </button>
       </div>
     );
@@ -238,17 +240,41 @@ export function Grounding54321({ onComplete }: Props) {
         {step.prompt}
       </p>
 
-      {/* Next Step button */}
-      <button
-        onClick={advanceStep}
-        className="mt-2 px-8 py-3 rounded-xl font-semibold text-sm transition-opacity hover:opacity-90 active:opacity-75"
-        style={{
-          background: 'var(--accent)',
-          color: 'var(--accent-contrast)',
-        }}
-      >
-        {currentStep < steps.length - 1 ? 'Next Step →' : 'Finish'}
-      </button>
+      {/* Controls */}
+      <div className="flex flex-wrap items-center justify-center gap-2 mt-2">
+        <button
+          type="button"
+          onClick={() => setIsRunning((r) => !r)}
+          className="px-4 py-2.5 rounded-xl font-semibold text-xs border border-[var(--border)] glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 cursor-pointer transition-all"
+        >
+          {isRunning ? <Pause size={14} weight="fill" /> : <Play size={14} weight="fill" />}
+          <span>{isRunning ? 'Pause' : 'Resume'}</span>
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            clearTimer();
+            setCurrentStep(0);
+            setTimeLeft(STEP_DURATION);
+            setIsRunning(true);
+          }}
+          className="px-3.5 py-2.5 rounded-xl font-semibold text-xs border border-[var(--border)] glass-pill text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)] flex items-center gap-1.5 cursor-pointer transition-all"
+        >
+          <ArrowCounterClockwise size={14} weight="bold" />
+          <span>Reset</span>
+        </button>
+        <button
+          type="button"
+          onClick={advanceStep}
+          className="px-6 py-2.5 rounded-xl font-semibold text-xs cursor-pointer transition-opacity hover:opacity-90 active:opacity-75"
+          style={{
+            background: 'var(--accent)',
+            color: 'var(--accent-contrast)',
+          }}
+        >
+          {currentStep < steps.length - 1 ? 'Next Step →' : 'Finish'}
+        </button>
+      </div>
     </div>
   );
 }

@@ -1,6 +1,6 @@
 datasource db {
   provider = "sqlite"
-  url      = "file:./dev.db"
+  url      = env("DATABASE_URL")
 }
 
 generator client {
@@ -14,12 +14,15 @@ enum Role {
 }
 
 model Company {
-  id                 String   @id @default(uuid())
+  id                 String      @id @default(uuid())
   name               String
-  seatCount          Int      @default(10)
-  subscriptionStatus String   @default("ACTIVE") // ACTIVE, TRIAL, CANCELLED
-  createdAt          DateTime @default(now())
-  updatedAt          DateTime @updatedAt
+  seatCount          Int         @default(5)
+  subscriptionStatus String      @default("ACTIVE") // ACTIVE, TRIAL, CANCELLED
+  eapHelplineUrl     String?
+  licenseKeyId       String?     @unique
+  licenseKey         LicenseKey? @relation(fields: [licenseKeyId], references: [id])
+  createdAt          DateTime    @default(now())
+  updatedAt          DateTime    @updatedAt
 
   users        User[]
   leaderboards Leaderboard[]
@@ -69,21 +72,65 @@ model Leaderboard {
 model Reward {
   id             String   @id @default(uuid())
   companyId      String
-  company        Company  @relation(fields: [companyId], references: [id])
+  company        Company  @relation(fields: [companyId], references: [id], onDelete: Cascade)
   title          String
-  description    String
+  description    String   @default("")
   pointsRequired Int
-  rewardType     String   // VOUCHER, PERK, BADGE
+  rewardType     String   // VOUCHER, PERK, HARDWARE, BADGE
   createdAt      DateTime @default(now())
 }
 
 model LicenseKey {
-  id              String    @id @default(uuid())
-  key             String    @unique
-  email           String
-  plan            String    @default("monthly") // monthly | yearly | team
-  activatedAt     DateTime?
-  expiresAt       DateTime?
-  stripeSessionId String?
-  createdAt       DateTime  @default(now())
+  id                   String              @id @default(uuid())
+  key                  String              @unique
+  email                String
+  plan                 String              @default("pro_monthly") // pro_monthly | pro_yearly | team_monthly | team_yearly
+  paymentProvider      String              @default("paddle") // paddle | stripe
+  maxDevices           Int                 @default(3)
+  activatedAt          DateTime?
+  expiresAt            DateTime?
+  revokedAt            DateTime?
+  stripeSessionId      String?             @unique
+  stripeCustomerId     String?
+  stripeSubscriptionId String?             @unique
+  paddleTransactionId  String?             @unique
+  paddleCustomerId     String?
+  paddleSubscriptionId String?             @unique
+  createdAt            DateTime            @default(now())
+
+  company              Company?
+  activations          LicenseActivation[]
+
+  @@index([stripeCustomerId])
+  @@index([paddleCustomerId])
+}
+
+model LicenseActivation {
+  id           String              @id @default(uuid())
+  licenseId    String
+  license      LicenseKey          @relation(fields: [licenseId], references: [id], onDelete: Cascade)
+  deviceId     String
+  deviceName   String?
+  lastSeenAt   DateTime            @default(now())
+  createdAt    DateTime            @default(now())
+
+  dailyMetrics DeviceDailyMetric[]
+
+  @@unique([licenseId, deviceId])
+}
+
+model DeviceDailyMetric {
+  id              String            @id @default(uuid())
+  activationId    String
+  activation      LicenseActivation @relation(fields: [activationId], references: [id], onDelete: Cascade)
+  licenseId       String
+  date            String            // YYYY-MM-DD
+  activeMinutes   Int               @default(0)
+  breaksCompleted Int               @default(0)
+  waterIntakeMl   Int               @default(0)
+  pointsEarned    Int               @default(0)
+  updatedAt       DateTime          @updatedAt
+
+  @@unique([activationId, date])
+  @@index([licenseId, date])
 }

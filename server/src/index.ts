@@ -8,12 +8,17 @@ import syncRoutes from './routes/sync';
 import leaderboardRoutes from './routes/leaderboard';
 import hrRoutes from './routes/hr';
 import billingRoutes from './routes/billing';
+import paddleRoutes from './routes/paddle';
 import stripeRoutes from './routes/stripe';
 import licenseRoutes from './routes/license';
+import teamRoutes from './routes/team';
 import { globalLimiter } from './middleware/rateLimiter';
 
 const app = express();
 const PORT = env.PORT;
+
+// Trust first reverse proxy (Railway / Cloudflare / Nginx) so req.ip reflects real client IPs
+app.set('trust proxy', 1);
 
 // ─── 1. HTTP Security Headers (OWASP A05:2021) ─────────────────────────────
 app.disable('x-powered-by'); // Prevent Express banner disclosure
@@ -42,35 +47,53 @@ const allowedOrigins = env.CORS_ORIGIN.split(',').map((o) => o.trim());
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. Electron file:// or curl in dev)
+      // Allow requests with no origin (e.g. Electron file:// or curl)
       if (!origin) return callback(null, true);
 
-      if (
-        allowedOrigins.includes(origin) ||
-        env.NODE_ENV === 'development' ||
-        origin.startsWith('http://localhost:') ||
-        origin.startsWith('http://127.0.0.1:')
-      ) {
+      const isDevLocalhost =
+        env.NODE_ENV !== 'production' &&
+        (origin.startsWith('http://localhost:') || origin.startsWith('http://127.0.0.1:'));
+
+      if (allowedOrigins.includes(origin) || isDevLocalhost) {
         callback(null, true);
       } else {
         callback(new Error('Blocked by CORS policy: Origin not allowed'));
       }
     },
     methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-    allowedHeaders: ['Content-Type', 'Authorization', 'stripe-signature'],
+    allowedHeaders: [
+      'Content-Type',
+      'Authorization',
+      'paddle-signature',
+      'stripe-signature',
+      'x-signature',
+      'x-entitlement-token',
+    ],
     credentials: true,
     maxAge: 86400, // 24 hours preflight cache
   })
 );
 
 // ─── 3. Body Parsers (with size limits to prevent DoS) ──────────────────────
-// Stripe webhook requires raw body BEFORE express.json()
+// Paddle, Stripe & billing webhooks require raw body BEFORE express.json() for HMAC verification
+app.use('/api/v1/paddle/webhook', express.raw({ type: 'application/json', limit: '1mb' }));
 app.use('/api/stripe/webhook', express.raw({ type: 'application/json', limit: '1mb' }));
+app.use('/api/v1/billing/webhook', express.raw({ type: 'application/json', limit: '1mb' }));
 app.use(express.json({ limit: '100kb' })); // Max payload 100kb prevents memory exhaustion DoS
 app.use(express.urlencoded({ extended: true, limit: '100kb' }));
 
-// ─── 4. Rate Limiting ──────────────────────────────────────────────────────
-app.use('/api/', globalLimiter);
+// ─── 4. Rate Limiting (exempt verified payment webhooks so retries are never blocked) ──
+app.use('/api/', (req, res, next) => {
+  if (
+    req.path === '/v1/paddle/webhook' ||
+    req.path === '/stripe/webhook' ||
+    req.path === '/v1/billing/webhook'
+  ) {
+    next();
+    return;
+  }
+  globalLimiter(req, res, next);
+});
 
 // ─── 5. API Routes ─────────────────────────────────────────────────────────
 app.use('/api/v1/auth', authRoutes);
@@ -78,7 +101,9 @@ app.use('/api/v1/sync', syncRoutes);
 app.use('/api/v1/leaderboard', leaderboardRoutes);
 app.use('/api/v1/hr', hrRoutes);
 app.use('/api/v1/billing', billingRoutes);
+app.use('/api/v1/paddle', paddleRoutes);
 app.use('/api/v1/license', licenseRoutes);
+app.use('/api/v1/team', teamRoutes);
 app.use('/api/stripe', stripeRoutes);
 
 // Health check endpoint (anonymized, no server internal environment dumped)
@@ -90,8 +115,12 @@ app.get('/health', (_req: Request, res: Response) => {
   });
 });
 
-// ─── 6. Hardened Admin Dashboard (XSS Sanitized) ───────────────────────────
+// ─── 6. Hardened Admin Dashboard Preview (Development Only) ────────────────
 app.get('/admin', (_req: Request, res: Response) => {
+  if (env.NODE_ENV === 'production') {
+    res.status(404).json({ error: 'Not found.' });
+    return;
+  }
   res.send(`
 <!DOCTYPE html>
 <html lang="en">
@@ -285,6 +314,10 @@ app.get('/admin', (_req: Request, res: Response) => {
 });
 
 app.get('/', (_req: Request, res: Response) => {
+  if (env.NODE_ENV === 'production') {
+    res.json({ service: 'PausePulse API', status: 'ok' });
+    return;
+  }
   res.redirect('/admin');
 });
 

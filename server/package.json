@@ -4,10 +4,13 @@
   "description": "PausePulse Cloud Backend API & Database Service",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
+    "build": "prisma generate && tsc",
+    "build:prod": "prisma generate --schema=prisma/schema.postgresql.prisma && tsc",
     "start": "node dist/index.js",
+    "start:prod": "prisma db push --schema=prisma/schema.postgresql.prisma --skip-generate && node dist/index.js",
     "dev": "tsx watch src/index.ts",
     "db:push": "prisma db push",
+    "db:push:pg": "prisma db push --schema=prisma/schema.postgresql.prisma",
     "db:studio": "prisma studio"
   },
   "dependencies": {
@@ -19,6 +22,9 @@
     "express-rate-limit": "^8.7.1",
     "helmet": "^8.3.0",
     "jsonwebtoken": "^9.0.2",
+    "resend": "^6.32.0",
+    "stripe": "^23.0.0",
+    "uuid": "^14.0.2",
     "zod": "^3.24.2"
   },
   "devDependencies": {
