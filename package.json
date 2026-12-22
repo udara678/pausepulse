@@ -4,7 +4,7 @@
   "description": "PausePulse - Work-Rest Pacing & Ergonomic Health SaaS",
   "main": "dist-electron/main.js",
   "author": "PausePulse Team",
-  "license": "MIT",
+  "license": "UNLICENSED",
   "scripts": {
     "dev": "vite --host",
     "build:electron": "node ./node_modules/typescript/lib/tsc.js -p tsconfig.electron.json",

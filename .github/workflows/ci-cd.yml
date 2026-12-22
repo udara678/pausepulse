@@ -21,16 +21,22 @@ jobs:
           node-version: 20
           cache: 'npm'
 
-      - name: Validate & Build Frontend UI
+      - name: Validate & Build Frontend UI and Electron Main Process
         run: |
           npm ci --legacy-peer-deps
+          npm run typecheck
+          npm run build:electron
           npm run build:ui
 
       - name: Validate & Build Backend API
         working-directory: ./server
+        env:
+          DATABASE_URL: file:./dev.db
         run: |
           npm ci
           npx prisma generate
+          npx prisma validate
+          DATABASE_URL="postgresql://user:pass@localhost:5432/pausepulse" npx prisma validate --schema=prisma/schema.postgresql.prisma
           npm run build
 
       - name: Verify Docker Compose Configuration
