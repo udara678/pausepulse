@@ -69,8 +69,9 @@ interface HRData {
 const REWARDS_CACHE_KEY = 'pausepulse_hr_rewards_cache';
 const HR_AUTH_TOKEN_KEY = 'pausepulse_hr_auth_token';
 const HR_AUTH_USER_KEY = 'pausepulse_hr_auth_user';
+const DEFAULT_API_BASE = import.meta.env.PROD ? 'https://api.pausepulse.app' : 'http://127.0.0.1:5000';
 const API_BASE =
-  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || 'http://127.0.0.1:5000';
+  (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || DEFAULT_API_BASE;
 
 interface AuthenticatedAdminUser {
   id: string;

@@ -10,7 +10,8 @@ import {
   VerifiedEntitlement,
 } from '../types';
 
-const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || 'http://127.0.0.1:5000';
+const DEFAULT_API_BASE = import.meta.env.PROD ? 'https://api.pausepulse.app' : 'http://127.0.0.1:5000';
+const API_BASE = (import.meta.env.VITE_API_URL as string | undefined)?.replace(/\/+$/, '') || DEFAULT_API_BASE;
 const DEVICE_ID_KEY = 'pausepulse_device_id_v1';
 const LICENSE_KEY_FALLBACK = 'pausepulse_license';
 const BROWSER_ENTITLEMENT_TOKEN_KEY = 'pausepulse_entitlement_token_session';

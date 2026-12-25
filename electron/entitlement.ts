@@ -43,6 +43,10 @@ interface SignedEntitlementPayload {
 // Development-only Ed25519 public key (SPKI DER base64). Never trusted in packaged builds.
 const DEV_PUBLIC_KEY_SPKI_B64 = 'MCowBQYDK2VwAyEA0yNi8APFwyTtPN+GfWgvDuVC50bkhhr8krMoRqgwDw8=';
 
+// Production Ed25519 public key (SPKI DER base64 — safe to ship in client; private signing key lives ONLY on the backend).
+const PRODUCTION_PUBLIC_KEY_SPKI_B64 = 'MCowBQYDK2VwAyEA03pYD8BaDH87Ng84Hsa9WgDLhbj721WvP7ztskrffqo=';
+const PRODUCTION_API_URL = 'https://api.pausepulse.app';
+
 const CLOCK_ROLLBACK_TOLERANCE_MS = 5 * 60 * 1000; // 5 minutes tolerance for NTP drift
 
 function isDevMode(): boolean {
@@ -54,7 +58,7 @@ function getApiBaseUrl(): string {
   if (configured && /^https?:\/\//i.test(configured)) {
     return configured.replace(/\/+$/, '');
   }
-  return 'http://127.0.0.1:5000';
+  return isDevMode() ? 'http://127.0.0.1:5000' : PRODUCTION_API_URL;
 }
 
 function getStorePath(): string {
@@ -63,7 +67,7 @@ function getStorePath(): string {
 
 function loadPublicKey(): crypto.KeyObject | null {
   const configured = process.env.PAUSEPULSE_LICENSE_PUBLIC_KEY?.trim();
-  const keyStr = configured || (isDevMode() ? DEV_PUBLIC_KEY_SPKI_B64 : '');
+  const keyStr = configured || (isDevMode() ? DEV_PUBLIC_KEY_SPKI_B64 : PRODUCTION_PUBLIC_KEY_SPKI_B64);
   if (!keyStr) {
     return null; // Fail closed in packaged production if public key is unconfigured
   }

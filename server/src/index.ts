@@ -47,8 +47,8 @@ const allowedOrigins = env.CORS_ORIGIN.split(',').map((o) => o.trim());
 app.use(
   cors({
     origin: (origin, callback) => {
-      // Allow requests with no origin (e.g. Electron file:// or curl)
-      if (!origin) return callback(null, true);
+      // Allow requests with no origin or packaged Electron file:// renderer (Origin: null)
+      if (!origin || origin === 'null' || origin.startsWith('file://')) return callback(null, true);
 
       const isDevLocalhost =
         env.NODE_ENV !== 'production' &&
@@ -341,8 +341,8 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
   });
 });
 
-const server = app.listen(PORT, () => {
-  console.log(`🛡️ PausePulse Hardened Server running on port ${PORT}`);
+const server = app.listen(PORT, '0.0.0.0', () => {
+  console.log(`🛡️ PausePulse Hardened Server running on 0.0.0.0:${PORT}`);
   console.log(`🔒 Security active: Helmet CSP, Rate Limiting, CORS, DTO Whitelisting`);
 });
 
