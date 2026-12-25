@@ -201,8 +201,14 @@
       transition: width 0.3s ease;
       border-radius: 1px;
     }
-    .nav-link:hover::after { width: 100%; }
-    .nav-link:hover { color: #f0abfc; }
+    .nav-link:hover::after,
+    .nav-link.active::after { width: 100%; }
+    .nav-link:hover,
+    .nav-link.active { color: #f0abfc; }
+
+    /* ── FAQ accordion ───────────────────────── */
+    details summary::-webkit-details-marker { display: none; }
+    details[open] .faq-chevron { transform: rotate(180deg); }
 
     /* ── Badge ───────────────────────────────── */
     .badge {
@@ -279,7 +285,7 @@
           <a href="#features" class="nav-link text-slate-400 text-sm font-medium">Features</a>
           <a href="#pricing"  class="nav-link text-slate-400 text-sm font-medium">Pricing</a>
           <a href="#download" class="nav-link text-slate-400 text-sm font-medium">Download</a>
-          <a href="./guide.html" class="nav-link text-slate-400 text-sm font-medium">User Guide</a>
+          <a href="#guide" class="nav-link text-slate-400 text-sm font-medium">User Guide</a>
         </div>
 
         <!-- CTA Buttons -->
@@ -315,7 +321,7 @@
            onclick="document.getElementById('mobile-menu').classList.remove('open')">Pricing</a>
         <a href="#download" class="text-slate-300 text-sm font-medium py-2 hover:text-indigo-400 transition-colors"
            onclick="document.getElementById('mobile-menu').classList.remove('open')">Download</a>
-        <a href="./guide.html" class="text-slate-300 text-sm font-medium py-2 hover:text-indigo-400 transition-colors"
+        <a href="#guide" class="text-slate-300 text-sm font-medium py-2 hover:text-indigo-400 transition-colors"
            onclick="document.getElementById('mobile-menu').classList.remove('open')">User Guide</a>
         <div class="flex gap-3 pt-2">
           <a href="#download" class="flex-1 text-center px-4 py-2 text-sm font-semibold text-indigo-400 border border-indigo-500/40 rounded-lg">Download</a>
@@ -909,6 +915,168 @@
     </div>
   </section>
 
+  <div class="gradient-divider max-w-7xl mx-auto"></div>
+
+  <!-- ═══════════════════════════════════════════════
+       USER GUIDE & FAQ SECTION
+  ═══════════════════════════════════════════════ -->
+  <section id="guide" class="relative z-10 py-24 overflow-hidden scroll-mt-16">
+    <div class="orb w-96 h-96 bg-purple-600/10 top-12 -right-24" style="animation-delay: 1.2s;"></div>
+
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+      <!-- Section header -->
+      <div class="text-center mb-14">
+        <div class="section-eyebrow justify-center">
+          <span class="badge">User Guide</span>
+        </div>
+        <h2 class="text-3xl sm:text-4xl md:text-5xl font-black text-white mb-4">
+          Quick-start guide &amp;<br/>
+          <span class="gradient-text">common questions</span>
+        </h2>
+        <p class="text-slate-400 text-lg max-w-2xl mx-auto">
+          Install PausePulse on Windows, customize your focus rhythm, and activate a Pro or Team license in minutes.
+        </p>
+      </div>
+
+      <!-- 4-Step Quick-Start Cards -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 max-w-5xl mx-auto mb-10">
+
+        <!-- Step 1 -->
+        <div class="feature-card glass rounded-2xl p-6 sm:p-7">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-indigo-500/20 border border-indigo-400/35 text-indigo-300 font-black text-sm flex items-center justify-center shrink-0">1</span>
+            <div>
+              <h3 class="text-base font-bold text-white">Install on Windows (60 Seconds)</h3>
+              <p class="text-xs text-slate-400">Windows 10 &amp; 11 (64-bit) · Free Trial ready</p>
+            </div>
+          </div>
+          <ol class="space-y-2 text-sm text-slate-300 list-decimal pl-5 leading-relaxed">
+            <li>Download <code class="px-1.5 py-0.5 rounded bg-white/10 text-purple-200 text-xs">PausePulse-Setup-1.0.0.exe</code> above and run the quick installer.</li>
+            <li>Launch <strong>PausePulse</strong> — no account or credit card required to start.</li>
+            <li>Closing the window (<strong>×</strong>) minimizes quietly to your Windows System Tray so timers stay active.</li>
+          </ol>
+          <div class="mt-4 p-3 rounded-xl bg-amber-500/10 border border-amber-400/25 text-xs text-amber-100/90 leading-relaxed">
+            <strong class="text-amber-300">SmartScreen Tip:</strong> If Windows shows <em>"Windows protected your PC"</em> for our new release, click <strong>More info → Run anyway</strong>.
+          </div>
+        </div>
+
+        <!-- Step 2 -->
+        <div class="feature-card glass rounded-2xl p-6 sm:p-7">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-cyan-500/20 border border-cyan-400/35 text-cyan-300 font-black text-sm flex items-center justify-center shrink-0">2</span>
+            <div>
+              <h3 class="text-base font-bold text-white">Timers, Water &amp; 13 Break Tools</h3>
+              <p class="text-xs text-slate-400">Steady focus cycles with gentle reminders</p>
+            </div>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-300 list-disc pl-5 leading-relaxed">
+            <li>Switch between <strong>Focus</strong> (25m), <strong>Break</strong> (3m), and <strong>Lunch</strong> (45m) right from the Home pill, or adjust durations in <strong>Settings</strong>.</li>
+            <li>Click <strong>+1 glass</strong> on Home to track daily hydration and grow your <strong>Day Streak</strong>.</li>
+            <li>Open the <strong>Breaks</strong> tab for 20-20-20 Eye Rest, Calm Breathing, Desk Stretches, Mood Check-in, and Bubble Pop.</li>
+          </ul>
+        </div>
+
+        <!-- Step 3 -->
+        <div class="feature-card glass rounded-2xl p-6 sm:p-7">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-pink-500/20 border border-pink-400/35 text-pink-300 font-black text-sm flex items-center justify-center shrink-0">3</span>
+            <div>
+              <h3 class="text-base font-bold text-white">Themes, 3D Colors &amp; Private Notes</h3>
+              <p class="text-xs text-slate-400">Make your workspace calm &amp; personal</p>
+            </div>
+          </div>
+          <ul class="space-y-2 text-sm text-slate-300 list-disc pl-5 leading-relaxed">
+            <li>Toggle <strong>Dark Mode</strong> / <strong>Daylight Mode</strong> anytime via the top-right Sun/Moon icon, or mute audio with the Speaker icon.</li>
+            <li>Open <strong>Colors</strong> to tune the 3D Energy Orb across 8 presets or the full 360° color slider.</li>
+            <li>Click any date in <strong>Calendar</strong> to save private color-tagged notes stored 100% locally on your PC.</li>
+          </ul>
+        </div>
+
+        <!-- Step 4 -->
+        <div class="feature-card glass rounded-2xl p-6 sm:p-7">
+          <div class="flex items-center gap-3 mb-4">
+            <span class="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-400/35 text-emerald-300 font-black text-sm flex items-center justify-center shrink-0">4</span>
+            <div>
+              <h3 class="text-base font-bold text-white">Activate Pro or Team (5+ PCs)</h3>
+              <p class="text-xs text-slate-400">Instant license key delivery via email</p>
+            </div>
+          </div>
+          <ol class="space-y-2 text-sm text-slate-300 list-decimal pl-5 leading-relaxed">
+            <li>Click the <strong>FREE TRIAL</strong> badge inside PausePulse and complete checkout via Paddle (auto local currency).</li>
+            <li>Copy your license key (<code class="px-1.5 py-0.5 rounded bg-white/10 text-purple-200 text-xs">PP-XXXX-XXXX-XXXX-XXXX</code>) from your email and paste it into <strong>Already purchased? Activate here</strong>.</li>
+            <li><strong>Teams:</strong> Share your single Team Key with teammates (1 seat = 1 PC) and manage rewards &amp; seats in the <strong>Team Portal</strong>.</li>
+          </ol>
+        </div>
+
+      </div>
+
+      <!-- Frequently Asked Questions -->
+      <div class="max-w-5xl mx-auto glass rounded-3xl p-6 sm:p-8 space-y-4 mb-10">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2 border-b border-white/10">
+          <div>
+            <h3 class="text-xl font-black text-white">Frequently Asked Questions</h3>
+            <p class="text-xs text-slate-400">Quick answers about privacy, offline use, local currency, and refunds</p>
+          </div>
+          <a href="./guide.html" class="inline-flex items-center gap-1.5 text-xs font-bold text-purple-300 hover:text-purple-200 transition-colors">
+            Full 8-Section Illustrated Guide →
+          </a>
+        </div>
+
+        <div class="space-y-3">
+          <details class="group rounded-2xl bg-white/[0.03] border border-white/10 p-4" open>
+            <summary class="flex items-center justify-between cursor-pointer text-sm font-bold text-white list-none">
+              <span>Does PausePulse monitor my screen, keystrokes, or browsing?</span>
+              <span class="faq-chevron text-slate-400 transition-transform duration-200">▾</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              <strong>Never.</strong> PausePulse is 100% local-first. Your calendar notes, checkpoint reminders, mood check-ins, and personal treats stay privately on your PC. Even on the Team Plan, only anonymized daily totals are aggregated for the Team Portal.
+            </p>
+          </details>
+
+          <details class="group rounded-2xl bg-white/[0.03] border border-white/10 p-4">
+            <summary class="flex items-center justify-between cursor-pointer text-sm font-bold text-white list-none">
+              <span>Does PausePulse work offline without internet?</span>
+              <span class="faq-chevron text-slate-400 transition-transform duration-200">▾</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Yes! All timers, 3D visuals, hydration tracking, break tools, and calendar notes work completely offline. Paid Pro and Team licenses store a signed offline token (72-hour grace period) so travel or Wi-Fi drops never interrupt your flow.
+            </p>
+          </details>
+
+          <details class="group rounded-2xl bg-white/[0.03] border border-white/10 p-4">
+            <summary class="flex items-center justify-between cursor-pointer text-sm font-bold text-white list-none">
+              <span>Can I pay in EUR, GBP, or my local currency?</span>
+              <span class="faq-chevron text-slate-400 transition-transform duration-200">▾</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Yes! Orders are processed by <strong>Paddle.com</strong> (Merchant of Record). While base prices are shown in USD ($), Paddle Checkout automatically detects your location and bills fairly in your local currency (EUR, GBP, CAD, AUD, JPY &amp; 25+ currencies) with taxes/VAT handled cleanly.
+            </p>
+          </details>
+
+          <details class="group rounded-2xl bg-white/[0.03] border border-white/10 p-4">
+            <summary class="flex items-center justify-between cursor-pointer text-sm font-bold text-white list-none">
+              <span>How do I cancel or request a 14-day refund?</span>
+              <span class="faq-chevron text-slate-400 transition-transform duration-200">▾</span>
+            </summary>
+            <p class="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Cancel anytime from your Paddle receipt email, or email <a href="mailto:support@pausepulse.app" class="underline text-purple-300 hover:text-purple-200">support@pausepulse.app</a> within 14 days of purchase for a full refund — see our <a href="./refund.html" class="underline text-purple-300 hover:text-purple-200">14-Day Refund Policy</a>.
+            </p>
+          </details>
+        </div>
+      </div>
+
+      <!-- Full Illustrated Guide CTA -->
+      <div class="text-center">
+        <a href="./guide.html"
+           class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-xl text-sm font-bold text-purple-200 glass hover:text-white hover:border-purple-400/50 transition-all duration-200">
+          Open Full Illustrated Guide (with Screenshots) →
+        </a>
+      </div>
+
+    </div>
+  </section>
+
   <!-- ═══════════════════════════════════════════════
        CTA BANNER
   ═══════════════════════════════════════════════ -->
@@ -986,7 +1154,16 @@
   <!-- Scroll-based navbar & interactive pricing -->
   <script>
     const navbar = document.getElementById('navbar');
-    window.addEventListener('scroll', () => {
+    const navLinks = Array.from(document.querySelectorAll('#navbar .nav-link[href^="#"]'));
+    const navSections = navLinks
+      .map((link) => {
+        const id = link.getAttribute('href')?.slice(1);
+        const el = id ? document.getElementById(id) : null;
+        return el ? { link, el } : null;
+      })
+      .filter(Boolean);
+
+    function updateNavState() {
       if (window.scrollY > 20) {
         navbar.style.background = 'rgba(15,23,42,0.95)';
         navbar.style.borderBottomColor = 'rgba(255,255,255,0.08)';
@@ -994,7 +1171,19 @@
         navbar.style.background = 'rgba(15,23,42,0.85)';
         navbar.style.borderBottomColor = 'rgba(255,255,255,0.06)';
       }
-    });
+
+      const scrollPos = window.scrollY + 140;
+      let current = null;
+      for (const item of navSections) {
+        if (item.el.offsetTop <= scrollPos) current = item;
+      }
+      navSections.forEach(({ link }) => {
+        link.classList.toggle('active', current?.link === link);
+      });
+    }
+
+    window.addEventListener('scroll', updateNavState, { passive: true });
+    updateNavState();
 
     // Interactive Real Screenshot Showcase Switcher
     const SCREENSHOTS = {
