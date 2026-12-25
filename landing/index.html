@@ -756,12 +756,13 @@
           <div class="mb-6 mt-2">
             <div class="text-sm font-semibold text-indigo-300 uppercase tracking-wider mb-2">Pro Personal</div>
             <div class="flex items-end gap-1.5 mb-1">
-              <span id="pro-price-main" class="text-5xl font-black text-white">$39</span>
-              <span id="pro-price-unit" class="text-slate-400 text-sm mb-2">/year</span>
+              <span id="pro-price-main" class="text-5xl font-black text-white">$3.25</span>
+              <span id="pro-price-unit" class="text-slate-400 text-sm mb-2">/month</span>
             </div>
-            <div id="pro-price-sub" class="flex items-center gap-2 min-h-[22px]">
-              <span class="line-through text-slate-500 text-sm">$59.88/yr</span>
-              <span class="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">$3.25/mo · Save 35%</span>
+            <div id="pro-price-sub" class="flex flex-wrap items-center gap-2 min-h-[22px]">
+              <span class="line-through text-slate-500 text-sm">$4.99/mo</span>
+              <span class="text-xs font-semibold text-slate-300">Billed yearly at $39/yr</span>
+              <span class="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">Save 35%</span>
             </div>
           </div>
 
@@ -789,11 +790,13 @@
           <div class="mb-5">
             <div class="text-sm font-semibold text-cyan-300 uppercase tracking-wider mb-2">Team &amp; Multi-PC</div>
             <div class="flex items-end gap-1.5 mb-1">
-              <span id="team-price-main" class="text-5xl font-black text-white">$30</span>
-              <span id="team-price-unit" class="text-slate-400 text-sm mb-2">/seat/yr</span>
+              <span id="team-price-main" class="text-5xl font-black text-white">$2.50</span>
+              <span id="team-price-unit" class="text-slate-400 text-sm mb-2">/seat/mo</span>
             </div>
-            <div id="team-price-sub" class="text-xs font-semibold text-cyan-300">
-              $2.50/seat/mo · Save 17% · Min 5 seats
+            <div id="team-price-sub" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-cyan-300 min-h-[22px]">
+              <span class="line-through text-slate-500 font-normal">$3/mo</span>
+              <span class="text-slate-300 font-normal">Billed yearly at $30/seat/yr</span>
+              <span class="text-cyan-300">· Save 17%</span>
             </div>
           </div>
 
@@ -1281,9 +1284,9 @@
       if (proPriceMain && proPriceUnit && proPriceSub && proCtaBtn && proBadge) {
         if (isYearly) {
           proBadge.textContent = 'Best Value · Save 35%';
-          proPriceMain.textContent = '$39';
-          proPriceUnit.textContent = '/year';
-          proPriceSub.innerHTML = '<span class="line-through text-slate-500 text-sm">$59.88/yr</span><span class="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">$3.25/mo · Save 35%</span>';
+          proPriceMain.textContent = '$3.25';
+          proPriceUnit.textContent = '/month';
+          proPriceSub.innerHTML = '<span class="line-through text-slate-500 text-sm">$4.99/mo</span><span class="text-xs font-semibold text-slate-300">Billed yearly at $39/yr</span><span class="text-xs font-bold text-green-400 bg-green-400/10 px-2 py-0.5 rounded-full border border-green-400/20">Save 35%</span>';
           proCtaBtn.textContent = 'Get Pro Yearly — $39/yr';
           proCtaBtn.setAttribute('data-paddle-plan', 'pro_yearly');
         } else {
@@ -1298,11 +1301,11 @@
 
       const total = isYearly ? teamSeats * 30 : teamSeats * 3;
       if (teamPriceMain && teamPriceUnit && teamPriceSub && teamSeatsCount && teamTotalLabel && teamCtaBtn) {
-        teamPriceMain.textContent = isYearly ? '$30' : '$3';
-        teamPriceUnit.textContent = isYearly ? '/seat/yr' : '/seat/mo';
-        teamPriceSub.textContent = isYearly
-          ? '$2.50/seat/mo · Save 17% · Min 5 seats'
-          : 'Flexible monthly seat billing · Min 5 seats';
+        teamPriceMain.textContent = isYearly ? '$2.50' : '$3';
+        teamPriceUnit.textContent = '/seat/mo';
+        teamPriceSub.innerHTML = isYearly
+          ? '<span class="line-through text-slate-500 font-normal">$3/mo</span><span class="text-slate-300 font-normal">Billed yearly at $30/seat/yr</span><span class="text-cyan-300">· Save 17%</span>'
+          : '<span class="text-slate-400 font-normal">Billed monthly · Cancel anytime · Min 5 seats</span>';
         teamSeatsCount.textContent = String(teamSeats);
         teamTotalLabel.textContent = isYearly ? `$${total.toLocaleString()} / year` : `$${total.toLocaleString()} / month`;
         teamCtaBtn.textContent = isYearly

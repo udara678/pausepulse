@@ -255,13 +255,17 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                 <div className="text-base font-extrabold text-[var(--text)]">
                   {isYearly ? 'Pro Yearly' : 'Pro Monthly'}
                 </div>
-                <div className="flex items-baseline gap-1 mt-1">
+                <div className="flex items-baseline gap-1.5 mt-1">
                   <span className="text-2xl font-black text-indigo-600 dark:text-indigo-400 font-mono">
-                    {isYearly ? '$39' : '$4.99'}
+                    {isYearly ? '$3.25' : '$4.99'}
                   </span>
-                  <span className="text-xs text-[var(--text-muted)]">
-                    {isYearly ? '/year ($3.25/mo)' : '/month'}
-                  </span>
+                  <span className="text-xs text-[var(--text-muted)]">/mo</span>
+                  {isYearly && (
+                    <span className="text-xs line-through text-[var(--text-muted)] opacity-60 font-mono">$4.99</span>
+                  )}
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                  {isYearly ? 'Billed yearly at $39/yr' : 'Billed monthly · Cancel anytime'}
                 </div>
               </div>
 
@@ -333,13 +337,17 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                   Companies &amp; Remote Teams
                 </span>
                 <div className="text-base font-extrabold text-[var(--text)]">Team Plan</div>
-                <div className="flex items-baseline gap-1 mt-1">
+                <div className="flex items-baseline gap-1.5 mt-1">
                   <span className="text-2xl font-black text-amber-600 dark:text-amber-400 font-mono">
-                    {isYearly ? '$30' : '$3'}
+                    {isYearly ? '$2.50' : '$3'}
                   </span>
-                  <span className="text-xs text-[var(--text-muted)]">
-                    {isYearly ? '/seat/year ($2.50/mo)' : '/seat/month'}
-                  </span>
+                  <span className="text-xs text-[var(--text-muted)]">/seat/mo</span>
+                  {isYearly && (
+                    <span className="text-xs line-through text-[var(--text-muted)] opacity-60 font-mono">$3</span>
+                  )}
+                </div>
+                <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                  {isYearly ? 'Billed yearly at $30/seat/yr · Save 17%' : 'Billed monthly · Cancel anytime'}
                 </div>
               </div>
 
