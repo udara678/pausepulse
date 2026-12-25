@@ -56,7 +56,11 @@ function resolveAppIconPath(): string | undefined {
   const names = preferIco ? ['app-icon.ico', 'app-icon.png'] : ['app-icon.png', 'app-icon.ico'];
   const bases = isDev
     ? [path.join(__dirname, '../public'), path.join(__dirname, '../dist')]
-    : [path.join(__dirname, '../dist'), path.join(__dirname, '../public')];
+    : [
+        path.join(__dirname, '../dist').replace('app.asar', 'app.asar.unpacked'),
+        path.join(__dirname, '../dist'),
+        path.join(__dirname, '../public'),
+      ];
 
   for (const base of bases) {
     for (const name of names) {
