@@ -1861,12 +1861,12 @@ export default function App() {
 
 
           <TabErrorBoundary key={activeTab} onReset={() => setActiveTab('TIMER')}>
-            {/* TAB 1: HOME (Full-height layout keeping 3D orb unobstructed with wide bottom stat dock) */}
+            {/* TAB 1: HOME (Full-width full-height layout keeping 3D orb unobstructed) */}
             {(activeTab === 'HOME' || activeTab === 'TIMER') && (
-              <div className="relative z-10 w-full max-w-[1160px] min-h-full mx-auto px-1 sm:px-3 -mt-2 -mb-3 flex flex-col justify-between">
-                {/* 1. Header: Greeting by local time */}
-                <div className="w-full max-w-[920px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
-                  <div>
+              <div className="relative z-10 w-full max-w-[1440px] min-h-full mx-auto -mt-2 -mb-3 flex flex-col justify-between">
+                {/* 1. Header: Greeting flush-left near sidebar, Mode Selector wide flush-right */}
+                <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
+                  <div className={`transition-[padding] duration-200 ease-in-out ${isSidebarExpanded ? 'pl-[164px]' : 'pl-0'}`}>
                     <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--text)]">
                       {currentGreeting.title}
                     </h1>
@@ -1875,56 +1875,56 @@ export default function App() {
                     </p>
                   </div>
 
-                  {/* Mode Selector Tabs with Icons */}
-                  <div className="p-1 rounded-2xl glass-pill flex items-center space-x-1 shrink-0 self-start sm:self-auto">
+                  {/* Mode Selector Tabs with Icons (Wide horizontal pill aligned right) */}
+                  <div className="p-1.5 rounded-2xl glass-pill flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
                     <button
                       type="button"
                       onClick={() => setDisplayedMode('FOCUS')}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         displayedMode === 'FOCUS'
                           ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60'
                       }`}
                     >
                       <SolarIcon
                         name="target"
                         tone="current"
                         variant={displayedMode === 'FOCUS' ? 'duotone' : 'linear'}
-                        size={15}
+                        size={16}
                       />
                       <span>Focus</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setDisplayedMode('BREAK')}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         displayedMode === 'BREAK'
                           ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60'
                       }`}
                     >
                       <SolarIcon
                         name="tea-drink"
                         tone="current"
                         variant={displayedMode === 'BREAK' ? 'duotone' : 'linear'}
-                        size={15}
+                        size={16}
                       />
                       <span>Break</span>
                     </button>
                     <button
                       type="button"
                       onClick={() => setDisplayedMode('LUNCH')}
-                      className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                      className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                         displayedMode === 'LUNCH'
                           ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text)]'
+                          : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60'
                       }`}
                     >
                       <SolarIcon
                         name="chopsticks-fork"
                         tone="current"
                         variant={displayedMode === 'LUNCH' ? 'duotone' : 'linear'}
-                        size={15}
+                        size={16}
                       />
                       <span>Lunch</span>
                     </button>
@@ -2098,7 +2098,7 @@ export default function App() {
                 </div>
 
                 {/* 3. Wide Horizontal Bottom Stats Dock: Sits cleanly below the 3D orb */}
-                <div className="w-full grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 pb-1 mt-auto">
+                <div className={`w-full grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 pb-1 mt-auto transition-[padding] duration-200 ease-in-out ${isSidebarExpanded ? 'pl-[164px]' : 'pl-0'}`}>
                   {/* Focus Time */}
                   <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-3 shadow-sm">
                     <div className="flex items-center gap-2.5 min-w-0">
