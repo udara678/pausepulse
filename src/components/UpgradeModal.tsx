@@ -354,7 +354,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
               {/* Seat Selector (Min 5) */}
               <div
                 className={`p-2.5 rounded-xl border flex items-center justify-between gap-2 ${
-                  isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-white border-slate-200'
+                  isDark ? 'bg-slate-900/80 border-slate-800' : 'bg-[#eef2f8] border-slate-300/70'
                 }`}
               >
                 <div className="flex items-center gap-1.5">
@@ -517,7 +517,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                   className={`flex-1 px-3 py-2 rounded-xl text-xs font-mono border focus:outline-none focus:border-[var(--accent)] ${
                     isDark
                       ? 'bg-slate-900 border-slate-700 text-white placeholder-slate-500'
-                      : 'bg-white border-slate-300 text-slate-900 placeholder-slate-400'
+                      : 'bg-[#f4f6fb] border-slate-300/80 text-slate-800 placeholder-slate-400'
                   }`}
                 />
                 <button

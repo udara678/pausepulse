@@ -62,7 +62,7 @@ export const LicenseGate: React.FC<LicenseGateProps> = ({ theme, onActivated, on
     >
       <div
         className={`w-full max-w-sm rounded-2xl p-6 shadow-2xl border space-y-5 ${
-          isDark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+          isDark ? 'bg-slate-900 border-slate-800' : 'bg-[#f4f6fb] border-slate-300/80'
         }`}
       >
         {/* Header */}

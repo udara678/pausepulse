@@ -105,8 +105,8 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
   return (
     <div className="relative w-16 h-full flex-shrink-0 z-30">
       <aside
-        className={`absolute top-0 left-0 bottom-0 z-30 flex flex-col justify-between h-full glass-1 bg-[var(--surface-solid)]/90 backdrop-blur-xl border-r border-[var(--border)] transition-[width] duration-200 ease-in-out select-none ${
-          isExpanded ? 'w-[220px] shadow-2xl' : 'w-16 shadow-none'
+        className={`absolute top-0 left-0 bottom-0 z-30 flex flex-col justify-between h-full glass-chrome border-r border-[var(--chrome-border)] transition-[width,background-color] duration-200 ease-in-out select-none ${
+          isExpanded ? 'w-[220px] glass-chrome-expanded shadow-2xl' : 'w-16 shadow-none'
         }`}
         aria-label="Sidebar Navigation"
       >
@@ -173,7 +173,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
 
                 {/* Collapsed Tooltip */}
                 {!isExpanded && (
-                  <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-slate-900/95 dark:bg-slate-950/95 border border-[var(--border)] text-white text-[11px] font-medium shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 z-50 whitespace-nowrap">
+                  <div className="hidden group-hover:block absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-slate-900/95 dark:bg-slate-950/95 border border-[var(--border)] text-white text-[11px] font-medium shadow-xl pointer-events-none z-50 whitespace-nowrap">
                     {item.label}
                   </div>
                 )}
@@ -219,7 +219,7 @@ export const FuturisticSidebar: React.FC<FuturisticSidebarProps> = ({
           </button>
 
           {!isExpanded && (
-            <div className="absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-slate-900/95 dark:bg-slate-950/95 border border-[var(--border)] text-white text-[11px] font-medium shadow-xl opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity duration-150 z-50 whitespace-nowrap">
+            <div className="hidden group-hover:block absolute left-full ml-3 top-1/2 -translate-y-1/2 px-2.5 py-1 rounded-lg bg-slate-900/95 dark:bg-slate-950/95 border border-[var(--border)] text-white text-[11px] font-medium shadow-xl pointer-events-none z-50 whitespace-nowrap">
               Settings
             </div>
           )}

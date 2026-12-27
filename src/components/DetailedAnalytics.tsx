@@ -477,7 +477,7 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
   }, [activityLogs]);
 
   const card: React.CSSProperties = {
-    background: isDark ? 'rgba(21, 17, 40, 0.94)' : '#ffffff',
+    background: isDark ? 'rgba(21, 17, 40, 0.94)' : '#f4f6fb',
     border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(15, 23, 42, 0.08)',
     borderRadius: '20px',
     boxShadow: isDark

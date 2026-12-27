@@ -172,43 +172,70 @@ export function getDynamicThemeTokens(hueDeg: number, saturation = 1.0, isDark =
       surface2: `rgba(${Math.round(r * 0.14 + 16)}, ${Math.round(g * 0.14 + 14)}, ${Math.round(b * 0.14 + 32)}, 0.92)`,
       surfaceSolid: '#130f24',
       surfaceCard: '#151128',
+      chromeBg: 'rgba(18, 14, 34, 0.72)',
+      chromeBgExpanded: 'rgba(18, 14, 34, 0.92)',
+      chromeBorder: `rgba(${r}, ${g}, ${b}, 0.22)`,
       text: '#f8fafc',
       textMuted: '#94a3b8',
       skyGradient: `radial-gradient(ellipse at 50% 25%, rgba(${r}, ${g}, ${b}, 0.22) 0%, rgba(9, 8, 18, 0.98) 75%)`,
       bg: '#090812',
     };
   } else {
-    // Light theme: dynamically derive a gentle daytime ambient tint from the chosen hue!
-    const dr = Math.round(r * 0.78);
-    const dg = Math.round(g * 0.78);
-    const db = Math.round(b * 0.78);
+    // Light theme (Apple HIG / Linear ergonomic daylight system):
+    // Calm soft-tinted mist surfaces, zero pure #ffffff chrome glare, balanced ~11:1 WCAG AAA ink contrast.
+    const dr = Math.round(r * 0.74);
+    const dg = Math.round(g * 0.74);
+    const db = Math.round(b * 0.74);
     const lightPerceivedLum = (0.299 * dr + 0.587 * dg + 0.114 * db) / 255;
-    const lightAccentContrast = lightPerceivedLum > 0.56 ? '#090812' : '#ffffff';
+    const lightAccentContrast = lightPerceivedLum > 0.56 ? '#1e293b' : '#f8fafc';
 
-    // Dynamic background wash matching the active orb color (~8% tint into crisp white):
-    const bgR = Math.round(255 - (255 - r) * 0.08);
-    const bgG = Math.round(255 - (255 - g) * 0.08);
-    const bgB = Math.round(255 - (255 - b) * 0.08);
+    // Calm daylight mist canvas (~90–92% lightness, never stark white)
+    const bgR = Math.round(234 - (234 - r) * 0.11);
+    const bgG = Math.round(238 - (238 - g) * 0.11);
+    const bgB = Math.round(245 - (245 - b) * 0.11);
     const bgWash = `rgb(${bgR}, ${bgG}, ${bgB})`;
 
-    // Vibrant daytime ambient sky gradient centered on the 3D Orb:
-    const skyGrad = `radial-gradient(ellipse at 50% 35%, rgba(${r}, ${g}, ${b}, 0.28) 0%, rgba(${r}, ${g}, ${b}, 0.12) 40%, rgba(${bgR}, ${bgG}, ${bgB}, 0.65) 70%, rgb(${bgR}, ${bgG}, ${bgB}) 100%)`;
+    // Recessed tinted chrome for Top Bar & Left Sidebar (~85–88% lightness, zero pure white!)
+    const chR = Math.round(222 - (222 - r) * 0.13);
+    const chG = Math.round(227 - (227 - g) * 0.13);
+    const chB = Math.round(237 - (237 - b) * 0.13);
+
+    // Subtle pearl-tinted floating card surface (softly elevated above mist canvas, never blinding white)
+    const sfR = Math.round(244 - (244 - r) * 0.04);
+    const sfG = Math.round(246 - (246 - g) * 0.04);
+    const sfB = Math.round(251 - (251 - b) * 0.04);
+
+    // Subtle nested pill / hover surface
+    const sf2R = Math.round(230 - (230 - r) * 0.08);
+    const sf2G = Math.round(235 - (235 - g) * 0.08);
+    const sf2B = Math.round(244 - (244 - b) * 0.08);
+
+    // Softened hairline border harmonizing slate ink with active orb hue
+    const bdR = Math.round(30 * 0.65 + dr * 0.35);
+    const bdG = Math.round(41 * 0.65 + dg * 0.35);
+    const bdB = Math.round(59 * 0.65 + db * 0.35);
+
+    // Ambient daytime sky gradient centered softly behind the vivid 3D Orb
+    const skyGrad = `radial-gradient(ellipse at 50% 36%, rgba(${r}, ${g}, ${b}, 0.22) 0%, rgba(${r}, ${g}, ${b}, 0.09) 42%, rgba(${bgR}, ${bgG}, ${bgB}, 0.72) 72%, rgb(${bgR}, ${bgG}, ${bgB}) 100%)`;
 
     return {
       accent: `rgb(${dr}, ${dg}, ${db})`,
       accentContrast: lightAccentContrast,
-      accentGlow: `rgba(${dr}, ${dg}, ${db}, 0.40)`,
-      border: `rgba(${r}, ${g}, ${b}, 0.22)`,
+      accentGlow: `rgba(${dr}, ${dg}, ${db}, 0.32)`,
+      border: `rgba(${bdR}, ${bdG}, ${bdB}, 0.13)`,
       focus: `rgb(${dr}, ${dg}, ${db})`,
       timerStart: `rgb(${dr}, ${dg}, ${db})`,
       timerMid: `rgb(${r}, ${g}, ${b})`,
       timerEnd: `rgb(${rLighter}, ${gLighter}, ${bLighter})`,
-      surface: `rgba(255, 255, 255, 0.90)`,
-      surface2: `rgba(${Math.round(255 - (255 - r) * 0.04)}, ${Math.round(255 - (255 - g) * 0.04)}, ${Math.round(255 - (255 - b) * 0.04)}, 0.96)`,
-      surfaceSolid: '#ffffff',
-      surfaceCard: '#ffffff',
-      text: '#0f172a',
-      textMuted: '#475569',
+      surface: `rgba(${sfR}, ${sfG}, ${sfB}, 0.78)`,
+      surface2: `rgba(${sf2R}, ${sf2G}, ${sf2B}, 0.76)`,
+      surfaceSolid: `rgb(${chR}, ${chG}, ${chB})`,
+      surfaceCard: `rgb(${sfR}, ${sfG}, ${sfB})`,
+      chromeBg: `rgba(${chR}, ${chG}, ${chB}, 0.80)`,
+      chromeBgExpanded: `rgba(${chR}, ${chG}, ${chB}, 0.95)`,
+      chromeBorder: `rgba(${bdR}, ${bdG}, ${bdB}, 0.11)`,
+      text: '#1e293b',
+      textMuted: '#52627a',
       skyGradient: skyGrad,
       bg: bgWash,
     };

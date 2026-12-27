@@ -760,10 +760,13 @@ export default function App() {
       ['--surface', tokens.surface],
       ['--surface-2', tokens.surface2],
       ['--sky-gradient', tokens.skyGradient],
-      ['--text', isDarkTheme ? '#f8fafc' : '#0f172a'],
-      ['--text-muted', isDarkTheme ? '#94a3b8' : '#475569'],
-      ['--surface-card', isDarkTheme ? '#151128' : '#ffffff'],
-      ['--surface-solid', isDarkTheme ? '#130f24' : '#ffffff'],
+      ['--text', tokens.text],
+      ['--text-muted', tokens.textMuted],
+      ['--surface-card', tokens.surfaceCard],
+      ['--surface-solid', tokens.surfaceSolid],
+      ['--chrome-bg', tokens.chromeBg],
+      ['--chrome-bg-expanded', tokens.chromeBgExpanded],
+      ['--chrome-border', tokens.chromeBorder],
     ];
     if (tokens.bg) {
       tokenEntries.push(['--bg', tokens.bg]);
@@ -1630,7 +1633,7 @@ export default function App() {
       {/* ═══════════════════════════════════════════════
            TOP TITLE BAR (Mac Traffic Lights + Mode Info Pill + Controls)
          ═══════════════════════════════════════════════ */}
-      <header className="titlebar-drag relative z-20 h-14 flex-shrink-0 flex items-center justify-between px-4 border-b border-[var(--border)] glass-1 transition-colors">
+      <header className="titlebar-drag relative z-20 h-14 flex-shrink-0 flex items-center justify-between px-4 border-b border-[var(--chrome-border)] glass-chrome transition-colors">
         {/* Left: Application Logo (High-visibility, large, glowing) */}
         <button
           type="button"
