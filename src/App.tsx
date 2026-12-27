@@ -1861,108 +1861,20 @@ export default function App() {
 
 
           <TabErrorBoundary key={activeTab} onReset={() => setActiveTab('TIMER')}>
-            {/* TAB 1: HOME (Full-width full-height layout keeping 3D orb unobstructed) */}
+            {/* TAB 1: HOME (Option B: Top Dynamic Island Controls + Dead-Center Orb Countdown Ring + Wide Bottom Dock) */}
             {(activeTab === 'HOME' || activeTab === 'TIMER') && (
-              <div className="relative z-10 w-full max-w-[1440px] min-h-full mx-auto -mt-2 -mb-3 flex flex-col justify-between">
-                {/* 1. Header: Greeting flush-left near sidebar, Mode Selector wide flush-right */}
-                <div className="w-full flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pt-1">
-                  <div className={`transition-[padding] duration-200 ease-in-out ${isSidebarExpanded ? 'pl-[164px]' : 'pl-0'}`}>
-                    <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--text)]">
-                      {currentGreeting.title}
-                    </h1>
-                    <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                      {currentGreeting.subtitle}
-                    </p>
-                  </div>
-
-                  {/* Mode Selector Tabs with Icons (Wide horizontal pill aligned right) */}
-                  <div className="p-1.5 rounded-2xl glass-pill flex items-center gap-1.5 shrink-0 self-start sm:self-auto">
-                    <button
-                      type="button"
-                      onClick={() => setDisplayedMode('FOCUS')}
-                      className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        displayedMode === 'FOCUS'
-                          ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60'
-                      }`}
-                    >
-                      <SolarIcon
-                        name="target"
-                        tone="current"
-                        variant={displayedMode === 'FOCUS' ? 'duotone' : 'linear'}
-                        size={16}
-                      />
-                      <span>Focus</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDisplayedMode('BREAK')}
-                      className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        displayedMode === 'BREAK'
-                          ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60'
-                      }`}
-                    >
-                      <SolarIcon
-                        name="tea-drink"
-                        tone="current"
-                        variant={displayedMode === 'BREAK' ? 'duotone' : 'linear'}
-                        size={16}
-                      />
-                      <span>Break</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setDisplayedMode('LUNCH')}
-                      className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
-                        displayedMode === 'LUNCH'
-                          ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
-                          : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60'
-                      }`}
-                    >
-                      <SolarIcon
-                        name="chopsticks-fork"
-                        tone="current"
-                        variant={displayedMode === 'LUNCH' ? 'duotone' : 'linear'}
-                        size={16}
-                      />
-                      <span>Lunch</span>
-                    </button>
-                  </div>
-                </div>
-
-                {/* 2. Center Countdown Timer: Centered cleanly over the 3D orb, unobstructed */}
-                <div className="relative flex-1 flex flex-col items-center justify-center min-h-[340px] py-3">
-                  {/* Welcome Back Saved Note (positioned as non-shifting overlay at top so timer ring never moves) */}
-                  {showWelcomeBackBanner && stats.lastCheckpointNote && (
-                    <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 w-full max-w-[680px] p-2.5 rounded-2xl glass-2 border border-[var(--border)] flex items-center justify-between shadow-sm">
-                      <div className="flex items-center space-x-2.5 min-w-0">
-                        <SolarIcon name="bookmark-one" tone="accent" variant="duotone" size={16} className="shrink-0" />
-                        <div className="min-w-0">
-                          <span className="text-[10px] font-bold text-[var(--accent)] uppercase tracking-wider">
-                            Last Saved Note:
-                          </span>
-                          <p className="text-xs font-semibold text-[var(--text)] truncate">"{stats.lastCheckpointNote}"</p>
-                        </div>
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => setShowWelcomeBackBanner(false)}
-                        className="p-1 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0"
-                      >
-                        <X size={14} weight="bold" />
-                      </button>
-                    </div>
-                  )}
+              <>
+                {/* 2. Dead-Center Countdown Ring: Shares exact viewport bounds with the 3D Energy Orb (fixed top-14 bottom-0 left-16 right-0) so it is ALWAYS mathematically centered inside the sphere */}
+                <div className="fixed top-14 bottom-0 left-16 right-0 pointer-events-none z-10 flex items-center justify-center">
                   <div className="relative inline-flex items-center justify-center">
-                    <svg width="220" height="220" viewBox="0 0 160 160" className="transform -rotate-90">
+                    <svg width="224" height="224" viewBox="0 0 160 160" className="transform -rotate-90">
                       {/* Background track */}
                       <circle
                         cx="80"
                         cy="80"
                         r={circleRadius}
                         fill="none"
-                        stroke={!isDark && !isReducedMotion ? 'rgba(255, 255, 255, 0.32)' : 'var(--track-bg)'}
+                        stroke={!isDark && !isReducedMotion ? 'rgba(255, 255, 255, 0.34)' : 'var(--track-bg)'}
                         strokeWidth="7"
                       />
                       {/* Draining progress ring */}
@@ -1981,8 +1893,8 @@ export default function App() {
                       />
                     </svg>
 
-                    {/* Timer numbers directly over orb — NO dark box */}
-                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none select-none">
+                    {/* Timer numbers directly centered inside orb — zero shift on button clicks */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center text-center select-none">
                       <div
                         className={`text-5xl font-black tabular-nums tracking-tight ${
                           !isDark && !isReducedMotion
@@ -2018,144 +1930,238 @@ export default function App() {
                       </div>
                     </div>
                   </div>
-
-                  {/* Timer Action Controls: Start/Pause/Resume + Reset */}
-                  <div className="flex items-center gap-2.5 flex-wrap justify-center mt-6">
-                    {/* Start / Resume */}
-                    {timers[displayedMode].status !== 'running' && (
-                      <button
-                        type="button"
-                        onClick={() => handleStartTimer(displayedMode)}
-                        className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/25 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
-                      >
-                        <SolarIcon name="ui-play" tone="current" variant="duotone" size={15} />
-                        <span>
-                          {timers[displayedMode].status === 'paused'
-                            ? 'Resume'
-                            : `Start ${displayedMode === 'FOCUS' ? 'focus' : displayedMode === 'BREAK' ? 'break' : 'lunch'}`}
-                        </span>
-                      </button>
-                    )}
-
-                    {/* Pause */}
-                    {timers[displayedMode].status === 'running' && (
-                      <button
-                        type="button"
-                        onClick={() => handlePauseTimer(displayedMode)}
-                        className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-lg shadow-purple-500/25 transition-all active:scale-95 flex items-center gap-2 cursor-pointer"
-                      >
-                        <SolarIcon name="ui-pause" tone="current" variant="duotone" size={15} />
-                        <span>Pause</span>
-                      </button>
-                    )}
-
-                    {/* Reset */}
-                    <button
-                      type="button"
-                      onClick={() => handleResetTimer(displayedMode)}
-                      className="px-4 py-2.5 rounded-xl text-xs font-bold glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer"
-                    >
-                      <SolarIcon name="ui-restart" tone="current" variant="linear" size={15} />
-                      <span>Reset</span>
-                    </button>
-
-                    {/* Break Claim (breaksCompleted already incremented on timer finish — no double-count!) */}
-                    {displayedMode === 'BREAK' && (
-                      <button
-                        type="button"
-                        disabled={!breakCompleted || breakClaimed}
-                        onClick={() => {
-                          if (!breakCompleted || breakClaimed) return;
-                          setBreakClaimed(true);
-                          setStats((prev) => ({ ...prev, ...touchActivityStreak(prev), points: prev.points + 50 }));
-                          showToastMessage('Claimed +50 pts for completing break!');
-                        }}
-                        className={`px-5 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 ${
-                          breakClaimed
-                            ? 'glass-pill text-[var(--success)] border border-[var(--success)]/40 cursor-not-allowed'
-                            : breakCompleted
-                            ? 'bg-[var(--success)] hover:opacity-90 text-white cursor-pointer animate-pulse'
-                            : 'glass-pill text-[var(--text-muted)] cursor-not-allowed opacity-60'
-                        }`}
-                      >
-                        <SolarIcon name="check-one" tone="current" variant="duotone" size={15} />
-                        <span>{breakClaimed ? 'Claimed' : breakCompleted ? 'Claim (+50 pts)' : 'Complete break'}</span>
-                      </button>
-                    )}
-
-                    {/* Save Note (Focus Only) */}
-                    {displayedMode === 'FOCUS' && timers.FOCUS.status === 'running' && (
-                      <button
-                        type="button"
-                        onClick={() => setIsCheckpointOpen(true)}
-                        className="px-4 py-2.5 rounded-xl text-xs font-bold glass-pill text-[var(--accent)] hover:bg-[var(--surface-2)] transition-all cursor-pointer flex items-center gap-1.5"
-                      >
-                        <SolarIcon name="bookmark-one" tone="current" variant="duotone" size={15} />
-                        <span>Save Note</span>
-                      </button>
-                    )}
-                  </div>
                 </div>
 
-                {/* 3. Wide Horizontal Bottom Stats Dock: Sits cleanly below the 3D orb */}
-                <div className={`w-full grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 pb-1 mt-auto transition-[padding] duration-200 ease-in-out ${isSidebarExpanded ? 'pl-[164px]' : 'pl-0'}`}>
-                  {/* Focus Time */}
-                  <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-3 shadow-sm">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <FilledIcon name="stopwatch" tone="indigo" size={20} className="shrink-0" />
-                      <span className="text-xs text-[var(--text-muted)] font-medium truncate">Focus time</span>
-                    </div>
-                    <span className="text-lg font-extrabold tabular-nums text-[var(--text)] shrink-0">
-                      {stats.activeMinutes}m
-                    </span>
-                  </div>
+                <div className="relative z-20 w-full max-w-[1440px] min-h-full mx-auto -mt-2 -mb-3 flex flex-col justify-between pointer-events-none">
+                  {/* 1. Top Row: Greeting (Left) | Dynamic Island Controls (Dead-Center Above Orb) | Mode Selector (Right) */}
+                  <div className="w-full space-y-2.5 pt-1 pointer-events-auto">
+                    <div className="w-full grid grid-cols-1 lg:grid-cols-[1fr_auto_1fr] items-center gap-3">
+                      {/* Left: Greeting near sidebar */}
+                      <div className={`justify-self-start transition-[padding] duration-200 ease-in-out ${isSidebarExpanded ? 'pl-[164px]' : 'pl-0'}`}>
+                        <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--text)]">
+                          {currentGreeting.title}
+                        </h1>
+                        <p className="text-xs text-[var(--text-muted)] mt-0.5">
+                          {currentGreeting.subtitle}
+                        </p>
+                      </div>
 
-                  {/* Breaks */}
-                  <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-3 shadow-sm">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <FilledIcon name="hourglass-full" tone="emerald" size={20} className="shrink-0" />
-                      <span className="text-xs text-[var(--text-muted)] font-medium truncate">Breaks done</span>
-                    </div>
-                    <span className="text-lg font-extrabold tabular-nums text-[var(--text)] shrink-0">
-                      {stats.breaksCompleted}
-                    </span>
-                  </div>
+                      {/* Center: Dynamic Island Action Controls (Start/Pause + Reset + Contextual Actions) */}
+                      <div className="justify-self-center inline-flex items-center gap-2 flex-wrap justify-center p-1.5 rounded-2xl glass-2 border border-[var(--border)] shadow-md">
+                        {/* Start / Resume */}
+                        {timers[displayedMode].status !== 'running' && (
+                          <button
+                            type="button"
+                            onClick={() => handleStartTimer(displayedMode)}
+                            className="px-5 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-md shadow-purple-500/20 transition-all active:scale-95 flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                          >
+                            <SolarIcon name="ui-play" tone="current" variant="duotone" size={15} />
+                            <span>
+                              {timers[displayedMode].status === 'paused'
+                                ? 'Resume'
+                                : `Start ${displayedMode === 'FOCUS' ? 'focus' : displayedMode === 'BREAK' ? 'break' : 'lunch'}`}
+                            </span>
+                          </button>
+                        )}
 
-                  {/* Water with +1 glass button */}
-                  <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-2 shadow-sm">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <FilledIcon name="water-level" tone="cyan" size={19} className="shrink-0" />
-                      <div className="flex flex-col leading-tight min-w-0">
-                        <span className="text-sm font-extrabold tabular-nums text-[var(--text)] truncate">
-                          {Math.floor(stats.waterIntakeMl / 250)}/{Math.round(stats.waterTargetMl / 250)}{' '}
-                          <span className="text-[11px] font-medium text-[var(--text-muted)]">glasses</span>
-                        </span>
-                        <span className="text-[10px] tabular-nums text-[var(--text-muted)]">
-                          {stats.waterIntakeMl}ml
-                        </span>
+                        {/* Pause */}
+                        {timers[displayedMode].status === 'running' && (
+                          <button
+                            type="button"
+                            onClick={() => handlePauseTimer(displayedMode)}
+                            className="px-5 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-md shadow-purple-500/20 transition-all active:scale-95 flex items-center gap-2 cursor-pointer whitespace-nowrap"
+                          >
+                            <SolarIcon name="ui-pause" tone="current" variant="duotone" size={15} />
+                            <span>Pause</span>
+                          </button>
+                        )}
+
+                        {/* Reset */}
+                        <button
+                          type="button"
+                          onClick={() => handleResetTimer(displayedMode)}
+                          className="px-4 py-2 rounded-xl text-xs font-bold glass-pill text-[var(--text)] hover:bg-[var(--surface-2)] transition-all active:scale-95 flex items-center gap-1.5 cursor-pointer whitespace-nowrap"
+                        >
+                          <SolarIcon name="ui-restart" tone="current" variant="linear" size={15} />
+                          <span>Reset</span>
+                        </button>
+
+                        {/* Break Claim (breaksCompleted already incremented on timer finish — no double-count!) */}
+                        {displayedMode === 'BREAK' && (
+                          <button
+                            type="button"
+                            disabled={!breakCompleted || breakClaimed}
+                            onClick={() => {
+                              if (!breakCompleted || breakClaimed) return;
+                              setBreakClaimed(true);
+                              setStats((prev) => ({ ...prev, ...touchActivityStreak(prev), points: prev.points + 50 }));
+                              showToastMessage('Claimed +50 pts for completing break!');
+                            }}
+                            className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                              breakClaimed
+                                ? 'glass-pill text-[var(--success)] border border-[var(--success)]/40 cursor-not-allowed'
+                                : breakCompleted
+                                ? 'bg-[var(--success)] hover:opacity-90 text-white cursor-pointer animate-pulse'
+                                : 'glass-pill text-[var(--text-muted)] cursor-not-allowed opacity-60'
+                            }`}
+                          >
+                            <SolarIcon name="check-one" tone="current" variant="duotone" size={15} />
+                            <span>{breakClaimed ? 'Claimed' : breakCompleted ? 'Claim (+50 pts)' : 'Complete break'}</span>
+                          </button>
+                        )}
+
+                        {/* Save Note (Focus Only) */}
+                        {displayedMode === 'FOCUS' && timers.FOCUS.status === 'running' && (
+                          <button
+                            type="button"
+                            onClick={() => setIsCheckpointOpen(true)}
+                            className="px-4 py-2 rounded-xl text-xs font-bold glass-pill text-[var(--accent)] hover:bg-[var(--surface-2)] transition-all cursor-pointer flex items-center gap-1.5 whitespace-nowrap"
+                          >
+                            <SolarIcon name="bookmark-one" tone="current" variant="duotone" size={15} />
+                            <span>Save Note</span>
+                          </button>
+                        )}
+                      </div>
+
+                      {/* Right: Mode Selector Tabs with Icons (Wide horizontal pill aligned right) */}
+                      <div className="justify-self-start lg:justify-self-end p-1.5 rounded-2xl glass-pill flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={() => setDisplayedMode('FOCUS')}
+                          className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                            displayedMode === 'FOCUS'
+                              ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
+                              : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60'
+                          }`}
+                        >
+                          <SolarIcon
+                            name="target"
+                            tone="current"
+                            variant={displayedMode === 'FOCUS' ? 'duotone' : 'linear'}
+                            size={16}
+                          />
+                          <span>Focus</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDisplayedMode('BREAK')}
+                          className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                            displayedMode === 'BREAK'
+                              ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
+                              : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60'
+                          }`}
+                        >
+                          <SolarIcon
+                            name="tea-drink"
+                            tone="current"
+                            variant={displayedMode === 'BREAK' ? 'duotone' : 'linear'}
+                            size={16}
+                          />
+                          <span>Break</span>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setDisplayedMode('LUNCH')}
+                          className={`flex items-center justify-center gap-2 px-4 sm:px-5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                            displayedMode === 'LUNCH'
+                              ? 'bg-[var(--accent)] text-[var(--accent-contrast)] shadow-sm'
+                              : 'text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface-2)]/60'
+                          }`}
+                        >
+                          <SolarIcon
+                            name="chopsticks-fork"
+                            tone="current"
+                            variant={displayedMode === 'LUNCH' ? 'duotone' : 'linear'}
+                            size={16}
+                          />
+                          <span>Lunch</span>
+                        </button>
                       </div>
                     </div>
-                    <button
-                      type="button"
-                      onClick={() => handleAddWater(250)}
-                      className="px-2.5 py-1.5 rounded-xl bg-[var(--accent)]/15 text-[var(--accent)] hover:bg-[var(--accent)]/25 text-[11px] font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
-                    >
-                      +1 glass
-                    </button>
+
+                    {/* Welcome Back Saved Note (subtle centered strip below header row, never shifts orb or countdown ring) */}
+                    {showWelcomeBackBanner && stats.lastCheckpointNote && (
+                      <div className="w-full max-w-[540px] mx-auto p-2.5 rounded-2xl glass-2 border border-[var(--border)] flex items-center justify-between shadow-sm">
+                        <div className="flex items-center space-x-2.5 min-w-0">
+                          <SolarIcon name="bookmark-one" tone="accent" variant="duotone" size={16} className="shrink-0" />
+                          <div className="min-w-0">
+                            <span className="text-[10px] font-bold text-[var(--accent)] uppercase tracking-wider">
+                              Last Saved Note:
+                            </span>
+                            <p className="text-xs font-semibold text-[var(--text)] truncate">"{stats.lastCheckpointNote}"</p>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => setShowWelcomeBackBanner(false)}
+                          className="p-1 text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer shrink-0"
+                        >
+                          <X size={14} weight="bold" />
+                        </button>
+                      </div>
+                    )}
                   </div>
 
-                  {/* Streak */}
-                  <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-3 shadow-sm">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <FilledIcon name="fire" tone="amber" size={20} className="shrink-0" />
-                      <span className="text-xs text-[var(--text-muted)] font-medium truncate">Day streak</span>
+                  {/* 3. Wide Horizontal Bottom Stats Dock: Sits cleanly below the 3D orb */}
+                  <div className={`w-full grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 pb-1 mt-auto pointer-events-auto transition-[padding] duration-200 ease-in-out ${isSidebarExpanded ? 'pl-[164px]' : 'pl-0'}`}>
+                    {/* Focus Time */}
+                    <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-3 shadow-sm">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <FilledIcon name="stopwatch" tone="indigo" size={20} className="shrink-0" />
+                        <span className="text-xs text-[var(--text-muted)] font-medium truncate">Focus time</span>
+                      </div>
+                      <span className="text-lg font-extrabold tabular-nums text-[var(--text)] shrink-0">
+                        {stats.activeMinutes}m
+                      </span>
                     </div>
-                    <span className="text-lg font-extrabold tabular-nums text-amber-600 dark:text-amber-400 shrink-0">
-                      {stats.streakDays}d
-                    </span>
+
+                    {/* Breaks */}
+                    <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-3 shadow-sm">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <FilledIcon name="hourglass-full" tone="emerald" size={20} className="shrink-0" />
+                        <span className="text-xs text-[var(--text-muted)] font-medium truncate">Breaks done</span>
+                      </div>
+                      <span className="text-lg font-extrabold tabular-nums text-[var(--text)] shrink-0">
+                        {stats.breaksCompleted}
+                      </span>
+                    </div>
+
+                    {/* Water with +1 glass button */}
+                    <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-2 shadow-sm">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <FilledIcon name="water-level" tone="cyan" size={19} className="shrink-0" />
+                        <div className="flex flex-col leading-tight min-w-0">
+                          <span className="text-sm font-extrabold tabular-nums text-[var(--text)] truncate">
+                            {Math.floor(stats.waterIntakeMl / 250)}/{Math.round(stats.waterTargetMl / 250)}{' '}
+                            <span className="text-[11px] font-medium text-[var(--text-muted)]">glasses</span>
+                          </span>
+                          <span className="text-[10px] tabular-nums text-[var(--text-muted)]">
+                            {stats.waterIntakeMl}ml
+                          </span>
+                        </div>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => handleAddWater(250)}
+                        className="px-2.5 py-1.5 rounded-xl bg-[var(--accent)]/15 text-[var(--accent)] hover:bg-[var(--accent)]/25 text-[11px] font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
+                      >
+                        +1 glass
+                      </button>
+                    </div>
+
+                    {/* Streak */}
+                    <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-3 shadow-sm">
+                      <div className="flex items-center gap-2.5 min-w-0">
+                        <FilledIcon name="fire" tone="amber" size={20} className="shrink-0" />
+                        <span className="text-xs text-[var(--text-muted)] font-medium truncate">Day streak</span>
+                      </div>
+                      <span className="text-lg font-extrabold tabular-nums text-amber-600 dark:text-amber-400 shrink-0">
+                        {stats.streakDays}d
+                      </span>
+                    </div>
                   </div>
                 </div>
-              </div>
+              </>
             )}
 
           {/* TAB 2: HYDRATION */}
