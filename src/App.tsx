@@ -1861,11 +1861,11 @@ export default function App() {
 
 
           <TabErrorBoundary key={activeTab} onReset={() => setActiveTab('TIMER')}>
-            {/* TAB 1: HOME (Centered max-w-[720px]) */}
+            {/* TAB 1: HOME (Full-height layout keeping 3D orb unobstructed with wide bottom stat dock) */}
             {(activeTab === 'HOME' || activeTab === 'TIMER') && (
-              <div className="relative z-10 w-full max-w-[720px] mx-auto py-3 px-2 sm:px-4 space-y-6">
+              <div className="relative z-10 w-full max-w-[1160px] min-h-full mx-auto px-1 sm:px-3 -mt-2 -mb-3 flex flex-col justify-between">
                 {/* 1. Header: Greeting by local time */}
-                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+                <div className="w-full max-w-[920px] mx-auto flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pt-1">
                   <div>
                     <h1 className="text-xl sm:text-2xl font-black tracking-tight text-[var(--text)]">
                       {currentGreeting.title}
@@ -1931,11 +1931,11 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 2. Center Countdown Timer: Over orb with draining progress ring, unobstructed */}
-                <div className="relative flex flex-col items-center justify-center min-h-[380px] sm:min-h-[420px] py-6">
+                {/* 2. Center Countdown Timer: Centered cleanly over the 3D orb, unobstructed */}
+                <div className="relative flex-1 flex flex-col items-center justify-center min-h-[340px] py-3">
                   {/* Welcome Back Saved Note (positioned as non-shifting overlay at top so timer ring never moves) */}
                   {showWelcomeBackBanner && stats.lastCheckpointNote && (
-                    <div className="absolute top-0 left-0 right-0 z-20 w-full p-2.5 rounded-2xl glass-2 border border-[var(--border)] flex items-center justify-between shadow-sm">
+                    <div className="absolute top-0 left-1/2 -translate-x-1/2 z-20 w-full max-w-[680px] p-2.5 rounded-2xl glass-2 border border-[var(--border)] flex items-center justify-between shadow-sm">
                       <div className="flex items-center space-x-2.5 min-w-0">
                         <SolarIcon name="bookmark-one" tone="accent" variant="duotone" size={16} className="shrink-0" />
                         <div className="min-w-0">
@@ -2097,53 +2097,62 @@ export default function App() {
                   </div>
                 </div>
 
-                {/* 3. Compact Stats Row: Positioned cleanly below the glowing orb */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 pb-6">
+                {/* 3. Wide Horizontal Bottom Stats Dock: Sits cleanly below the 3D orb */}
+                <div className="w-full grid grid-cols-2 lg:grid-cols-4 gap-3 pt-2 pb-1 mt-auto">
                   {/* Focus Time */}
-                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col items-center justify-center text-center shadow-md gap-1">
-                    <div className="flex items-center gap-1.5">
-                      <FilledIcon name="stopwatch" tone="indigo" size={20} />
-                      <span className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.activeMinutes}m</span>
+                  <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-3 shadow-sm">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <FilledIcon name="stopwatch" tone="indigo" size={20} className="shrink-0" />
+                      <span className="text-xs text-[var(--text-muted)] font-medium truncate">Focus time</span>
                     </div>
-                    <div className="text-[11px] text-[var(--text-muted)] font-medium">Focus time</div>
+                    <span className="text-lg font-extrabold tabular-nums text-[var(--text)] shrink-0">
+                      {stats.activeMinutes}m
+                    </span>
                   </div>
 
                   {/* Breaks */}
-                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col items-center justify-center text-center shadow-md gap-1">
-                    <div className="flex items-center gap-1.5">
-                      <FilledIcon name="hourglass-full" tone="emerald" size={20} />
-                      <span className="text-xl font-bold tabular-nums text-[var(--text)]">{stats.breaksCompleted}</span>
+                  <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-3 shadow-sm">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <FilledIcon name="hourglass-full" tone="emerald" size={20} className="shrink-0" />
+                      <span className="text-xs text-[var(--text-muted)] font-medium truncate">Breaks done</span>
                     </div>
-                    <div className="text-[11px] text-[var(--text-muted)] font-medium">Breaks done</div>
+                    <span className="text-lg font-extrabold tabular-nums text-[var(--text)] shrink-0">
+                      {stats.breaksCompleted}
+                    </span>
                   </div>
 
                   {/* Water with +1 glass button */}
-                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col justify-between items-center text-center shadow-md">
-                    <div className="text-sm font-bold tabular-nums text-[var(--text)] flex items-center justify-center gap-1.5">
-                      <FilledIcon name="water-level" tone="cyan" size={18} />
-                      <span>
-                        {Math.floor(stats.waterIntakeMl / 250)}/{Math.round(stats.waterTargetMl / 250)}{' '}
-                        <span className="text-[10px] text-[var(--text-muted)] font-normal">
-                          glasses ({stats.waterIntakeMl}ml)
+                  <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-2 shadow-sm">
+                    <div className="flex items-center gap-2 min-w-0">
+                      <FilledIcon name="water-level" tone="cyan" size={19} className="shrink-0" />
+                      <div className="flex flex-col leading-tight min-w-0">
+                        <span className="text-sm font-extrabold tabular-nums text-[var(--text)] truncate">
+                          {Math.floor(stats.waterIntakeMl / 250)}/{Math.round(stats.waterTargetMl / 250)}{' '}
+                          <span className="text-[11px] font-medium text-[var(--text-muted)]">glasses</span>
                         </span>
-                      </span>
+                        <span className="text-[10px] tabular-nums text-[var(--text-muted)]">
+                          {stats.waterIntakeMl}ml
+                        </span>
+                      </div>
                     </div>
                     <button
                       type="button"
                       onClick={() => handleAddWater(250)}
-                      className="mt-1.5 px-3 py-1 rounded-lg bg-[var(--accent)]/15 text-[var(--accent)] hover:bg-[var(--accent)]/25 text-[10px] font-bold transition-colors cursor-pointer"
+                      className="px-2.5 py-1.5 rounded-xl bg-[var(--accent)]/15 text-[var(--accent)] hover:bg-[var(--accent)]/25 text-[11px] font-bold transition-colors cursor-pointer shrink-0 whitespace-nowrap"
                     >
                       +1 glass
                     </button>
                   </div>
 
                   {/* Streak */}
-                  <div className="glass-2 p-3.5 rounded-2xl border border-[var(--border)] flex flex-col items-center justify-center text-center shadow-md gap-1">
-                    <div className="flex items-center gap-1.5 text-amber-600 dark:text-amber-400">
-                      <FilledIcon name="fire" tone="amber" size={20} />
-                      <span className="text-xl font-bold tabular-nums">{stats.streakDays}d</span>
+                  <div className="glass-2 px-4 py-2.5 rounded-2xl border border-[var(--border)] flex items-center justify-between gap-3 shadow-sm">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <FilledIcon name="fire" tone="amber" size={20} className="shrink-0" />
+                      <span className="text-xs text-[var(--text-muted)] font-medium truncate">Day streak</span>
                     </div>
-                    <div className="text-[11px] text-[var(--text-muted)] font-medium">Day streak</div>
+                    <span className="text-lg font-extrabold tabular-nums text-amber-600 dark:text-amber-400 shrink-0">
+                      {stats.streakDays}d
+                    </span>
                   </div>
                 </div>
               </div>
