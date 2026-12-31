@@ -281,6 +281,7 @@ export default function App() {
   const appRootRef = useRef<HTMLDivElement>(null);
   const [activeTabState, setActiveTabState] = useState<ActiveNavTab>('HOME');
   const [activeBreakActivity, setActiveBreakActivity] = useState<string | null>(null);
+  const [activeBreakCategory, setActiveBreakCategory] = useState<'main' | 'body' | 'mind'>('main');
 
   // Redirection resolver: redirects legacy routes to new Phase 2/3 structure
   const resolveTab = (tab: ActiveNavTab): ActiveNavTab => {
@@ -2235,190 +2236,281 @@ export default function App() {
                   );
                 })()
               ) : (
-                <div className="space-y-4">
+                <div className="space-y-5">
                   {/* Header */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-2 border-b border-[var(--border)]/40">
+                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-[var(--border)]/40">
                     <div className="flex items-center gap-3">
                       <IconBadge name="tea-drink" tone="amber" size="md" />
                       <div>
                         <h2 className="text-lg sm:text-xl font-black tracking-tight text-[var(--text)]">
-                          Breaks & Rest Activities
+                          Breaks &amp; Rest Activities
                         </h2>
                         <p className="text-xs text-[var(--text-muted)] mt-0.5">
-                          Quick, easy activities to rest your eyes, stretch your body, and clear your mind.
+                          Choose a category on the left to open quick eye, body, or mind resets.
                         </p>
                       </div>
                     </div>
                     <div className="flex items-center gap-2 shrink-0">
-                      <span className="text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl glass-2 border border-[var(--border)] text-[var(--accent)]">
-                        13 break activities
+                      <span className="text-[11px] font-mono font-bold px-3 py-1 rounded-xl glass-2 border border-[var(--border)] text-[var(--accent)]">
+                        3 categories · 13 activities
                       </span>
                     </div>
                   </div>
 
-                  {/* 3-Column Flanking Layout */}
-                  <div className="flex flex-col md:flex-row items-stretch md:items-start justify-between gap-4 lg:gap-6">
-                    {/* LEFT WING: Core Guided Hubs + Physical routines */}
-                    <div className="w-full md:w-[250px] lg:w-[300px] xl:w-[350px] shrink-0 space-y-4">
-                      {/* Section 1: Core Guided Hubs */}
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between px-1">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                            <SolarIcon name="ui-sparkles" tone="accent" variant="duotone" size={14} />
-                            <span>Main Break Tools</span>
-                          </span>
-                          <span className="text-[10px] text-[var(--text-muted)] font-mono">3 tools</span>
-                        </div>
-
-                        <div className="space-y-2">
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('MOOD')}
-                            className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-pink-500/60 hover:bg-pink-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
-                          >
-                            <IconBadge name="face-with-smiling-open-eyes" tone="pink" size="md" className="group-hover:scale-105" />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-1">
-                                <h3 className="text-xs font-bold text-[var(--text)]">Mood Check-in</h3>
-                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-pink-500/15 text-pink-700 dark:text-pink-400 shrink-0">
-                                  +30 pts
-                                </span>
-                              </div>
-                              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
-                                Pick how you feel right now to get a helpful break activity.
-                              </p>
-                            </div>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('BREATHING')}
-                            className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-cyan-500/60 hover:bg-cyan-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
-                          >
-                            <IconBadge name="whirlwind" tone="cyan" size="md" className="group-hover:scale-105" />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-1">
-                                <h3 className="text-xs font-bold text-[var(--text)]">Calm Breathing</h3>
-                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 shrink-0">
-                                  +30 pts
-                                </span>
-                              </div>
-                              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
-                                Breathe in 4s, hold 4s, breathe out 4s to relax fast.
-                              </p>
-                            </div>
-                          </button>
-
-                          <button
-                            type="button"
-                            onClick={() => setActiveTab('GAMES')}
-                            className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-amber-500/60 hover:bg-amber-500/5 transition-all cursor-pointer flex items-start gap-2.5 group"
-                          >
-                            <IconBadge name="soap-bubble" tone="violet" size="md" className="group-hover:scale-105" />
-                            <div className="flex-1 min-w-0">
-                              <div className="flex items-center justify-between gap-1">
-                                <h3 className="text-xs font-bold text-[var(--text)] flex items-center gap-1">
-                                  <span>Bubble Pop Game</span>
-                                  {!PLAN_LIMITS[userPlan].bubbleGame && (
-                                    <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-400">
-                                      PRO
-                                    </span>
-                                  )}
-                                </h3>
-                                <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0">
-                                  +30 pts
-                                </span>
-                              </div>
-                              <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
-                                Pop colorful bubbles to relax and earn +30 bonus points.
-                              </p>
-                            </div>
-                          </button>
-                        </div>
+                  {/* Clean Flanking Layout: Left 3 Category Tabs | Center Unobstructed 3D Orb | Right Active Category Activities */}
+                  <div className="flex flex-col md:flex-row items-stretch md:items-start justify-between gap-5 lg:gap-8">
+                    {/* LEFT WING: 3 Clean Click-to-Expand Category Tabs */}
+                    <div className="w-full md:w-[270px] lg:w-[305px] xl:w-[320px] 2xl:w-[360px] shrink-0 space-y-2.5">
+                      <div className="px-1 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        Categories
                       </div>
 
-                      {/* Section 2: Body & Eye Rest */}
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between px-1">
-                          <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                            <SolarIcon name="helpcenter" tone="accent" variant="duotone" size={14} />
-                            <span>Body & Eye Rest</span>
-                          </span>
-                          <span className="text-[10px] text-[var(--text-muted)] font-mono">4 activities</span>
-                        </div>
-
-                        <div className="space-y-2">
-                          {BREAK_ACTIVITIES.filter((a) =>
-                            ['desk-stretch', 'eye-rest', 'energizer', 'walk-timer'].includes(a.id)
-                          ).map((act) => {
-                            const visual = getActivityVisual(act.id);
-                            return (
-                              <button
-                                key={act.id}
-                                type="button"
-                                onClick={() => setActiveBreakActivity(act.id)}
-                                className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-2.5 group"
-                              >
-                                <IconBadge name={visual.name} tone={visual.tone} size="md" className="group-hover:scale-105" />
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center justify-between gap-1">
-                                    <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
-                                    <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
-                                      {claimedActivityIds.includes(act.id) ? 'Done' : '+30 pts'}
-                                    </span>
-                                  </div>
-                                  <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
-                                    {act.desc}
-                                  </p>
+                      {[
+                        {
+                          id: 'main' as const,
+                          title: 'Main Break Tools',
+                          subtitle: 'Mood Check-in, Breathing & Bubble Pop',
+                          count: '3 tools',
+                          icon: 'ui-sparkles' as const,
+                          tone: 'pink' as const,
+                        },
+                        {
+                          id: 'body' as const,
+                          title: 'Body & Eye Rest',
+                          subtitle: 'Eye Rest, Stretch, Energy Boost & Walk',
+                          count: '4 activities',
+                          icon: 'helpcenter' as const,
+                          tone: 'emerald' as const,
+                        },
+                        {
+                          id: 'mind' as const,
+                          title: 'Calm Your Mind',
+                          subtitle: 'Grounding, Slow Exhale, Notes & Tasks',
+                          count: '6 activities',
+                          icon: 'brain' as const,
+                          tone: 'indigo' as const,
+                        },
+                      ].map((cat) => {
+                        const isActive = activeBreakCategory === cat.id;
+                        return (
+                          <button
+                            key={cat.id}
+                            type="button"
+                            onClick={() => setActiveBreakCategory(cat.id)}
+                            aria-expanded={isActive}
+                            className={`relative w-full text-left p-3.5 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 group ${
+                              isActive
+                                ? 'glass-panel bg-[var(--accent)]/15 border-[var(--accent)]/45 shadow-md'
+                                : 'glass-2 border-[var(--border)] hover:border-[var(--accent)]/35 hover:bg-[var(--surface-2)]/50'
+                            }`}
+                          >
+                            {isActive && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-8 rounded-r-full bg-[var(--accent)]"
+                              />
+                            )}
+                            <div className="flex items-center gap-3 min-w-0">
+                              <IconBadge name={cat.icon} tone={cat.tone} size="sm" className="shrink-0 group-hover:scale-105" />
+                              <div className="min-w-0">
+                                <div className="flex items-center gap-2">
+                                  <h3
+                                    className={`text-xs font-extrabold truncate ${
+                                      isActive ? 'text-[var(--accent)]' : 'text-[var(--text)]'
+                                    }`}
+                                  >
+                                    {cat.title}
+                                  </h3>
                                 </div>
-                              </button>
-                            );
-                          })}
-                        </div>
-                      </div>
+                                <p className="text-[11px] text-[var(--text-muted)] truncate mt-0.5">
+                                  {cat.subtitle}
+                                </p>
+                                <span className="inline-block mt-1 text-[10px] font-mono font-semibold text-[var(--text-muted)] opacity-85">
+                                  {cat.count}
+                                </span>
+                              </div>
+                            </div>
+                            <SolarIcon
+                              name="ui-chevron-right"
+                              tone={isActive ? 'accent' : 'current'}
+                              variant="linear"
+                              size={16}
+                              className={`shrink-0 transition-transform ${
+                                isActive ? 'translate-x-0.5 opacity-100' : 'opacity-40 group-hover:opacity-85'
+                              }`}
+                            />
+                          </button>
+                        );
+                      })}
                     </div>
 
-                    {/* CENTER: Pure unobstructed space displaying 3D Energy Orb animation without text overlays */}
-                    <div className="hidden md:block flex-1 min-w-[180px] min-h-[340px] sm:min-h-[420px] pointer-events-none" />
+                    {/* CENTER: Pure unobstructed space displaying 3D Energy Orb animation */}
+                    <div className="hidden md:block flex-1 min-w-[200px] min-h-[380px] sm:min-h-[440px] pointer-events-none" />
 
-                    {/* RIGHT WING: Calm Your Mind */}
-                    <div className="w-full md:w-[250px] lg:w-[300px] xl:w-[350px] shrink-0 space-y-2">
-                      <div className="flex items-center justify-between px-1">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
-                          <SolarIcon name="brain" tone="accent" variant="duotone" size={14} />
-                          <span>Calm Your Mind</span>
-                        </span>
-                        <span className="text-[10px] text-[var(--text-muted)] font-mono">6 activities</span>
-                      </div>
+                    {/* RIGHT WING: Expanded Activities for the Selected Category ONLY */}
+                    <div
+                      key={activeBreakCategory}
+                      className="w-full md:w-[285px] lg:w-[305px] xl:w-[325px] 2xl:w-[380px] shrink-0 space-y-2.5 animate-in fade-in"
+                    >
+                      {activeBreakCategory === 'main' && (
+                        <>
+                          <div className="flex items-center justify-between px-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                              <SolarIcon name="ui-sparkles" tone="accent" variant="duotone" size={14} />
+                              <span>Main Break Tools</span>
+                            </span>
+                            <span className="text-[10px] text-[var(--text-muted)] font-mono">3 tools</span>
+                          </div>
 
-                      <div className="space-y-2">
-                        {BREAK_ACTIVITIES.filter((a) =>
-                          ['grounding', 'long-exhale', 'brain-dump', 'gratitude-note', 'task-triage', 'kudos-note'].includes(a.id)
-                        ).map((act) => {
-                          const visual = getActivityVisual(act.id);
-                          return (
+                          <div className="space-y-2.5">
                             <button
-                              key={act.id}
                               type="button"
-                              onClick={() => setActiveBreakActivity(act.id)}
-                              className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-2.5 group"
+                              onClick={() => setActiveTab('MOOD')}
+                              className="w-full text-left p-3.5 rounded-2xl glass-2 border border-[var(--border)] hover:border-pink-500/60 hover:bg-pink-500/5 transition-all cursor-pointer flex items-start gap-3 group"
                             >
-                              <IconBadge name={visual.name} tone={visual.tone} size="md" className="group-hover:scale-105" />
+                              <IconBadge name="face-with-smiling-open-eyes" tone="pink" size="md" className="group-hover:scale-105" />
                               <div className="flex-1 min-w-0">
                                 <div className="flex items-center justify-between gap-1">
-                                  <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
-                                  <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
-                                    {claimedActivityIds.includes(act.id) ? 'Done' : '+30 pts'}
+                                  <h3 className="text-xs font-bold text-[var(--text)]">Mood Check-in</h3>
+                                  <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-pink-500/15 text-pink-700 dark:text-pink-400 shrink-0">
+                                    +30 pts
                                   </span>
                                 </div>
-                                <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
-                                  {act.desc}
+                                <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">
+                                  Pick how you feel right now to get a helpful break activity.
                                 </p>
                               </div>
                             </button>
-                          );
-                        })}
-                      </div>
+
+                            <button
+                              type="button"
+                              onClick={() => setActiveTab('BREATHING')}
+                              className="w-full text-left p-3.5 rounded-2xl glass-2 border border-[var(--border)] hover:border-cyan-500/60 hover:bg-cyan-500/5 transition-all cursor-pointer flex items-start gap-3 group"
+                            >
+                              <IconBadge name="whirlwind" tone="cyan" size="md" className="group-hover:scale-105" />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-1">
+                                  <h3 className="text-xs font-bold text-[var(--text)]">Calm Breathing</h3>
+                                  <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-cyan-500/15 text-cyan-700 dark:text-cyan-400 shrink-0">
+                                    +30 pts
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">
+                                  Breathe in 4s, hold 4s, breathe out 4s to relax fast.
+                                </p>
+                              </div>
+                            </button>
+
+                            <button
+                              type="button"
+                              onClick={() => setActiveTab('GAMES')}
+                              className="w-full text-left p-3.5 rounded-2xl glass-2 border border-[var(--border)] hover:border-amber-500/60 hover:bg-amber-500/5 transition-all cursor-pointer flex items-start gap-3 group"
+                            >
+                              <IconBadge name="soap-bubble" tone="violet" size="md" className="group-hover:scale-105" />
+                              <div className="flex-1 min-w-0">
+                                <div className="flex items-center justify-between gap-1">
+                                  <h3 className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
+                                    <span>Bubble Pop Game</span>
+                                    {!PLAN_LIMITS[userPlan].bubbleGame && (
+                                      <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-700 dark:text-amber-400">
+                                        PRO
+                                      </span>
+                                    )}
+                                  </h3>
+                                  <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-amber-500/15 text-amber-700 dark:text-amber-400 shrink-0">
+                                    +30 pts
+                                  </span>
+                                </div>
+                                <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug">
+                                  Pop colorful bubbles to relax and earn +30 bonus points.
+                                </p>
+                              </div>
+                            </button>
+                          </div>
+                        </>
+                      )}
+
+                      {activeBreakCategory === 'body' && (
+                        <>
+                          <div className="flex items-center justify-between px-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                              <SolarIcon name="helpcenter" tone="accent" variant="duotone" size={14} />
+                              <span>Body &amp; Eye Rest</span>
+                            </span>
+                            <span className="text-[10px] text-[var(--text-muted)] font-mono">4 activities</span>
+                          </div>
+
+                          <div className="space-y-2.5">
+                            {BREAK_ACTIVITIES.filter((a) =>
+                              ['desk-stretch', 'eye-rest', 'energizer', 'walk-timer'].includes(a.id)
+                            ).map((act) => {
+                              const visual = getActivityVisual(act.id);
+                              return (
+                                <button
+                                  key={act.id}
+                                  type="button"
+                                  onClick={() => setActiveBreakActivity(act.id)}
+                                  className="w-full text-left p-3.5 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-3 group"
+                                >
+                                  <IconBadge name={visual.name} tone={visual.tone} size="md" className="group-hover:scale-105" />
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between gap-1">
+                                      <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
+                                      <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
+                                        {claimedActivityIds.includes(act.id) ? 'Done' : '+30 pts'}
+                                      </span>
+                                    </div>
+                                    <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
+                                      {act.desc}
+                                    </p>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </>
+                      )}
+
+                      {activeBreakCategory === 'mind' && (
+                        <>
+                          <div className="flex items-center justify-between px-1">
+                            <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)] flex items-center gap-1.5">
+                              <SolarIcon name="brain" tone="accent" variant="duotone" size={14} />
+                              <span>Calm Your Mind</span>
+                            </span>
+                            <span className="text-[10px] text-[var(--text-muted)] font-mono">6 activities</span>
+                          </div>
+
+                          <div className="space-y-2">
+                            {BREAK_ACTIVITIES.filter((a) =>
+                              ['grounding', 'long-exhale', 'brain-dump', 'gratitude-note', 'task-triage', 'kudos-note'].includes(a.id)
+                            ).map((act) => {
+                              const visual = getActivityVisual(act.id);
+                              return (
+                                <button
+                                  key={act.id}
+                                  type="button"
+                                  onClick={() => setActiveBreakActivity(act.id)}
+                                  className="w-full text-left p-3 rounded-2xl glass-2 border border-[var(--border)] hover:border-[var(--accent)]/60 hover:bg-[var(--surface-2)]/40 transition-all cursor-pointer flex items-start gap-3 group"
+                                >
+                                  <IconBadge name={visual.name} tone={visual.tone} size="md" className="group-hover:scale-105" />
+                                  <div className="flex-1 min-w-0">
+                                    <div className="flex items-center justify-between gap-1">
+                                      <h4 className="text-xs font-bold text-[var(--text)] truncate">{act.title}</h4>
+                                      <span className="text-[9px] font-bold font-mono px-1.5 py-0.5 rounded-md bg-[var(--accent)]/15 text-[var(--accent)] shrink-0">
+                                        {claimedActivityIds.includes(act.id) ? 'Done' : '+30 pts'}
+                                      </span>
+                                    </div>
+                                    <p className="text-[11px] text-[var(--text-muted)] mt-0.5 leading-snug line-clamp-2">
+                                      {act.desc}
+                                    </p>
+                                  </div>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </>
+                      )}
                     </div>
                   </div>
                 </div>
