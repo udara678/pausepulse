@@ -713,7 +713,7 @@
           <div class="absolute -top-4 left-1/2 transform -translate-x-1/2">
             <span id="pro-badge" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-bold text-white shadow-lg"
                   style="background: #7c6ef6;">
-              Best Value · Save 35%
+              Most Popular
             </span>
           </div>
 
@@ -723,10 +723,12 @@
               <span id="pro-price-main" class="text-5xl font-black text-white">$3.25</span>
               <span id="pro-price-unit" class="text-slate-400 text-sm mb-2">/month</span>
             </div>
-            <div id="pro-price-sub" class="flex flex-wrap items-center gap-2 min-h-[22px]">
-              <span class="line-through text-slate-500 text-sm">$4.99/mo</span>
-              <span class="text-xs font-semibold text-slate-300">Billed yearly at $39/yr</span>
-              <span class="text-xs font-bold px-2 py-0.5 rounded-full border" style="background: rgba(124,110,246,0.18); color: #c4b5fd; border-color: rgba(124,110,246,0.38);">Save 35%</span>
+            <div id="pro-price-sub" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400 min-h-[22px]">
+              <span class="line-through text-slate-500">$4.99</span>
+              <span>·</span>
+              <span class="text-slate-300 font-medium">Billed $39 annually</span>
+              <span>·</span>
+              <span style="color: #c4b5fd;" class="font-semibold">Save $20.88/yr</span>
             </div>
           </div>
 
@@ -757,10 +759,12 @@
               <span id="team-price-main" class="text-5xl font-black text-white">$2.50</span>
               <span id="team-price-unit" class="text-slate-400 text-sm mb-2">/seat/mo</span>
             </div>
-            <div id="team-price-sub" class="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-300 min-h-[22px]">
-              <span class="line-through text-slate-500 font-normal">$3/mo</span>
-              <span class="text-slate-300 font-normal">Billed yearly at $30/seat/yr</span>
-              <span style="color: #c4b5fd;">· Save 17%</span>
+            <div id="team-price-sub" class="flex flex-wrap items-center gap-1.5 text-xs text-slate-400 min-h-[22px]">
+              <span class="line-through text-slate-500">$3</span>
+              <span>·</span>
+              <span class="text-slate-300 font-medium">Billed $30/seat annually</span>
+              <span>·</span>
+              <span style="color: #c4b5fd;" class="font-semibold">Save 17%</span>
             </div>
           </div>
 
@@ -1240,17 +1244,17 @@
 
       if (proPriceMain && proPriceUnit && proPriceSub && proCtaBtn && proBadge) {
         if (isYearly) {
-          proBadge.textContent = 'Best Value · Save 35%';
+          proBadge.textContent = 'Most Popular';
           proPriceMain.textContent = '$3.25';
           proPriceUnit.textContent = '/month';
-          proPriceSub.innerHTML = '<span class="line-through text-slate-500 text-sm">$4.99/mo</span><span class="text-xs font-semibold text-slate-300">Billed yearly at $39/yr</span><span class="text-xs font-bold px-2 py-0.5 rounded-full border" style="background: rgba(124,110,246,0.18); color: #c4b5fd; border-color: rgba(124,110,246,0.38);">Save 35%</span>';
+          proPriceSub.innerHTML = '<span class="line-through text-slate-500">$4.99</span><span>·</span><span class="text-slate-300 font-medium">Billed $39 annually</span><span>·</span><span style="color:#c4b5fd;" class="font-semibold">Save $20.88/yr</span>';
           proCtaBtn.textContent = 'Get Pro Yearly — $39/yr';
           proCtaBtn.setAttribute('data-paddle-plan', 'pro_yearly');
         } else {
-          proBadge.textContent = 'Flexible Monthly';
+          proBadge.textContent = 'Most Popular';
           proPriceMain.textContent = '$4.99';
           proPriceUnit.textContent = '/month';
-          proPriceSub.innerHTML = '<span class="text-slate-400 text-xs">Billed monthly · Switch to yearly anytime</span>';
+          proPriceSub.innerHTML = '<span class="text-slate-400">Billed monthly · Switch to annual anytime</span>';
           proCtaBtn.textContent = 'Get Pro Monthly — $4.99/mo';
           proCtaBtn.setAttribute('data-paddle-plan', 'pro_monthly');
         }
@@ -1261,8 +1265,8 @@
         teamPriceMain.textContent = isYearly ? '$2.50' : '$3';
         teamPriceUnit.textContent = '/seat/mo';
         teamPriceSub.innerHTML = isYearly
-          ? '<span class="line-through text-slate-500 font-normal">$3/mo</span><span class="text-slate-300 font-normal">Billed yearly at $30/seat/yr</span><span style="color:#c4b5fd;">· Save 17%</span>'
-          : '<span class="text-slate-400 font-normal">Billed monthly · Cancel anytime · Min 5 seats</span>';
+          ? '<span class="line-through text-slate-500">$3</span><span>·</span><span class="text-slate-300 font-medium">Billed $30/seat annually</span><span>·</span><span style="color:#c4b5fd;" class="font-semibold">Save 17%</span>'
+          : '<span class="text-slate-400">Billed monthly · Cancel anytime · Min 5 seats</span>';
         teamSeatsCount.textContent = String(teamSeats);
         teamTotalLabel.textContent = isYearly ? `$${total.toLocaleString()} / year` : `$${total.toLocaleString()} / month`;
         teamCtaBtn.textContent = isYearly

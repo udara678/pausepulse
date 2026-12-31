@@ -246,7 +246,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
           >
             {isYearly && (
               <div className="absolute -top-2.5 right-4 bg-[var(--accent)] text-[var(--accent-contrast)] text-[10px] font-extrabold px-2.5 py-0.5 rounded-full uppercase tracking-wider shadow-xs">
-                Best Value · Save 35%
+                Most Popular
               </div>
             )}
 
@@ -268,7 +268,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                   )}
                 </div>
                 <div className="text-[11px] text-[var(--text-muted)] mt-1">
-                  {isYearly ? 'Billed yearly at $39/yr' : 'Billed monthly · Cancel anytime'}
+                  {isYearly ? 'Billed $39 annually · Save $20.88/yr' : 'Billed monthly · Cancel anytime'}
                 </div>
               </div>
 
@@ -348,7 +348,7 @@ export const UpgradeModal: React.FC<UpgradeModalProps> = ({
                   )}
                 </div>
                 <div className="text-[11px] text-[var(--text-muted)] mt-1">
-                  {isYearly ? 'Billed yearly at $30/seat/yr · Save 17%' : 'Billed monthly · Cancel anytime'}
+                  {isYearly ? 'Billed $30/seat annually · Save 17%' : 'Billed monthly · Cancel anytime'}
                 </div>
               </div>
 
