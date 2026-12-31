@@ -9,6 +9,8 @@ export interface DetailedAnalyticsProps {
   stats?: UserStats;
 }
 
+type StatsTopicId = 'overview' | 'focus' | 'mood' | 'habits';
+
 function formatTimeRange(startHour: number, endHour: number): string {
   try {
     const d1 = new Date();
@@ -109,7 +111,7 @@ const StackedBarChart: React.FC<{
     let start: number | null = null;
     const step = (ts: number) => {
       if (!start) start = ts;
-      const p = Math.min((ts - start) / 800, 1);
+      const p = Math.min((ts - start) / 700, 1);
       setAnimPct(1 - Math.pow(1 - p, 3));
       if (p < 1) raf = requestAnimationFrame(step);
     };
@@ -117,12 +119,12 @@ const StackedBarChart: React.FC<{
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const maxTotal = Math.max(...data.map(d => d.focusMins + d.breakMins), 1);
+  const maxTotal = Math.max(...data.map((d) => d.focusMins + d.breakMins), 1);
   return (
-    <div style={{ display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: '6px', height: '120px', paddingTop: '8px' }}>
-      {data.map(d => {
+    <div className="flex items-end justify-between gap-3 h-[196px] pt-3">
+      {data.map((d) => {
         const total = d.focusMins + d.breakMins;
-        const totalH = total > 0 ? Math.max(6, (total / maxTotal) * 96) * animPct : 3;
+        const totalH = total > 0 ? Math.max(10, (total / maxTotal) * 156) * animPct : 4;
         const focusH = total > 0 ? (d.focusMins / total) * totalH : 0;
         const breakH = total > 0 ? (d.breakMins / total) * totalH : 0;
         const isSel = selectedDateKey === d.dateKey;
@@ -131,48 +133,60 @@ const StackedBarChart: React.FC<{
             key={d.dateKey}
             type="button"
             onClick={() => onSelect(d)}
-            style={{
-              flex: 1, display: 'flex', flexDirection: 'column', alignItems: 'center',
-              gap: '4px', cursor: 'pointer', background: 'none', border: 'none', padding: 0
-            }}
+            className="flex-1 flex flex-col items-center gap-2 cursor-pointer bg-transparent border-0 p-0 group"
           >
-            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'stretch', height: '100px', justifyContent: 'flex-end', gap: '1px' }}>
+            <span
+              className={`text-[10px] font-mono font-bold transition-colors ${
+                isSel ? 'text-[var(--accent)]' : 'text-[var(--text-muted)] opacity-75 group-hover:opacity-100'
+              }`}
+            >
+              {d.focusMins > 0 ? `${d.focusMins}m` : '—'}
+            </span>
+            <div className="w-full max-w-[54px] flex flex-col items-stretch h-[156px] justify-end gap-0.5">
               {total === 0 ? (
-                <div style={{
-                  height: '3px',
-                  background: isSel
-                    ? (isDark ? 'rgba(129,140,248,0.5)' : 'rgba(79,70,229,0.35)')
-                    : (isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)'),
-                  borderRadius: '4px',
-                }} />
+                <div
+                  className="h-1.5 rounded-full transition-colors"
+                  style={{
+                    background: isSel
+                      ? isDark
+                        ? 'rgba(129,140,248,0.55)'
+                        : 'rgba(79,70,229,0.40)'
+                      : isDark
+                      ? 'rgba(255,255,255,0.12)'
+                      : 'rgba(15,23,42,0.12)',
+                  }}
+                />
               ) : (
                 <>
                   {breakH > 0 && (
-                    <div style={{
-                      height: `${breakH}px`,
-                      background: isSel ? 'linear-gradient(to top, #22d3ee, #67e8f9)' : 'rgba(34,211,238,0.35)',
-                      borderRadius: '4px 4px 0 0',
-                      transition: 'background 0.2s'
-                    }} />
+                    <div
+                      style={{
+                        height: `${breakH}px`,
+                        background: isSel ? 'linear-gradient(to top, #06b6d4, #67e8f9)' : 'rgba(34,211,238,0.45)',
+                        borderRadius: '6px 6px 0 0',
+                        transition: 'background 0.2s',
+                      }}
+                    />
                   )}
                   {focusH > 0 && (
-                    <div style={{
-                      height: `${focusH}px`,
-                      background: isSel ? 'linear-gradient(to top, #6366f1, #818cf8)' : 'rgba(99,102,241,0.45)',
-                      borderRadius: breakH > 0 ? '0' : '4px 4px 0 0',
-                      boxShadow: isSel ? '0 0 8px rgba(99,102,241,0.5)' : 'none',
-                      transition: 'background 0.2s, box-shadow 0.2s'
-                    }} />
+                    <div
+                      style={{
+                        height: `${focusH}px`,
+                        background: isSel ? 'linear-gradient(to top, #6366f1, #818cf8)' : 'rgba(99,102,241,0.50)',
+                        borderRadius: breakH > 0 ? '0 0 4px 4px' : '6px 6px 4px 4px',
+                        boxShadow: isSel ? '0 0 12px rgba(99,102,241,0.45)' : 'none',
+                        transition: 'background 0.2s, box-shadow 0.2s',
+                      }}
+                    />
                   )}
                 </>
               )}
             </div>
-            <span style={{
-              fontSize: '9px',
-              fontWeight: d.isToday || isSel ? '800' : '700',
-              color: isSel ? (isDark ? '#818cf8' : '#4f46e5') : (isDark ? '#94a3b8' : '#475569'),
-              transition: 'color 0.2s'
-            }}>
+            <span
+              className={`text-[11px] font-bold transition-colors ${
+                isSel ? 'text-[var(--accent)]' : 'text-[var(--text-muted)] group-hover:text-[var(--text)]'
+              }`}
+            >
               {d.day}
             </span>
           </button>
@@ -190,7 +204,7 @@ const MoodChart: React.FC<{ data: DailyRecord[]; isDark: boolean }> = ({ data, i
     let start: number | null = null;
     const step = (ts: number) => {
       if (!start) start = ts;
-      const p = Math.min((ts - start) / 800, 1);
+      const p = Math.min((ts - start) / 700, 1);
       setAnimPct(1 - Math.pow(1 - p, 3));
       if (p < 1) raf = requestAnimationFrame(step);
     };
@@ -198,8 +212,9 @@ const MoodChart: React.FC<{ data: DailyRecord[]; isDark: boolean }> = ({ data, i
     return () => cancelAnimationFrame(raf);
   }, []);
 
-  const W = 340, H = 72;
-  const pad = { l: 10, r: 10, t: 8, b: 16 };
+  const W = 620;
+  const H = 148;
+  const pad = { l: 24, r: 24, t: 18, b: 26 };
   const moodColors = ['', '#f43f5e', '#f59e0b', '#22d3ee', '#10b981', '#a78bfa'];
   const toX = (i: number) => pad.l + (i / Math.max(1, data.length - 1)) * (W - pad.l - pad.r);
   const toY = (v: number) => pad.t + (1 - (v - 1) / 4) * (H - pad.t - pad.b);
@@ -221,49 +236,58 @@ const MoodChart: React.FC<{ data: DailyRecord[]; isDark: boolean }> = ({ data, i
       : '';
 
   return (
-    <svg width="100%" viewBox={`0 0 ${W} ${H}`} style={{ overflow: 'visible' }}>
+    <svg width="100%" viewBox={`0 0 ${W} ${H}`} className="overflow-visible">
       <defs>
-        <linearGradient id="moodGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.3" />
+        <linearGradient id="moodGradWide" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#a78bfa" stopOpacity="0.32" />
           <stop offset="100%" stopColor="#a78bfa" stopOpacity="0.02" />
         </linearGradient>
       </defs>
-      {/* Subtle neutral baseline */}
-      <line
-        x1={pad.l}
-        y1={toY(3)}
-        x2={W - pad.r}
-        y2={toY(3)}
-        stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.08)'}
-        strokeDasharray="3 3"
-      />
-      {areaD && <path d={areaD} fill="url(#moodGrad)" />}
+      {[1, 3, 5].map((level) => (
+        <line
+          key={level}
+          x1={pad.l}
+          y1={toY(level)}
+          x2={W - pad.r}
+          y2={toY(level)}
+          stroke={isDark ? 'rgba(255,255,255,0.08)' : 'rgba(15,23,42,0.09)'}
+          strokeDasharray={level === 3 ? '4 4' : '2 4'}
+        />
+      ))}
+      {areaD && <path d={areaD} fill="url(#moodGradWide)" />}
       {loggedPoints.length >= 2 && (
-        <path d={pathD} fill="none" stroke="#a78bfa" strokeWidth="2" strokeLinecap="round" />
+        <path d={pathD} fill="none" stroke="#a78bfa" strokeWidth="2.5" strokeLinecap="round" />
       )}
       {data.map((d, i) => {
         const x = toX(i);
-        const logged = loggedPoints.find(p => p.i === i);
+        const logged = loggedPoints.find((p) => p.i === i);
         return (
           <g key={d.dateKey}>
             {logged ? (
               <circle
                 cx={logged.x}
                 cy={logged.y}
-                r="4"
+                r="5.5"
                 fill={moodColors[Math.round(logged.mood)] || '#a78bfa'}
-                stroke={isDark ? 'rgba(0,0,0,0.5)' : 'rgba(255,255,255,0.8)'}
-                strokeWidth="1.2"
+                stroke={isDark ? 'rgba(0,0,0,0.55)' : 'rgba(255,255,255,0.9)'}
+                strokeWidth="1.6"
               />
             ) : (
               <circle
                 cx={x}
                 cy={toY(3)}
-                r="2.5"
-                fill={isDark ? 'rgba(148,163,184,0.25)' : 'rgba(71,85,105,0.2)'}
+                r="3.2"
+                fill={isDark ? 'rgba(148,163,184,0.28)' : 'rgba(71,85,105,0.22)'}
               />
             )}
-            <text x={x} y={H - 3} textAnchor="middle" fontSize="8" fill={isDark ? '#94a3b8' : '#475569'} fontWeight="700">
+            <text
+              x={x}
+              y={H - 5}
+              textAnchor="middle"
+              fontSize="11"
+              fill={isDark ? '#94a3b8' : '#52627a'}
+              fontWeight="700"
+            >
               {d.day}
             </text>
           </g>
@@ -277,12 +301,10 @@ const MoodChart: React.FC<{ data: DailyRecord[]; isDark: boolean }> = ({ data, i
 const MostHelpfulActivities: React.FC<{
   logs: ActivityLogItem[];
   isDark: boolean;
-  cardStyle: React.CSSProperties;
-  sectionLabelStyle: React.CSSProperties;
-}> = ({ logs, isDark, cardStyle, sectionLabelStyle }) => {
+}> = ({ logs, isDark }) => {
   const activities = useMemo(() => {
     const counts: Record<string, number> = {};
-    logs.forEach(l => {
+    logs.forEach((l) => {
       if (l.activityTitle) {
         counts[l.activityTitle] = (counts[l.activityTitle] || 0) + 1;
       }
@@ -293,48 +315,60 @@ const MostHelpfulActivities: React.FC<{
       .slice(0, 5);
   }, [logs]);
 
-  const maxCount = Math.max(...activities.map(a => a.count), 1);
+  const maxCount = Math.max(...activities.map((a) => a.count), 1);
   const actColors = isDark
     ? ['#818cf8', '#22d3ee', '#34d399', '#fbbf24', '#c084fc']
     : ['#4f46e5', '#0e7490', '#047857', '#b45309', '#7c3aed'];
-  const mutedText = isDark ? '#94a3b8' : '#475569';
 
   return (
-    <div style={{ ...cardStyle, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', height: '100%' }}>
+    <div className="p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] flex flex-col justify-between h-full gap-4">
       <div>
-        <div style={{ marginBottom: '10px' }}>
-          <div style={sectionLabelStyle}>Break Activities</div>
-          <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a', display: 'flex', alignItems: 'center', gap: '6px' }}>
-            <FilledIcon name="gold-medal" tone="amber" size={16} /> Top Break Activities
+        <div className="flex items-center justify-between gap-2 mb-4">
+          <div>
+            <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
+              Break Activities
+            </div>
+            <h4 className="text-sm font-extrabold text-[var(--text)] mt-0.5 flex items-center gap-1.5">
+              <FilledIcon name="gold-medal" tone="amber" size={16} />
+              <span>Top Break Activities</span>
+            </h4>
           </div>
+          <span className="text-[11px] font-mono font-bold text-[var(--text-muted)]">
+            {logs.length} {logs.length === 1 ? 'done' : 'done'}
+          </span>
         </div>
+
         {activities.length === 0 ? (
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', padding: '20px 0', textAlign: 'center', gap: '8px' }}>
+          <div className="flex flex-col items-center justify-center py-8 text-center gap-2.5">
             <IconBadge name="tea-drink" tone="amber" size="md" />
             <div>
-              <div style={{ fontSize: '11px', fontWeight: 700, color: isDark ? '#cbd5e1' : '#334155' }}>No activities completed yet</div>
-              <div style={{ fontSize: '10px', color: mutedText, marginTop: '2px', maxWidth: '220px' }}>
-                Finish break activities in Breaks or Mood Coach to see your favorites here.
+              <div className="text-xs font-bold text-[var(--text)]">No activities completed yet</div>
+              <div className="text-[11px] text-[var(--text-muted)] mt-1 max-w-[240px]">
+                Finish break activities in Breaks or Mood Check-in to see your favorites here.
               </div>
             </div>
           </div>
         ) : (
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
+          <div className="space-y-3">
             {activities.map((act, i) => {
               const pct = Math.round((act.count / maxCount) * 100);
+              const barColor = actColors[i % actColors.length];
               return (
                 <div key={act.title}>
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '3px' }}>
-                    <span style={{ fontSize: '10px', fontWeight: 700, color: isDark ? '#e2e8f0' : '#1e293b' }}>{act.title}</span>
-                    <span style={{ fontSize: '9px', fontWeight: 800, color: actColors[i % actColors.length], fontFamily: 'monospace' }}>{act.count}×</span>
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-xs font-bold text-[var(--text)] truncate pr-2">{act.title}</span>
+                    <span className="text-[11px] font-mono font-extrabold" style={{ color: barColor }}>
+                      {act.count}×
+                    </span>
                   </div>
-                  <div style={{ height: '5px', borderRadius: '99px', background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)', overflow: 'hidden' }}>
-                    <div style={{
-                      height: '100%', width: `${pct}%`, borderRadius: '99px',
-                      background: `linear-gradient(to right, ${actColors[i % actColors.length]}, ${actColors[i % actColors.length]}aa)`,
-                      boxShadow: `0 0 6px ${actColors[i % actColors.length]}40`,
-                      transition: 'width 0.8s cubic-bezier(0.23, 1, 0.32, 1)'
-                    }} />
+                  <div className="h-2 rounded-full bg-[var(--track-bg)] overflow-hidden">
+                    <div
+                      className="h-full rounded-full transition-all duration-700"
+                      style={{
+                        width: `${pct}%`,
+                        background: `linear-gradient(to right, ${barColor}, ${barColor}aa)`,
+                      }}
+                    />
                   </div>
                 </div>
               );
@@ -342,17 +376,27 @@ const MostHelpfulActivities: React.FC<{
           </div>
         )}
       </div>
-      <div style={{ fontSize: '10px', color: mutedText, marginTop: '10px', fontWeight: 600 }}>
-        Total break activities finished: <span style={{ color: isDark ? '#34d399' : '#047857' }}>{logs.length} {logs.length === 1 ? 'time' : 'times'}</span>
+
+      <div className="text-[11px] font-medium text-[var(--text-muted)] pt-3 border-t border-[var(--border)]/60">
+        Total break activities finished:{' '}
+        <span className="font-bold text-emerald-600 dark:text-emerald-400">
+          {logs.length} {logs.length === 1 ? 'time' : 'times'}
+        </span>
       </div>
     </div>
   );
 };
 
 // ─── MAIN COMPONENT ───────────────────────
-export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, userPlan, onUpgradeClick, stats }) => {
+export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({
+  theme,
+  userPlan,
+  onUpgradeClick,
+  stats,
+}) => {
   const isDark = theme === 'dark';
   const isLocked = userPlan === 'trial';
+  const [activeTopic, setActiveTopic] = useState<StatsTopicId>('overview');
 
   const activityLogs = useMemo<ActivityLogItem[]>(() => {
     try {
@@ -361,7 +405,9 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed)) return parsed;
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
     return [];
   }, [stats?.points, stats?.breaksCompleted]);
 
@@ -372,17 +418,19 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
       if (raw) {
         const list: StoredDailyHistoryEntry[] = JSON.parse(raw);
         if (Array.isArray(list)) {
-          list.forEach(item => {
+          list.forEach((item) => {
             if (item && typeof item.date === 'string') {
               historyMap.set(item.date, item);
             }
           });
         }
       }
-    } catch { /* ignore */ }
+    } catch {
+      /* ignore */
+    }
 
     const moodByDate = new Map<string, number[]>();
-    activityLogs.forEach(log => {
+    activityLogs.forEach((log) => {
       if (!log.timestamp) return;
       const key = getLocalDateKey(new Date(log.timestamp));
       const score = MOOD_ID_TO_SCORE[log.moodId?.toLowerCase()] ?? 4;
@@ -405,18 +453,19 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
 
       const focusMins = isToday
         ? Math.max(stats?.activeMinutes ?? 0, stored?.focusMins ?? 0)
-        : (stored?.focusMins ?? 0);
+        : stored?.focusMins ?? 0;
       const breaksCompleted = isToday
         ? Math.max(stats?.breaksCompleted ?? 0, stored?.breaksCompleted ?? 0)
-        : (stored?.breaksCompleted ?? 0);
+        : stored?.breaksCompleted ?? 0;
       const waterMl = isToday
         ? Math.max(stats?.waterIntakeMl ?? 0, stored?.waterMl ?? 0)
-        : (stored?.waterMl ?? 0);
+        : stored?.waterMl ?? 0;
 
       const dayMoods = moodByDate.get(dateKey);
-      const avgMood = dayMoods && dayMoods.length > 0
-        ? Math.round((dayMoods.reduce((s, v) => s + v, 0) / dayMoods.length) * 10) / 10
-        : null;
+      const avgMood =
+        dayMoods && dayMoods.length > 0
+          ? Math.round((dayMoods.reduce((s, v) => s + v, 0) / dayMoods.length) * 10) / 10
+          : null;
 
       days.push({
         dateKey,
@@ -434,29 +483,28 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
   }, [stats?.activeMinutes, stats?.breaksCompleted, stats?.waterIntakeMl, activityLogs]);
 
   const [selectedDateKey, setSelectedDateKey] = useState<string>(() => getLocalDateKey(new Date()));
-  const selectedDay = weeklyData.find(d => d.dateKey === selectedDateKey) || weeklyData[weeklyData.length - 1];
+  const selectedDay = weeklyData.find((d) => d.dateKey === selectedDateKey) || weeklyData[weeklyData.length - 1];
 
   const weeklyFocusMins = weeklyData.reduce((s, d) => s + d.focusMins, 0);
-  const weeklyFocusLabel = weeklyFocusMins >= 60
-    ? `${(weeklyFocusMins / 60).toFixed(1)}h / 7d`
-    : `${weeklyFocusMins}m / 7d`;
+  const weeklyBreaksCount = weeklyData.reduce((s, d) => s + d.breaksCompleted, 0);
+  const weeklyFocusLabel =
+    weeklyFocusMins >= 60 ? `${(weeklyFocusMins / 60).toFixed(1)}h / 7d` : `${weeklyFocusMins}m / 7d`;
 
   const todayFocusMins = stats?.activeMinutes ?? 0;
-  const todayFocusDisplay = todayFocusMins >= 60
-    ? `${(todayFocusMins / 60).toFixed(1)}h`
-    : `${todayFocusMins}m`;
+  const todayFocusDisplay =
+    todayFocusMins >= 60 ? `${(todayFocusMins / 60).toFixed(1)}h` : `${todayFocusMins}m`;
 
-  const loggedMoodDays = weeklyData.filter(d => d.mood !== null);
-  const avgMoodScore = loggedMoodDays.length > 0
-    ? Math.round((loggedMoodDays.reduce((s, d) => s + (d.mood as number), 0) / loggedMoodDays.length) * 10) / 10
-    : null;
+  const loggedMoodDays = weeklyData.filter((d) => d.mood !== null);
+  const avgMoodScore =
+    loggedMoodDays.length > 0
+      ? Math.round((loggedMoodDays.reduce((s, d) => s + (d.mood as number), 0) / loggedMoodDays.length) * 10) / 10
+      : null;
 
-  // Time-of-day distribution derived from real logged activity timestamps
   const timeOfDayStats = useMemo(() => {
     let morning = 0;
     let afternoon = 0;
     let evening = 0;
-    activityLogs.forEach(l => {
+    activityLogs.forEach((l) => {
       if (!l.timestamp) return;
       const h = new Date(l.timestamp).getHours();
       if (h >= 5 && h < 12) morning++;
@@ -476,224 +524,398 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
     return { total, morningPct, afternoonPct, eveningPct, peakLabel };
   }, [activityLogs]);
 
-  const card: React.CSSProperties = {
-    background: isDark ? 'rgba(21, 17, 40, 0.94)' : '#f4f6fb',
-    border: isDark ? '1px solid rgba(255, 255, 255, 0.08)' : '1px solid rgba(15, 23, 42, 0.08)',
-    borderRadius: '20px',
-    boxShadow: isDark
-      ? 'inset 0 1px 0 rgba(255,255,255,0.06), 0 4px 16px -2px rgba(0,0,0,0.30)'
-      : 'inset 0 1px 0 rgba(255,255,255,0.80), 0 2px 10px -2px rgba(0,0,0,0.04)',
-    padding: '16px',
-    fontVariantNumeric: 'tabular-nums',
-  };
-
-  const mutedColor = isDark ? '#94a3b8' : '#475569';
-
-  const sectionLabelStyle: React.CSSProperties = {
-    fontSize: '9px',
-    fontWeight: 800,
-    letterSpacing: '0.12em',
-    textTransform: 'uppercase',
-    color: isDark ? '#818cf8' : '#4f46e5',
-    marginBottom: '4px',
-  };
-
   const waterTargetMl = Math.max(250, stats?.waterTargetMl || 2000);
   const waterIntakeMl = stats?.waterIntakeMl || 0;
   const breaksCompleted = stats?.breaksCompleted || 0;
   const breaksTarget = Math.max(1, stats?.breaksTarget || 8);
   const streakDays = stats?.streakDays || 0;
 
+  const topics: {
+    id: StatsTopicId;
+    title: string;
+    summary: string;
+    icon: FilledIconName;
+    tone: IconTone;
+  }[] = [
+    {
+      id: 'overview',
+      title: 'Today & Summary',
+      summary: `${todayFocusDisplay} focus · ${breaksCompleted}/${breaksTarget} breaks`,
+      icon: 'stopwatch',
+      tone: 'indigo',
+    },
+    {
+      id: 'focus',
+      title: 'Focus vs Breaks',
+      summary: `${weeklyFocusLabel} · ${weeklyBreaksCount} breaks`,
+      icon: 'chart-histogram-two',
+      tone: 'cyan',
+    },
+    {
+      id: 'mood',
+      title: 'Mood History',
+      summary: avgMoodScore !== null ? `${moodScoreLabel(avgMoodScore)} (${avgMoodScore}/5)` : 'No check-ins yet',
+      icon: 'face-with-smiling-open-eyes',
+      tone: 'violet',
+    },
+    {
+      id: 'habits',
+      title: 'Best Hours & Breaks',
+      summary: activityLogs.length > 0 ? `${activityLogs.length} break activities` : 'Peak times & favorites',
+      icon: 'gold-medal',
+      tone: 'amber',
+    },
+  ];
+
   return (
-    <div style={{ maxWidth: '760px', margin: '0 auto', position: 'relative' }}>
-      {/* HEADER */}
-      <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: '16px', flexWrap: 'wrap', gap: '8px' }}>
-        <div>
-          <div style={sectionLabelStyle}>My Stats</div>
-          <h2 style={{ fontSize: '18px', fontWeight: 900, color: isDark ? '#fff' : '#0f172a', margin: 0, display: 'flex', alignItems: 'center', gap: '8px' }}>
-            7-Day Progress Summary
-            {isLocked && (
-              <span style={{ fontSize: '9px', fontWeight: 800, letterSpacing: '0.1em', padding: '2px 8px', borderRadius: '99px',
-                background: 'rgba(245,158,11,0.15)', color: '#f59e0b', border: '1px solid rgba(245,158,11,0.3)',
-                display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <FilledIcon name="lock" tone="amber" size={12} /> PRO
-              </span>
-            )}
-          </h2>
-          <p style={{ fontSize: '11px', color: mutedColor, margin: '2px 0 0', fontWeight: 500 }}>
-            Simple summary of your focus time, water, and breaks over the last 7 days.
-          </p>
+    <div className="relative z-10 w-full max-w-[1380px] mx-auto space-y-5 pb-8 tabular-nums">
+      {/* ── Wide Top Header ── */}
+      <div className="flex flex-wrap items-center justify-between gap-4 glass-panel px-5 py-4 rounded-3xl border border-[var(--border)] shadow-md">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <IconBadge name="chart-histogram-two" tone="indigo" size="md" />
+          <div className="min-w-0">
+            <h1 className="text-lg sm:text-xl font-black tracking-tight text-[var(--text)] flex items-center gap-2.5 flex-wrap">
+              <span>My Stats</span>
+              {isLocked && (
+                <span className="text-[10px] font-extrabold tracking-wider px-2.5 py-0.5 rounded-full bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/30 inline-flex items-center gap-1">
+                  <FilledIcon name="lock" tone="amber" size={12} /> PRO
+                </span>
+              )}
+            </h1>
+            <p className="text-xs text-[var(--text-muted)] truncate">
+              Pick a section on the left to view your focus, break, mood, or activity summary
+            </p>
+          </div>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', color: mutedColor }}>
-          <SolarIcon name="ui-calendar-range" tone="current" variant="linear" size={15} />
-          <span style={{ fontWeight: 700 }}>Last 7 Days</span>
+
+        <div className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl glass-pill border border-[var(--border)] text-xs font-bold text-[var(--text-muted)] shrink-0">
+          <SolarIcon name="ui-calendar-range" tone="accent" variant="duotone" size={15} />
+          <span>Last 7 Days</span>
         </div>
       </div>
 
-      {/* LOCK OVERLAY */}
-      <div style={{ position: 'relative' }}>
+      {/* ── Wide 2-Pane Split (with Lock Overlay for Trial users) ── */}
+      <div className="relative">
         {isLocked && (
-          <div style={{
-            position: 'absolute', inset: 0, zIndex: 20,
-            backdropFilter: 'blur(10px)',
-            background: isDark ? 'rgba(2,6,23,0.78)' : 'rgba(248,250,252,0.85)',
-            border: isDark ? '1px solid rgba(99,102,241,0.35)' : '1px solid rgba(79,70,229,0.25)',
-            borderRadius: '24px',
-            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',
-            padding: '24px', textAlign: 'center', gap: '12px'
-          }}>
-            <IconBadge name="lock" tone="indigo" size="lg" />
-            <div>
-              <h3 style={{ color: isDark ? '#fff' : '#0f172a', fontWeight: 900, fontSize: '15px', margin: '0 0 4px' }}>Unlock 7-Day Progress Charts</h3>
-              <p style={{ color: mutedColor, fontSize: '12px', maxWidth: '320px', margin: 0 }}>
-                See your daily focus vs. break time, mood history, active hours, and top activities on <strong>Pro ($4.99/mo)</strong>.
-              </p>
+          <div className="absolute inset-0 z-20 backdrop-blur-[2px] rounded-3xl bg-[var(--bg)]/35 flex items-center justify-center p-6">
+            <div className="glass-panel px-8 py-6 rounded-3xl border border-[var(--accent)]/40 shadow-2xl flex flex-col items-center text-center gap-3.5 max-w-md">
+              <IconBadge name="lock" tone="indigo" size="lg" />
+              <div className="space-y-1">
+                <h3 className="text-base font-black text-[var(--text)]">Unlock 7-Day Progress Charts</h3>
+                <p className="text-xs text-[var(--text-muted)]">
+                  See your daily focus vs. break time, mood history, active hours, and top break activities with{' '}
+                  <strong className="text-[var(--text)]">PausePulse Pro</strong>.
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={onUpgradeClick}
+                className="px-6 py-2.5 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-extrabold shadow-lg transition-all active:scale-95 cursor-pointer inline-flex items-center gap-2"
+              >
+                <SolarIcon name="crown-three" tone="current" variant="duotone" size={16} />
+                <span>Unlock with Pro</span>
+              </button>
             </div>
-            <button type="button" onClick={onUpgradeClick} style={{
-              padding: '10px 24px', borderRadius: '12px', cursor: 'pointer', border: 'none',
-              background: 'linear-gradient(135deg, #6366f1, #0891b2)', color: '#fff',
-              fontWeight: 800, fontSize: '13px', display: 'flex', alignItems: 'center', gap: '6px',
-              boxShadow: '0 0 24px rgba(99,102,241,0.35)'
-            }}>
-              <SolarIcon name="crown-three" tone="current" variant="duotone" size={16} /> Unlock with Pro
-            </button>
           </div>
         )}
 
-        <div style={{ filter: isLocked ? 'blur(4px)' : 'none', pointerEvents: isLocked ? 'none' : 'auto', opacity: isLocked ? 0.5 : 1 }}>
-
-          {/* Empty state for new users */}
-          {weeklyFocusMins === 0 && breaksCompleted === 0 && activityLogs.length === 0 && (
-            <div
-              style={{
-                ...card,
-                marginBottom: '12px',
-                display: 'flex',
-                alignItems: 'center',
-                gap: '12px',
-                background: isDark ? 'rgba(99,102,241,0.12)' : 'rgba(99,102,241,0.06)',
-                border: '1px solid rgba(99,102,241,0.25)',
-              }}
-            >
-              <IconBadge name="chart-histogram-two" tone="cyan" size="md" />
-              <div>
-                <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
-                  Welcome to My Stats
-                </div>
-                <div style={{ fontSize: '11px', color: mutedColor, marginTop: '2px' }}>
-                  Finish your first focus session, drink water, or take a break to see your 7-day charts fill up.
-                </div>
-              </div>
+        <div
+          className={`grid grid-cols-1 md:grid-cols-[272px_minmax(0,1fr)] gap-5 items-start ${
+            isLocked ? 'blur-[2px] pointer-events-none opacity-80 select-none' : ''
+          }`}
+        >
+          {/* LEFT PANE: Report Topics */}
+          <nav
+            aria-label="Stats topics"
+            className="glass-panel p-3 rounded-3xl border border-[var(--border)] shadow-md space-y-1.5"
+          >
+            <div className="px-3 pt-1 pb-1.5 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+              Reports
             </div>
-          )}
-
-          {/* 1. 4 KPI CARDS */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-3">
-            {[
-              {
-                icon: <IconBadge name="stopwatch" tone="indigo" size="xs" />,
-                label: 'Focus Today',
-                value: todayFocusDisplay,
-                badge: weeklyFocusLabel,
-                badgeColor: isDark ? '#818cf8' : '#4f46e5',
-              },
-              {
-                icon: <IconBadge name="hourglass-full" tone="emerald" size="xs" />,
-                label: 'Breaks Today',
-                value: `${breaksCompleted}/${breaksTarget}`,
-                badge: `${Math.min(100, Math.round((breaksCompleted / breaksTarget) * 100))}% today`,
-                badgeColor: isDark ? '#34d399' : '#047857',
-              },
-              {
-                icon: <IconBadge name="water-level" tone="cyan" size="xs" />,
-                label: 'Water Today',
-                value: `${Math.floor(waterIntakeMl / 250)}/${Math.round(waterTargetMl / 250)} glasses`,
-                badge: waterIntakeMl >= waterTargetMl ? (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                    <SolarIcon name="check-one" tone="current" variant="duotone" size={12} /> Goal
-                  </span>
-                ) : (
-                  `${Math.round((waterIntakeMl / waterTargetMl) * 100)}%`
-                ),
-                badgeColor: isDark ? '#22d3ee' : '#0e7490',
-              },
-              {
-                icon: <IconBadge name="fire" tone="orange" size="xs" />,
-                label: 'Day Streak',
-                value: `${streakDays} ${streakDays === 1 ? 'day' : 'days'}`,
-                badge: streakDays > 0 ? (
-                  <span style={{ display: 'inline-flex', alignItems: 'center', gap: '3px' }}>
-                    <FilledIcon name="fire" tone="orange" size={12} /> Active
-                  </span>
-                ) : (
-                  'Start today'
-                ),
-                badgeColor: isDark ? '#fbbf24' : '#b45309',
-              },
-            ].map((kpi, i) => (
-              <div key={i} style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', gap: '8px' }}>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  {kpi.icon}
-                  <span style={{ fontSize: '9px', fontWeight: 800, color: kpi.badgeColor }}>{kpi.badge}</span>
-                </div>
-                <div style={{ fontSize: '18px', fontWeight: 900, fontFamily: 'monospace', color: isDark ? '#fff' : '#0f172a', lineHeight: 1 }}>
-                  {kpi.value}
-                </div>
-                <div style={{ fontSize: '9px', fontWeight: 600, color: mutedColor }}>{kpi.label}</div>
-              </div>
-            ))}
-          </div>
-
-          {/* 2. FOCUS VS BREAK BAR CHART & 3. MOOD TREND */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px', marginBottom: '12px' }}>
-            {/* Focus vs Break Bar Chart */}
-            <div style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '230px' }}>
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '6px' }}>
-                  <div>
-                    <div style={sectionLabelStyle}>Daily Breakdown</div>
-                    <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
-                      Focus vs Break Time
+            {topics.map((topic) => {
+              const isActive = activeTopic === topic.id;
+              return (
+                <button
+                  key={topic.id}
+                  type="button"
+                  onClick={() => setActiveTopic(topic.id)}
+                  aria-current={isActive ? 'true' : undefined}
+                  className={`relative w-full p-2.5 rounded-2xl border text-left flex items-center justify-between gap-2.5 transition-all cursor-pointer group ${
+                    isActive
+                      ? 'bg-[var(--accent)]/15 border-[var(--accent)]/35 shadow-xs'
+                      : 'border-transparent hover:bg-[var(--surface-2)]/75'
+                  }`}
+                >
+                  {isActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-7 rounded-r-full bg-[var(--accent)]"
+                    />
+                  )}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <IconBadge name={topic.icon} tone={topic.tone} size="xs" />
+                    <div className="min-w-0">
+                      <div
+                        className={`text-xs font-bold truncate ${
+                          isActive ? 'text-[var(--accent)]' : 'text-[var(--text)]'
+                        }`}
+                      >
+                        {topic.title}
+                      </div>
+                      <div className="text-[10px] text-[var(--text-muted)] truncate">{topic.summary}</div>
                     </div>
                   </div>
-                  <div style={{ display: 'flex', gap: '10px', alignItems: 'center' }}>
-                    <span style={{ fontSize: '9px', color: isDark ? '#818cf8' : '#4f46e5', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: '#6366f1', display: 'inline-block' }} /> Focus
+                  <SolarIcon
+                    name="ui-chevron-right"
+                    tone={isActive ? 'accent' : 'current'}
+                    variant="linear"
+                    size={14}
+                    className={`shrink-0 transition-transform ${
+                      isActive ? 'translate-x-0.5 opacity-100' : 'opacity-35 group-hover:opacity-75'
+                    }`}
+                  />
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* RIGHT PANE: Expanded Selected Report ONLY */}
+          <div
+            key={activeTopic}
+            className="glass-panel p-6 rounded-3xl border border-[var(--border)] shadow-md min-h-[430px] animate-in fade-in"
+          >
+            {/* ── TOPIC 1: TODAY & SUMMARY ── */}
+            {activeTopic === 'overview' && (
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+                  <div className="flex items-center gap-3">
+                    <IconBadge name="stopwatch" tone="indigo" size="md" />
+                    <div>
+                      <h2 className="text-base font-black text-[var(--text)]">Today &amp; 7-Day Summary</h2>
+                      <p className="text-xs text-[var(--text-muted)]">
+                        Your daily focus time, completed breaks, hydration, and streak at a glance
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs font-mono font-bold px-3 py-1 rounded-xl bg-[var(--accent)]/15 text-[var(--accent)] border border-[var(--accent)]/30">
+                    {weeklyFocusLabel}
+                  </span>
+                </div>
+
+                {weeklyFocusMins === 0 && breaksCompleted === 0 && activityLogs.length === 0 && (
+                  <div className="p-4 rounded-2xl bg-[var(--accent)]/10 border border-[var(--accent)]/25 flex items-center gap-3">
+                    <IconBadge name="chart-histogram-two" tone="cyan" size="sm" />
+                    <div>
+                      <div className="text-xs font-extrabold text-[var(--text)]">Welcome to My Stats</div>
+                      <p className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                        Finish your first focus session, drink water, or take a break to watch your 7-day charts fill up.
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* 4 Wide KPI Cards */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+                  {[
+                    {
+                      icon: <IconBadge name="stopwatch" tone="indigo" size="sm" />,
+                      label: 'Focus Today',
+                      value: todayFocusDisplay,
+                      badge: weeklyFocusLabel,
+                      pct: Math.min(100, Math.round((todayFocusMins / 120) * 100)),
+                      barClass: 'bg-indigo-500',
+                    },
+                    {
+                      icon: <IconBadge name="hourglass-full" tone="emerald" size="sm" />,
+                      label: 'Breaks Today',
+                      value: `${breaksCompleted}/${breaksTarget}`,
+                      badge: `${Math.min(100, Math.round((breaksCompleted / breaksTarget) * 100))}% goal`,
+                      pct: Math.min(100, Math.round((breaksCompleted / breaksTarget) * 100)),
+                      barClass: 'bg-emerald-500',
+                    },
+                    {
+                      icon: <IconBadge name="water-level" tone="cyan" size="sm" />,
+                      label: 'Water Today',
+                      value: `${Math.floor(waterIntakeMl / 250)}/${Math.round(waterTargetMl / 250)} glasses`,
+                      badge:
+                        waterIntakeMl >= waterTargetMl
+                          ? 'Goal reached'
+                          : `${Math.round((waterIntakeMl / waterTargetMl) * 100)}%`,
+                      pct: Math.min(100, Math.round((waterIntakeMl / waterTargetMl) * 100)),
+                      barClass: 'bg-cyan-500',
+                    },
+                    {
+                      icon: <IconBadge name="fire" tone="orange" size="sm" />,
+                      label: 'Day Streak',
+                      value: `${streakDays} ${streakDays === 1 ? 'day' : 'days'}`,
+                      badge: streakDays > 0 ? 'Active streak' : 'Start today',
+                      pct: Math.min(100, Math.round((streakDays / 7) * 100)),
+                      barClass: 'bg-amber-500',
+                    },
+                  ].map((kpi) => (
+                    <div
+                      key={kpi.label}
+                      className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] flex flex-col justify-between gap-3"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        {kpi.icon}
+                        <span className="text-[10px] font-mono font-bold text-[var(--accent)] truncate">
+                          {kpi.badge}
+                        </span>
+                      </div>
+                      <div>
+                        <div className="text-xl font-black font-mono text-[var(--text)] leading-tight">
+                          {kpi.value}
+                        </div>
+                        <div className="text-[11px] font-semibold text-[var(--text-muted)] mt-0.5">
+                          {kpi.label}
+                        </div>
+                      </div>
+                      <div className="h-1.5 rounded-full bg-[var(--track-bg)] overflow-hidden">
+                        <div
+                          className={`h-full rounded-full transition-all duration-500 ${kpi.barClass}`}
+                          style={{ width: `${kpi.pct}%` }}
+                        />
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                {/* Quick 7-Day Highlights Row */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 pt-1">
+                  <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] flex items-center justify-between gap-3">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        7-Day Breaks
+                      </div>
+                      <div className="text-base font-black text-[var(--text)] mt-0.5">
+                        {weeklyBreaksCount} {weeklyBreaksCount === 1 ? 'break' : 'breaks'}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTopic('focus')}
+                      className="text-[11px] font-bold text-[var(--accent)] hover:underline cursor-pointer shrink-0"
+                    >
+                      Open chart →
+                    </button>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] flex items-center justify-between gap-3">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        Weekly Mood
+                      </div>
+                      <div className="text-base font-black text-[var(--text)] mt-0.5">
+                        {avgMoodScore !== null ? `${moodScoreLabel(avgMoodScore)} (${avgMoodScore}/5)` : 'Not logged'}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTopic('mood')}
+                      className="text-[11px] font-bold text-[var(--accent)] hover:underline cursor-pointer shrink-0"
+                    >
+                      View mood →
+                    </button>
+                  </div>
+
+                  <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] flex items-center justify-between gap-3">
+                    <div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                        Most Active Window
+                      </div>
+                      <div className="text-sm font-black text-[var(--text)] mt-0.5 truncate">
+                        {timeOfDayStats.peakLabel ? timeOfDayStats.peakLabel.split(' ')[0] : 'No data yet'}
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveTopic('habits')}
+                      className="text-[11px] font-bold text-[var(--accent)] hover:underline cursor-pointer shrink-0"
+                    >
+                      See hours →
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ── TOPIC 2: FOCUS VS BREAKS ── */}
+            {activeTopic === 'focus' && (
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+                  <div className="flex items-center gap-3">
+                    <IconBadge name="chart-histogram-two" tone="cyan" size="md" />
+                    <div>
+                      <h2 className="text-base font-black text-[var(--text)]">Focus vs Break Time</h2>
+                      <p className="text-xs text-[var(--text-muted)]">
+                        Click any day bar below to inspect that day&apos;s focus, breaks, and water intake
+                      </p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-3.5 text-[11px] font-bold">
+                    <span className="inline-flex items-center gap-1.5 text-indigo-600 dark:text-indigo-400">
+                      <span className="w-2.5 h-2.5 rounded-sm bg-indigo-500 inline-block" /> Focus
                     </span>
-                    <span style={{ fontSize: '9px', color: isDark ? '#22d3ee' : '#0891b2', fontWeight: 700, display: 'flex', alignItems: 'center', gap: '4px' }}>
-                      <span style={{ width: '8px', height: '8px', borderRadius: '2px', background: isDark ? '#22d3ee' : '#0891b2', display: 'inline-block' }} /> Break
+                    <span className="inline-flex items-center gap-1.5 text-cyan-700 dark:text-cyan-400">
+                      <span className="w-2.5 h-2.5 rounded-sm bg-cyan-500 inline-block" /> Break
                     </span>
                   </div>
                 </div>
-                <StackedBarChart
-                  data={weeklyData}
-                  selectedDateKey={selectedDay.dateKey}
-                  onSelect={(d) => setSelectedDateKey(d.dateKey)}
-                  isDark={isDark}
-                />
-              </div>
-              <div style={{ fontSize: '10px', color: mutedColor, marginTop: '6px', fontWeight: 600 }}>
-                Selected:{' '}
-                <span style={{ color: isDark ? '#818cf8' : '#4f46e5' }}>
-                  {selectedDay.fullDay} — {selectedDay.focusMins}m focus, {selectedDay.breaksCompleted} {selectedDay.breaksCompleted === 1 ? 'break' : 'breaks'}
-                </span>
-              </div>
-            </div>
 
-            {/* Mood Trend */}
-            <div style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '230px' }}>
-              <div>
-                <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: '8px' }}>
-                  <div>
-                    <div style={sectionLabelStyle}>Mood History</div>
-                    <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
-                      How You Felt This Week
+                <div className="p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)]">
+                  <StackedBarChart
+                    data={weeklyData}
+                    selectedDateKey={selectedDay.dateKey}
+                    onSelect={(d) => setSelectedDateKey(d.dateKey)}
+                    isDark={isDark}
+                  />
+                </div>
+
+                {/* Selected Day Breakdown Strip */}
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                  <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--accent)]/30">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                      Selected Day
                     </div>
-                    <p style={{ fontSize: '10px', color: mutedColor, margin: '2px 0 0' }}>
-                      Shows your daily mood check-ins (1 = Low to 5 = Great)
-                    </p>
+                    <div className="text-sm font-black text-[var(--text)] mt-1">{selectedDay.fullDay}</div>
                   </div>
-                  <div style={{ display: 'flex', gap: '5px', alignItems: 'center' }}>
+                  <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)]">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Focus &amp; Breaks
+                    </div>
+                    <div className="text-sm font-black font-mono text-[var(--text)] mt-1">
+                      {selectedDay.focusMins}m focus · {selectedDay.breaksCompleted}{' '}
+                      {selectedDay.breaksCompleted === 1 ? 'break' : 'breaks'}
+                    </div>
+                  </div>
+                  <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)]">
+                    <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                      Water Logged
+                    </div>
+                    <div className="text-sm font-black font-mono text-[var(--text)] mt-1">
+                      {Math.floor(selectedDay.waterMl / 250)} glasses ({selectedDay.waterMl}ml)
+                    </div>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* ── TOPIC 3: MOOD HISTORY ── */}
+            {activeTopic === 'mood' && (
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+                  <div className="flex items-center gap-3">
+                    <IconBadge name="face-with-smiling-open-eyes" tone="violet" size="md" />
+                    <div>
+                      <h2 className="text-base font-black text-[var(--text)]">How You Felt This Week</h2>
+                      <p className="text-xs text-[var(--text-muted)]">
+                        Daily mood trend from your break check-ins (1 = Very Low to 5 = Great)
+                      </p>
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-1.5">
                     {(
                       [
                         { name: 'angry-face', tone: 'rose', label: 'Very Low (1)' },
@@ -702,107 +924,151 @@ export const DetailedAnalytics: React.FC<DetailedAnalyticsProps> = ({ theme, use
                         { name: 'face-with-smiling-open-eyes', tone: 'emerald', label: 'Good (4)' },
                         { name: 'grinning-face-with-open-mouth', tone: 'violet', label: 'Great (5)' },
                       ] as { name: FilledIconName; tone: IconTone; label: string }[]
-                    ).map(({ name, tone, label }, i) => (
+                    ).map(({ name, tone, label }) => (
                       <span
-                        key={i}
+                        key={label}
                         title={label}
-                        className="pp-icon-tile border"
-                        style={{
-                          width: '24px',
-                          height: '24px',
-                          borderRadius: '8px',
-                          display: 'inline-flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
+                        className="pp-icon-tile border w-7 h-7 rounded-lg inline-flex items-center justify-center"
                       >
-                        <FilledIcon name={name} tone={tone} size={15} />
+                        <FilledIcon name={name} tone={tone} size={16} />
                       </span>
                     ))}
                   </div>
                 </div>
-                <MoodChart data={weeklyData} isDark={isDark} />
-              </div>
-              <div style={{ fontSize: '10px', color: mutedColor, marginTop: '6px', fontWeight: 600 }}>
-                {avgMoodScore !== null ? (
-                  <>
-                    Average mood ({loggedMoodDays.length}d logged):{' '}
-                    <span style={{ color: isDark ? '#c084fc' : '#6d28d9' }}>
-                      {moodScoreLabel(avgMoodScore)} ({avgMoodScore}/5)
-                    </span>
-                  </>
-                ) : (
-                  <>No moods logged this week yet — try Mood Check-in during breaks.</>
-                )}
-              </div>
-            </div>
-          </div>
 
-          {/* 4. BEST FOCUS TIME CARD & 5. MOST COMPLETED ACTIVITIES */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(280px, 1fr))', gap: '12px' }}>
-            {/* Best Focus Time */}
-            <div style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '230px' }}>
-              <div>
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '12px' }}>
-                  <div>
-                    <div style={sectionLabelStyle}>Best Hours</div>
-                    <div style={{ fontSize: '12px', fontWeight: 800, color: isDark ? '#fff' : '#0f172a' }}>
-                      When You Are Most Active
+                <div className="p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)]">
+                  <MoodChart data={weeklyData} isDark={isDark} />
+                </div>
+
+                <div className="p-4 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+                  {avgMoodScore !== null ? (
+                    <>
+                      <div>
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                          Weekly Mood Average ({loggedMoodDays.length}d logged)
+                        </div>
+                        <div className="text-base font-black text-[var(--accent)] mt-0.5">
+                          {moodScoreLabel(avgMoodScore)} ({avgMoodScore}/5)
+                        </div>
+                      </div>
+                      <span className="text-xs text-[var(--text-muted)]">
+                        Regular mood check-ins help spot stress early.
+                      </span>
+                    </>
+                  ) : (
+                    <div className="text-xs font-medium text-[var(--text-muted)]">
+                      No moods logged this week yet — open <strong className="text-[var(--text)]">Mood Check-in</strong>{' '}
+                      inside Breaks to record how you feel.
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* ── TOPIC 4: BEST HOURS & TOP BREAKS ── */}
+            {activeTopic === 'habits' && (
+              <div className="space-y-5">
+                <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
+                  <div className="flex items-center gap-3">
+                    <IconBadge name="gold-medal" tone="amber" size="md" />
+                    <div>
+                      <h2 className="text-base font-black text-[var(--text)]">Best Hours &amp; Top Breaks</h2>
+                      <p className="text-xs text-[var(--text-muted)]">
+                        Discover when you are most active and which break resets you enjoy most
+                      </p>
                     </div>
                   </div>
-                  <span style={{ fontSize: '10px', color: mutedColor, fontWeight: 600 }}>
+                  <span className="text-xs font-mono font-bold text-[var(--text-muted)]">
                     {timeOfDayStats.total > 0 ? `${timeOfDayStats.total} activities` : 'No data yet'}
                   </span>
                 </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                  {[
-                    { icon: <IconBadge name="sun-one" tone="amber" size="xs" />, label: 'Morning', sub: formatTimeRange(8, 12), pct: timeOfDayStats.morningPct, color: isDark ? '#fbbf24' : '#b45309' },
-                    { icon: <IconBadge name="sunset" tone="orange" size="xs" />, label: 'Afternoon', sub: formatTimeRange(13, 17), pct: timeOfDayStats.afternoonPct, color: isDark ? '#818cf8' : '#4f46e5' },
-                    { icon: <IconBadge name="sleep" tone="violet" size="xs" />, label: 'Evening', sub: formatTimeRange(18, 21), pct: timeOfDayStats.eveningPct, color: isDark ? '#34d399' : '#047857' },
-                  ].map(row => (
-                    <div key={row.label}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '4px' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontSize: '11px', fontWeight: 700, color: isDark ? '#e2e8f0' : '#1e293b' }}>
-                          {row.icon} {row.label}
-                          <span style={{ fontWeight: 500, color: mutedColor }}>({row.sub})</span>
+
+                <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                  {/* Left: Best Focus Time */}
+                  <div className="p-5 rounded-2xl bg-[var(--surface-card)] border border-[var(--border)] flex flex-col justify-between gap-4">
+                    <div>
+                      <div className="mb-4">
+                        <div className="text-[10px] font-bold uppercase tracking-wider text-[var(--accent)]">
+                          Best Hours
                         </div>
-                        <span style={{ fontSize: '11px', fontWeight: 800, color: row.color, fontFamily: 'monospace' }}>
-                          {row.pct}% of activity
-                        </span>
+                        <h4 className="text-sm font-extrabold text-[var(--text)] mt-0.5">
+                          When You Are Most Active
+                        </h4>
                       </div>
-                      <div style={{ height: '7px', borderRadius: '99px', background: isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)', overflow: 'hidden' }}>
-                        <div style={{
-                          height: '100%', width: `${row.pct}%`, borderRadius: '99px',
-                          background: `linear-gradient(to right, ${row.color}, ${row.color}aa)`,
-                          boxShadow: row.pct > 0 ? `0 0 8px ${row.color}50` : 'none',
-                          transition: 'width 0.8s cubic-bezier(0.23, 1, 0.32, 1)'
-                        }} />
+
+                      <div className="space-y-3.5">
+                        {[
+                          {
+                            icon: <IconBadge name="sun-one" tone="amber" size="xs" />,
+                            label: 'Morning',
+                            sub: formatTimeRange(8, 12),
+                            pct: timeOfDayStats.morningPct,
+                            color: isDark ? '#fbbf24' : '#b45309',
+                          },
+                          {
+                            icon: <IconBadge name="sunset" tone="orange" size="xs" />,
+                            label: 'Afternoon',
+                            sub: formatTimeRange(13, 17),
+                            pct: timeOfDayStats.afternoonPct,
+                            color: isDark ? '#818cf8' : '#4f46e5',
+                          },
+                          {
+                            icon: <IconBadge name="sleep" tone="violet" size="xs" />,
+                            label: 'Evening',
+                            sub: formatTimeRange(18, 21),
+                            pct: timeOfDayStats.eveningPct,
+                            color: isDark ? '#34d399' : '#047857',
+                          },
+                        ].map((row) => (
+                          <div key={row.label}>
+                            <div className="flex items-center justify-between gap-2 mb-1.5">
+                              <div className="flex items-center gap-2 text-xs font-bold text-[var(--text)] min-w-0">
+                                {row.icon}
+                                <span>{row.label}</span>
+                                <span className="text-[11px] font-medium text-[var(--text-muted)] truncate">
+                                  ({row.sub})
+                                </span>
+                              </div>
+                              <span
+                                className="text-[11px] font-mono font-extrabold shrink-0"
+                                style={{ color: row.color }}
+                              >
+                                {row.pct}%
+                              </span>
+                            </div>
+                            <div className="h-2 rounded-full bg-[var(--track-bg)] overflow-hidden">
+                              <div
+                                className="h-full rounded-full transition-all duration-700"
+                                style={{
+                                  width: `${row.pct}%`,
+                                  background: `linear-gradient(to right, ${row.color}, ${row.color}aa)`,
+                                }}
+                              />
+                            </div>
+                          </div>
+                        ))}
                       </div>
                     </div>
-                  ))}
+
+                    <div className="text-[11px] font-medium text-[var(--text-muted)] pt-3 border-t border-[var(--border)]/60">
+                      {timeOfDayStats.peakLabel ? (
+                        <>
+                          Most active time:{' '}
+                          <span className="font-bold text-amber-600 dark:text-amber-400">
+                            {timeOfDayStats.peakLabel}
+                          </span>
+                        </>
+                      ) : (
+                        <>Finish a few focus sessions or breaks to see your most active hours.</>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right: Most Completed Activities */}
+                  <MostHelpfulActivities logs={activityLogs} isDark={isDark} />
                 </div>
               </div>
-              <div style={{ fontSize: '10px', color: mutedColor, marginTop: '10px', fontWeight: 600 }}>
-                {timeOfDayStats.peakLabel ? (
-                  <>
-                    Most active time:{' '}
-                    <span style={{ color: isDark ? '#fbbf24' : '#b45309' }}>{timeOfDayStats.peakLabel}</span>
-                  </>
-                ) : (
-                  <>Finish a few focus sessions or breaks to see your most active hours.</>
-                )}
-              </div>
-            </div>
-
-            {/* Most Completed Activities */}
-            <div style={{ ...card, display: 'flex', flexDirection: 'column', justifyContent: 'space-between', minHeight: '230px' }}>
-              <MostHelpfulActivities
-                logs={activityLogs}
-                isDark={isDark}
-                cardStyle={{ padding: 0, background: 'transparent', border: 'none', boxShadow: 'none' }}
-                sectionLabelStyle={sectionLabelStyle}
-              />
-            </div>
+            )}
           </div>
         </div>
       </div>
