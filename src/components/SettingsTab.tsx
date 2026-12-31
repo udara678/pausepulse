@@ -23,9 +23,11 @@ interface SettingsTabProps {
   onOrbConfigChange: (updates: { hue?: number; saturation?: number; glow?: number }) => void;
   onOrbReset: () => void;
   onOpenOrbMixer?: () => void;
+  onPreviewEyeShield?: () => void;
+  onPreviewPostureNudge?: () => void;
 }
 
-type SettingsTopicId = 'timers' | 'water' | 'sounds' | 'appearance' | 'rules' | 'about';
+type SettingsTopicId = 'timers' | 'eyeShield' | 'water' | 'sounds' | 'appearance' | 'rules' | 'about';
 
 const TONE_LABELS: Record<SoundTone, string> = {
   chime: 'Gentle Chime',
@@ -44,6 +46,8 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
   onOrbConfigChange,
   onOrbReset,
   onOpenOrbMixer,
+  onPreviewEyeShield,
+  onPreviewPostureNudge,
 }) => {
   const [isSystemDark, setIsSystemDark] = useState<boolean>(() =>
     typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches
@@ -101,6 +105,9 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       breakDurationMins: 3,
       lunchBreakMins: 45,
       eyeRestIntervalMins: 20,
+      eyeRestOverlayEnabled: true,
+      smartCallPauseEnabled: true,
+      postureNudgesEnabled: true,
       soundEnabled: true,
       strictMode: false,
       autoMuteInMeetings: true,
@@ -176,6 +183,16 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
       summary: `${settings.breakIntervalMins}m · ${settings.breakDurationMins}m · ${settings.lunchBreakMins}m`,
       icon: 'alarm-clock',
       tone: 'indigo',
+    },
+    {
+      id: 'eyeShield',
+      title: 'Eye-Rest Shield',
+      summary:
+        (settings.eyeRestOverlayEnabled ?? true)
+          ? `Every ${settings.eyeRestIntervalMins || 20}m · ${(settings.smartCallPauseEnabled ?? true) ? 'Call-safe' : 'On'}`
+          : 'Overlay off',
+      icon: 'eyes',
+      tone: 'cyan',
     },
     {
       id: 'water',
@@ -432,6 +449,122 @@ export const SettingsTab: React.FC<SettingsTabProps> = ({
                       {mins}m
                     </button>
                   ))}
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* ── TOPIC 1B: SMART EYE-REST SHIELD (20-20-20 OVERLAY + CALL AUTO-PAUSE) ── */}
+          {activeTopic === 'eyeShield' && (
+            <>
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]/70">
+                <div className="flex items-center space-x-3">
+                  <IconBadge name="eyes" tone="cyan" size="sm" />
+                  <div>
+                    <h2 className="text-base font-black text-[var(--text)]">Smart Eye-Rest Shield</h2>
+                    <p className="text-xs text-[var(--text-muted)]">
+                      Gentle full-screen 20s eye breaks, call auto-pause, and micro posture nudges
+                    </p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  {onPreviewEyeShield && (
+                    <button
+                      type="button"
+                      onClick={onPreviewEyeShield}
+                      className="px-3.5 py-2 rounded-xl bg-[var(--accent)] hover:opacity-90 text-[var(--accent-contrast)] text-xs font-bold shadow-sm transition-all active:scale-95 cursor-pointer flex items-center gap-1.5"
+                    >
+                      <SolarIcon name="eyes" tone="current" variant="duotone" size={14} />
+                      <span>Preview 20s Shield</span>
+                    </button>
+                  )}
+                  {onPreviewPostureNudge && (
+                    <button
+                      type="button"
+                      onClick={onPreviewPostureNudge}
+                      className="px-3 py-2 rounded-xl border border-[var(--border)] glass-pill text-xs font-semibold text-[var(--text)] hover:bg-[var(--surface-2)] transition-colors cursor-pointer"
+                    >
+                      Test Nudge
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              <div className="space-y-3.5">
+                {/* Full-Screen Frosted Eye-Rest Shield Toggle */}
+                <div className="flex items-center justify-between gap-3 p-4 rounded-2xl glass-pill border border-[var(--border)]">
+                  <div>
+                    <div className="text-xs font-bold text-[var(--text)]">Full-Screen Eye-Rest Shield (20-20-20)</div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                      Shows a 10s heads-up pill, then softly blurs all screens for 20s so your eyes truly rest
+                    </div>
+                  </div>
+                  <ToggleSwitch
+                    checked={settings.eyeRestOverlayEnabled ?? true}
+                    onChange={(checked) => updateSetting('eyeRestOverlayEnabled', checked)}
+                    label="Full-Screen Eye-Rest Shield"
+                  />
+                </div>
+
+                {/* Eye-Rest Interval */}
+                <div className="p-4 rounded-2xl glass-pill border border-[var(--border)] flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-bold text-[var(--text)]">Eye-Rest Frequency</div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                      Triggers every {settings.eyeRestIntervalMins || 20} minutes of active Focus time
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {[15, 20, 30].map((mins) => (
+                      <button
+                        key={mins}
+                        type="button"
+                        onClick={() => updateSetting('eyeRestIntervalMins', mins)}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                          (settings.eyeRestIntervalMins || 20) === mins
+                            ? 'bg-[var(--accent)] text-[var(--accent-contrast)] border-[var(--accent)]'
+                            : 'bg-[var(--surface-card)] text-[var(--text-muted)] border-[var(--border)] hover:text-[var(--text)]'
+                        }`}
+                      >
+                        {mins}m
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Smart Meeting & Call Auto-Pause */}
+                <div className="flex items-center justify-between gap-3 p-4 rounded-2xl glass-pill border border-[var(--border)]">
+                  <div>
+                    <div className="text-xs font-bold text-[var(--text)] flex items-center gap-1.5">
+                      <span>Smart Call &amp; Meeting Auto-Pause</span>
+                      <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border border-emerald-500/30">
+                        100% Local
+                      </span>
+                    </div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                      Checks Windows camera &amp; mic status to delay overlays during Zoom, Teams, or Meet calls (never records)
+                    </div>
+                  </div>
+                  <ToggleSwitch
+                    checked={settings.smartCallPauseEnabled ?? true}
+                    onChange={(checked) => updateSetting('smartCallPauseEnabled', checked)}
+                    label="Smart Call & Meeting Auto-Pause"
+                  />
+                </div>
+
+                {/* Micro Posture & Blink Nudges */}
+                <div className="flex items-center justify-between gap-3 p-4 rounded-2xl glass-pill border border-[var(--border)]">
+                  <div>
+                    <div className="text-xs font-bold text-[var(--text)]">Gentle Posture &amp; Blink Nudges</div>
+                    <div className="text-[11px] text-[var(--text-muted)] mt-0.5">
+                      Shows a 4.5s click-through top reminder every 15 mins during Focus without stealing focus
+                    </div>
+                  </div>
+                  <ToggleSwitch
+                    checked={settings.postureNudgesEnabled ?? true}
+                    onChange={(checked) => updateSetting('postureNudgesEnabled', checked)}
+                    label="Gentle Posture & Blink Nudges"
+                  />
                 </div>
               </div>
             </>

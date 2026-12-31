@@ -90,6 +90,9 @@ export interface Settings {
   breakDurationMins: number;      // Active break duration (e.g., 3 mins)
   lunchBreakMins: number;         // Dedicated Lunch break duration (e.g., 45 mins)
   eyeRestIntervalMins: number;
+  eyeRestOverlayEnabled?: boolean; // Full-screen 20s frosted Eye-Rest Shield with 10s heads-up
+  smartCallPauseEnabled?: boolean; // Auto-delay overlays when Windows camera/mic is active
+  postureNudgesEnabled?: boolean;  // Subtle 4.5s click-through posture & blink nudges during Focus
   soundEnabled: boolean;
   strictMode: boolean;
   autoMuteInMeetings: boolean;
@@ -220,6 +223,30 @@ declare global {
       getTeamConfig?: () => Promise<TeamConfigResponse>;
       syncTeamMetrics?: (payload: TeamSyncPayload) => Promise<TeamSyncResponse>;
       setupTeamWorkspace?: (payload: SetupWorkspacePayload) => Promise<SetupWorkspaceResponse>;
+      triggerEyeRestShield?: (options: {
+        durationSec?: number;
+        warningSec?: number;
+        theme?: 'dark' | 'light';
+        accentHex?: string;
+        strictMode?: boolean;
+        checkCallBeforeShow?: boolean;
+        headline?: string;
+        subtitle?: string;
+        badge?: string;
+      }) => Promise<{ ok: boolean; status: string; reason?: string | null }>;
+      showPostureNudge?: (options: {
+        message: string;
+        badge?: string;
+        durationSec?: number;
+        theme?: 'dark' | 'light';
+        accentHex?: string;
+        checkCallBeforeShow?: boolean;
+      }) => Promise<{ ok: boolean; status: string; reason?: string | null }>;
+      checkActiveCall?: () => Promise<{ inCall: boolean; reason: 'camera' | 'microphone' | null }>;
+      dismissOverlays?: () => Promise<boolean>;
+      onOverlayShieldEvent?: (
+        callback: (ev: { type: string; snoozeMins?: number; reason?: string | null }) => void
+      ) => (() => void) | void;
     };
   }
 }

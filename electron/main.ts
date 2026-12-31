@@ -13,6 +13,14 @@ import {
   TeamSyncPayload,
   SetupWorkspacePayload,
 } from './entitlement';
+import {
+  triggerEyeRestShield,
+  showPostureNudge,
+  checkActiveCall,
+  dismissAllOverlays,
+  EyeRestShieldOptions,
+  PostureNudgeOptions,
+} from './overlayShield';
 
 let mainWindow: BrowserWindow | null = null;
 let tray: Tray | null = null;
@@ -191,6 +199,19 @@ function createTray() {
   const contextMenu = Menu.buildFromTemplate([
     { label: 'Open PausePulse', click: () => showWindow() },
     { type: 'separator' },
+    {
+      label: '20s Eye-Rest Shield Now',
+      click: () => {
+        triggerEyeRestShield(
+          { durationSec: 20, warningSec: 0, checkCallBeforeShow: false },
+          (ev) => {
+            if (mainWindow && !mainWindow.isDestroyed()) {
+              mainWindow.webContents.send('overlay-shield-event', ev);
+            }
+          }
+        );
+      },
+    },
     { label: 'Take a Short Break', click: () => triggerBreakNotification('Break Time', 'Step away from your screen for 3 minutes!') },
     { label: 'Drink Water Reminder', click: () => triggerBreakNotification('Water Check', 'Drink a fresh glass of water (250ml)! 💧') },
     { type: 'separator' },
@@ -277,6 +298,23 @@ app.whenReady().then(() => {
   ipcMain.handle('team:sync', (_event, payload: TeamSyncPayload) => syncTeamDailyMetrics(payload));
   ipcMain.handle('team:setup-workspace', (_event, payload: SetupWorkspacePayload) => setupTeamWorkspace(payload));
 
+  // Smart Full-Screen Eye-Rest Shield, Posture Nudge & Local Call Detection IPC
+  ipcMain.handle('overlay:trigger-eye-rest', (_event, options: EyeRestShieldOptions) =>
+    triggerEyeRestShield(options || {}, (ev) => {
+      if (mainWindow && !mainWindow.isDestroyed()) {
+        mainWindow.webContents.send('overlay-shield-event', ev);
+      }
+    })
+  );
+  ipcMain.handle('overlay:posture-nudge', (_event, options: PostureNudgeOptions) =>
+    showPostureNudge(options)
+  );
+  ipcMain.handle('overlay:check-call', () => checkActiveCall());
+  ipcMain.handle('overlay:dismiss', () => {
+    dismissAllOverlays();
+    return true;
+  });
+
   ipcMain.on('window-minimize', () => mainWindow?.minimize());
   ipcMain.on('window-maximize', () => {
     if (!mainWindow) return;
@@ -307,6 +345,7 @@ app.on('window-all-closed', () => {
 });
 
 app.on('will-quit', () => {
+  dismissAllOverlays();
   if (idleCheckInterval) {
     clearInterval(idleCheckInterval);
     idleCheckInterval = null;

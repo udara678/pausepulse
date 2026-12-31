@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline';"
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PausePulse Eye-Rest Shield</title>
+    <style>
+      :root {
+        --accent: #7c3aed;
+        --accent-soft: rgba(124, 58, 237, 0.24);
+        --accent-glow: rgba(124, 58, 237, 0.45);
+        --bg-scrim: rgba(8, 7, 19, 0.86);
+        --pill-bg: rgba(18, 15, 36, 0.90);
+        --pill-border: rgba(255, 255, 255, 0.14);
+        --text-main: #f8fafc;
+        --text-muted: #94a3b8;
+        --btn-bg: rgba(255, 255, 255, 0.08);
+        --btn-hover: rgba(255, 255, 255, 0.16);
+      }
+
+      body.theme-light {
+        --bg-scrim: rgba(232, 241, 250, 0.88);
+        --pill-bg: rgba(246, 249, 253, 0.94);
+        --pill-border: rgba(15, 23, 42, 0.12);
+        --text-main: #1e293b;
+        --text-muted: #52627a;
+        --btn-bg: rgba(15, 23, 42, 0.06);
+        --btn-hover: rgba(15, 23, 42, 0.12);
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        background: transparent;
+        font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, sans-serif;
+        color: var(--text-main);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      /* ── Shared fade transition ── */
+      #root {
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        transition: opacity 380ms cubic-bezier(0.22, 1, 0.36, 1),
+          transform 380ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+      #root.visible {
+        opacity: 1;
+      }
+      #root.leaving {
+        opacity: 0;
+      }
+
+      /* ══════════════════════════════════════════════
+         MODE 1: WARNING PILL & MODE 3: POSTURE NUDGE
+         ══════════════════════════════════════════════ */
+      .pill-shell {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 8px 12px;
+      }
+
+      .pill-card {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 10px 16px;
+        border-radius: 999px;
+        background: var(--pill-bg);
+        border: 1px solid var(--pill-border);
+        box-shadow: 0 14px 36px -8px rgba(0, 0, 0, 0.42), 0 0 0 1px var(--accent-soft);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        max-width: 100%;
+        transform: translateY(-10px);
+        transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1);
+      }
+
+      #root.visible .pill-card {
+        transform: translateY(0);
+      }
+      #root.leaving .pill-card {
+        transform: translateY(-12px);
+      }
+
+      .pill-left {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .orb-dot {
+        width: 11px;
+        height: 11px;
+        border-radius: 999px;
+        background: var(--accent);
+        box-shadow: 0 0 12px var(--accent-glow), 0 0 22px var(--accent-glow);
+        flex-shrink: 0;
+        animation: pulseDot 2s ease-in-out infinite;
+      }
+
+      @keyframes pulseDot {
+        0%,
+        100% {
+          transform: scale(0.92);
+          opacity: 0.85;
+        }
+        50% {
+          transform: scale(1.18);
+          opacity: 1;
+        }
+      }
+
+      .pill-text-wrap {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+      }
+
+      .pill-eyebrow {
+        font-size: 9px;
+        font-weight: 800;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        line-height: 1.2;
+      }
+
+      .pill-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--text-main);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .pill-actions {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+      }
+
+      .pill-btn {
+        appearance: none;
+        border: 1px solid var(--pill-border);
+        background: var(--btn-bg);
+        color: var(--text-main);
+        font-size: 11px;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 999px;
+        cursor: pointer;
+        transition: background 150ms ease, transform 120ms ease;
+      }
+
+      .pill-btn:hover {
+        background: var(--btn-hover);
+      }
+
+      .pill-btn:active {
+        transform: scale(0.95);
+      }
+
+      .pill-btn.accent {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        color: var(--text-main);
+      }
+
+      /* ══════════════════════════════════════════════
+         MODE 2: FULL-SCREEN EYE-REST SHIELD
+         ══════════════════════════════════════════════ */
+      .shield-shell {
+        position: relative;
+        width: 100%;
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        background: var(--bg-scrim);
+        backdrop-filter: blur(28px) saturate(140%);
+        -webkit-backdrop-filter: blur(28px) saturate(140%);
+        padding: 32px;
+        text-align: center;
+      }
+
+      .shield-aura {
+        position: absolute;
+        width: 520px;
+        height: 520px;
+        border-radius: 999px;
+        background: radial-gradient(circle, var(--accent-glow) 0%, var(--accent-soft) 36%, transparent 72%);
+        filter: blur(36px);
+        pointer-events: none;
+        animation: breatheAura 6s ease-in-out infinite;
+      }
+
+      @keyframes breatheAura {
+        0%,
+        100% {
+          transform: scale(0.92);
+          opacity: 0.55;
+        }
+        50% {
+          transform: scale(1.12);
+          opacity: 0.85;
+        }
+      }
+
+      .shield-content {
+        position: relative;
+        z-index: 2;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 20px;
+        max-width: 560px;
+      }
+
+      .shield-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 7px 16px;
+        border-radius: 999px;
+        background: var(--pill-bg);
+        border: 1px solid var(--pill-border);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .ring-wrap {
+        position: relative;
+        width: 204px;
+        height: 204px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .ring-svg {
+        position: absolute;
+        inset: 0;
+        transform: rotate(-90deg);
+        filter: drop-shadow(0 0 18px var(--accent-glow));
+      }
+
+      .ring-track {
+        fill: none;
+        stroke: var(--pill-border);
+        stroke-width: 8;
+      }
+
+      .ring-progress {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 8;
+        stroke-linecap: round;
+        transition: stroke-dashoffset 950ms linear;
+      }
+
+      .ring-center {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+      }
+
+      .countdown-num {
+        font-size: 62px;
+        font-weight: 900;
+        line-height: 1;
+        letter-spacing: -0.04em;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-main);
+      }
+
+      .countdown-unit {
+        font-size: 11px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        color: var(--text-muted);
+        margin-top: 6px;
+      }
+
+      .shield-headline {
+        font-size: 32px;
+        font-weight: 900;
+        letter-spacing: -0.025em;
+        color: var(--text-main);
+        line-height: 1.15;
+      }
+
+      .shield-subtitle {
+        font-size: 15px;
+        font-weight: 500;
+        color: var(--text-muted);
+        line-height: 1.5;
+        max-width: 440px;
+      }
+
+      .breath-cue {
+        font-size: 12px;
+        font-weight: 700;
+        color: var(--accent);
+        letter-spacing: 0.04em;
+        min-height: 18px;
+      }
+
+      .shield-actions {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 8px;
+      }
+
+      .shield-btn {
+        appearance: none;
+        border: 1px solid var(--pill-border);
+        background: var(--pill-bg);
+        color: var(--text-main);
+        font-size: 13px;
+        font-weight: 700;
+        padding: 11px 22px;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: background 160ms ease, border-color 160ms ease, transform 120ms ease;
+      }
+
+      .shield-btn:hover {
+        background: var(--btn-hover);
+        border-color: var(--accent);
+      }
+
+      .shield-btn:active {
+        transform: scale(0.96);
+      }
+
+      .shield-btn.subtle {
+        background: transparent;
+        color: var(--text-muted);
+      }
+
+      .shield-btn.subtle:hover {
+        color: var(--text-main);
+      }
+
+      .strict-note {
+        font-size: 12px;
+        font-weight: 600;
+        color: var(--text-muted);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .brand-footer {
+        position: absolute;
+        bottom: 24px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        opacity: 0.65;
+      }
+
+      .hidden {
+        display: none !important;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <script>
+      (function () {
+        const params = new URLSearchParams(window.location.search);
+        const mode = params.get('mode') || 'shield'; // 'warning' | 'shield' | 'nudge'
+        const durationSec = Math.max(3, parseInt(params.get('duration') || '20', 10) || 20);
+        const theme = params.get('theme') === 'light' ? 'light' : 'dark';
+        const accent = params.get('accent') || '#7c3aed';
+        const strict = params.get('strict') === '1';
+        const isPrimary = params.get('primary') !== '0';
+        const headline = params.get('headline') || 'Look 20 feet away';
+        const subtitle =
+          params.get('subtitle') || 'Relax your eyes on a distant object and blink slowly.';
+        const badgeText = params.get('badge') || '20-20-20 Eye Rest Shield';
+
+        function escapeHtml(str) {
+          return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+        }
+
+        const safeHeadline = escapeHtml(headline);
+        const safeSubtitle = escapeHtml(subtitle);
+        const safeBadge = escapeHtml(badgeText);
+
+        function colorToRgba(colorStr, alpha) {
+          const rgbMatch = String(colorStr || '').match(/rgb\s*\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)\s*\)/i);
+          if (rgbMatch) {
+            return `rgba(${rgbMatch[1]}, ${rgbMatch[2]}, ${rgbMatch[3]}, ${alpha})`;
+          }
+          const clean = String(colorStr || '#7c3aed').replace('#', '').trim();
+          if (/^[0-9a-fA-F]{6}$/.test(clean)) {
+            const r = parseInt(clean.slice(0, 2), 16);
+            const g = parseInt(clean.slice(2, 4), 16);
+            const b = parseInt(clean.slice(4, 6), 16);
+            return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+          }
+          return `rgba(124, 58, 237, ${alpha})`;
+        }
+
+        if (theme === 'light') {
+          document.body.classList.add('theme-light');
+        }
+        document.documentElement.style.setProperty('--accent', accent);
+        document.documentElement.style.setProperty('--accent-soft', colorToRgba(accent, theme === 'light' ? 0.18 : 0.24));
+        document.documentElement.style.setProperty('--accent-glow', colorToRgba(accent, theme === 'light' ? 0.34 : 0.46));
+
+        const root = document.getElementById('root');
+        let finished = false;
+        let remaining = durationSec;
+
+        function sendAction(action, payload) {
+          if (finished) return;
+          finished = true;
+          root.classList.remove('visible');
+          root.classList.add('leaving');
+          setTimeout(() => {
+            if (window.overlayAPI && window.overlayAPI.sendAction) {
+              window.overlayAPI.sendAction(action, payload);
+            }
+          }, 260);
+        }
+
+        if (window.overlayAPI && window.overlayAPI.onFadeOut) {
+          window.overlayAPI.onFadeOut(() => {
+            root.classList.remove('visible');
+            root.classList.add('leaving');
+          });
+        }
+
+        // ── MODE 1: 10s GENTLE WARNING PILL ──
+        if (mode === 'warning') {
+          root.innerHTML = `
+            <div class="pill-shell">
+              <div class="pill-card">
+                <div class="pill-left">
+                  <span class="orb-dot"></span>
+                  <div class="pill-text-wrap">
+                    <span class="pill-eyebrow">PausePulse · Heads Up</span>
+                    <span class="pill-title" id="warnText">Eye rest starting in ${remaining}s</span>
+                  </div>
+                </div>
+                <div class="pill-actions">
+                  <button type="button" class="pill-btn accent" id="btnSnooze">+5m</button>
+                  <button type="button" class="pill-btn" id="btnSkip">Skip</button>
+                </div>
+              </div>
+            </div>
+          `;
+
+          document.getElementById('btnSnooze').addEventListener('click', () => sendAction('snooze', { snoozeMins: 5 }));
+          document.getElementById('btnSkip').addEventListener('click', () => sendAction('skip'));
+
+          requestAnimationFrame(() => root.classList.add('visible'));
+
+          const timer = setInterval(() => {
+            remaining -= 1;
+            const el = document.getElementById('warnText');
+            if (remaining <= 0) {
+              clearInterval(timer);
+              sendAction('warning-done');
+            } else if (el) {
+              el.textContent = `Eye rest starting in ${remaining}s`;
+            }
+          }, 1000);
+          return;
+        }
+
+        // ── MODE 3: ZERO-FOCUS-STEAL POSTURE NUDGE ──
+        if (mode === 'nudge') {
+          root.innerHTML = `
+            <div class="pill-shell">
+              <div class="pill-card">
+                <div class="pill-left">
+                  <span class="orb-dot"></span>
+                  <div class="pill-text-wrap">
+                    <span class="pill-eyebrow">${safeBadge}</span>
+                    <span class="pill-title">${safeHeadline}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+          requestAnimationFrame(() => root.classList.add('visible'));
+          setTimeout(() => sendAction('nudge-done'), durationSec * 1000);
+          return;
+        }
+
+        // ── MODE 2: FULL-SCREEN EYE-REST SHIELD ──
+        const radius = 90;
+        const circumference = 2 * Math.PI * radius;
+
+        root.innerHTML = `
+          <div class="shield-shell">
+            <div class="shield-aura"></div>
+            <div class="shield-content">
+              <div class="shield-badge">
+                <span class="orb-dot"></span>
+                <span>${safeBadge}</span>
+              </div>
+
+              <div class="ring-wrap">
+                <svg class="ring-svg" width="204" height="204" viewBox="0 0 204 204">
+                  <circle class="ring-track" cx="102" cy="102" r="${radius}" />
+                  <circle
+                    class="ring-progress"
+                    id="ringProgress"
+                    cx="102"
+                    cy="102"
+                    r="${radius}"
+                    stroke-dasharray="${circumference}"
+                    stroke-dashoffset="0"
+                  />
+                </svg>
+                <div class="ring-center">
+                  <div class="countdown-num" id="countNum">${remaining}</div>
+                  <div class="countdown-unit">seconds left</div>
+                </div>
+              </div>
+
+              <h1 class="shield-headline">${safeHeadline}</h1>
+              <p class="shield-subtitle">${safeSubtitle}</p>
+              <div class="breath-cue" id="breathCue">Breathe in slowly…</div>
+
+              ${
+                isPrimary
+                  ? strict
+                    ? `<div class="strict-note">
+                        <span>Strict Break Mode active — give your eyes a moment</span>
+                        <button type="button" class="shield-btn subtle hidden" id="btnEmergencySkip">Unlock early (Esc)</button>
+                      </div>`
+                    : `<div class="shield-actions">
+                        <button type="button" class="shield-btn" id="btnShieldSnooze">+5 min snooze</button>
+                        <button type="button" class="shield-btn subtle" id="btnShieldSkip">Skip (Esc)</button>
+                      </div>`
+                  : ''
+              }
+            </div>
+            <div class="brand-footer">PausePulse · Rest your eyes, keep your focus</div>
+          </div>
+        `;
+
+        const ringEl = document.getElementById('ringProgress');
+        const countEl = document.getElementById('countNum');
+        const cueEl = document.getElementById('breathCue');
+
+        let canEscape = !strict;
+        if (isPrimary) {
+          if (strict) {
+            setTimeout(() => {
+              canEscape = true;
+              const emergBtn = document.getElementById('btnEmergencySkip');
+              if (emergBtn) {
+                emergBtn.classList.remove('hidden');
+                emergBtn.addEventListener('click', () => sendAction('skip'));
+              }
+            }, 3500);
+          } else {
+            document
+              .getElementById('btnShieldSnooze')
+              .addEventListener('click', () => sendAction('snooze', { snoozeMins: 5 }));
+            document.getElementById('btnShieldSkip').addEventListener('click', () => sendAction('skip'));
+          }
+
+          window.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && canEscape) {
+              sendAction('skip');
+            }
+          });
+        }
+
+        function updateVisuals(secsLeft) {
+          if (countEl) countEl.textContent = String(Math.max(0, secsLeft));
+          if (ringEl) {
+            const elapsed = durationSec - secsLeft;
+            const offset = (elapsed / durationSec) * circumference;
+            ringEl.style.strokeDashoffset = String(Math.min(circumference, Math.max(0, offset)));
+          }
+          if (cueEl) {
+            const phase = Math.floor((durationSec - secsLeft) / 4) % 2;
+            cueEl.textContent = phase === 0 ? 'Breathe in slowly…' : 'Breathe out & relax your shoulders…';
+          }
+        }
+
+        requestAnimationFrame(() => root.classList.add('visible'));
+
+        if (isPrimary) {
+          const tick = setInterval(() => {
+            remaining -= 1;
+            updateVisuals(remaining);
+            if (remaining <= 0) {
+              clearInterval(tick);
+              sendAction('complete');
+            }
+          }, 1000);
+        } else if (window.overlayAPI && window.overlayAPI.onTickSync) {
+          window.overlayAPI.onTickSync((syncedSecs) => {
+            updateVisuals(syncedSecs);
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

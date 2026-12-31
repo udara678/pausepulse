@@ -35,4 +35,36 @@ contextBridge.exposeInMainWorld('electronAPI', {
     email: string;
     password: string;
   }) => ipcRenderer.invoke('team:setup-workspace', payload),
+  // Smart Eye-Rest Shield, Micro Posture Nudge & Local Call Detection
+  triggerEyeRestShield: (options: {
+    durationSec?: number;
+    warningSec?: number;
+    theme?: 'dark' | 'light';
+    accentHex?: string;
+    strictMode?: boolean;
+    checkCallBeforeShow?: boolean;
+    headline?: string;
+    subtitle?: string;
+    badge?: string;
+  }) => ipcRenderer.invoke('overlay:trigger-eye-rest', options),
+  showPostureNudge: (options: {
+    message: string;
+    badge?: string;
+    durationSec?: number;
+    theme?: 'dark' | 'light';
+    accentHex?: string;
+    checkCallBeforeShow?: boolean;
+  }) => ipcRenderer.invoke('overlay:posture-nudge', options),
+  checkActiveCall: () => ipcRenderer.invoke('overlay:check-call'),
+  dismissOverlays: () => ipcRenderer.invoke('overlay:dismiss'),
+  onOverlayShieldEvent: (
+    callback: (ev: { type: string; snoozeMins?: number; reason?: string | null }) => void
+  ) => {
+    const listener = (
+      _event: Electron.IpcRendererEvent,
+      value: { type: string; snoozeMins?: number; reason?: string | null }
+    ) => callback(value);
+    ipcRenderer.on('overlay-shield-event', listener);
+    return () => ipcRenderer.removeListener('overlay-shield-event', listener);
+  },
 });

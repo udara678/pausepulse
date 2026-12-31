@@ -117,6 +117,9 @@ const DEFAULT_SETTINGS: Settings = {
   breakDurationMins: 3,
   lunchBreakMins: 45,
   eyeRestIntervalMins: 20,
+  eyeRestOverlayEnabled: true,
+  smartCallPauseEnabled: true,
+  postureNudgesEnabled: true,
   soundEnabled: true,
   strictMode: false,
   autoMuteInMeetings: true,
@@ -974,23 +977,127 @@ export default function App() {
     };
   }, []);
 
-  // 20-20-20 Eye Rest Reminder: triggers every settings.eyeRestIntervalMins of active Focus time
+  // Smart Full-Screen Eye-Rest Shield & Zero-Focus-Steal Posture Nudge launchers
+  const posturePrompts = [
+    'Drop your shoulders & relax your neck',
+    'Blink slowly 5 times to refresh your eyes',
+    'Unclench your jaw & take one calm breath',
+    'Sit tall & check your screen distance',
+    'Take a quick sip of fresh water',
+  ];
+  const postureIndexRef = useRef<number>(0);
+
+  const launchEyeRestShield = (opts?: { preview?: boolean }) => {
+    const isPreview = Boolean(opts?.preview);
+    const accentColor = getDynamicThemeTokens(orbConfig.hue, orbConfig.saturation, isDark).accent;
+
+    if (window.electronAPI?.triggerEyeRestShield) {
+      window.electronAPI
+        .triggerEyeRestShield({
+          durationSec: 20,
+          warningSec: isPreview ? 0 : 10,
+          theme: effectiveTheme,
+          accentHex: accentColor,
+          strictMode: isPreview ? false : settings.strictMode,
+          checkCallBeforeShow: isPreview ? false : (settings.smartCallPauseEnabled ?? true),
+          headline: 'Look 20 feet away',
+          subtitle: 'Relax your eyes on a distant object and blink slowly.',
+          badge: '20-20-20 Eye Rest Shield',
+        })
+        .catch(() => {
+          setEyeRestReminderVisible(true);
+        });
+    } else {
+      setEyeRestReminderVisible(true);
+      playAlertIfEnabled('chime');
+      notifyDesktop('20-20-20 Eye Rest', 'Look at something 20 feet away for 20 seconds to relax your eyes.');
+    }
+  };
+
+  const launchPostureNudge = (preview = false) => {
+    const msg = posturePrompts[postureIndexRef.current % posturePrompts.length];
+    postureIndexRef.current += 1;
+    const accentColor = getDynamicThemeTokens(orbConfig.hue, orbConfig.saturation, isDark).accent;
+
+    if (window.electronAPI?.showPostureNudge) {
+      window.electronAPI
+        .showPostureNudge({
+          message: msg,
+          badge: 'Posture & Eye Check',
+          durationSec: 4.5,
+          theme: effectiveTheme,
+          accentHex: accentColor,
+          checkCallBeforeShow: !preview && (settings.smartCallPauseEnabled ?? true),
+        })
+        .catch(() => {});
+    } else {
+      showToastMessage(msg, 4000);
+    }
+  };
+
+  // Subscribe to Electron Eye-Rest Shield completion, snooze & smart call deferral events
+  useEffect(() => {
+    const unsubscribe = window.electronAPI?.onOverlayShieldEvent?.((ev) => {
+      const intervalSecs = Math.max(5, settingsRef.current.eyeRestIntervalMins || 20) * 60;
+      if (ev.type === 'completed') {
+        setStats((prev) => ({
+          ...prev,
+          ...touchActivityStreak(prev),
+          points: prev.points + 10,
+        }));
+        playAlertIfEnabled('chime');
+        showToastMessage('20-20-20 Eye Rest complete! (+10 pts)', 3500);
+      } else if (ev.type === 'snoozed') {
+        const snoozeSecs = (ev.snoozeMins || 5) * 60;
+        activeFocusSecondsRef.current = Math.max(0, intervalSecs - snoozeSecs);
+        showToastMessage(`Eye rest snoozed for ${ev.snoozeMins || 5} minutes`, 3000);
+      } else if (ev.type === 'deferred-call') {
+        // Retry cleanly in 3 minutes so active calls/meetings are never interrupted
+        activeFocusSecondsRef.current = Math.max(0, intervalSecs - 180);
+        showToastMessage(
+          `Active ${ev.reason || 'call'} detected — Eye rest gently postponed`,
+          4000
+        );
+      }
+    });
+    return () => {
+      if (typeof unsubscribe === 'function') unsubscribe();
+    };
+  }, []);
+
+  // 20-20-20 Eye Rest Reminder + 15m Posture Nudges during active Focus time
   const activeFocusSecondsRef = useRef<number>(0);
+  const postureFocusSecondsRef = useRef<number>(0);
   useEffect(() => {
     const intervalSecs = Math.max(5, settings.eyeRestIntervalMins || 20) * 60;
+    const postureIntervalSecs = 15 * 60;
     const timer = setInterval(() => {
       if (timersRef.current.FOCUS.status === 'running') {
         activeFocusSecondsRef.current += 1;
+        postureFocusSecondsRef.current += 1;
+
         if (activeFocusSecondsRef.current >= intervalSecs) {
           activeFocusSecondsRef.current = 0;
-          setEyeRestReminderVisible(true);
-          playAlertIfEnabled('chime');
-          notifyDesktop('20-20-20 Eye Rest', 'Look at something 20 feet away for 20 seconds to relax your eyes.');
+          postureFocusSecondsRef.current = 0;
+          if ((settingsRef.current.eyeRestOverlayEnabled ?? true) && window.electronAPI?.triggerEyeRestShield) {
+            launchEyeRestShield({ preview: false });
+          } else {
+            setEyeRestReminderVisible(true);
+            playAlertIfEnabled('chime');
+            notifyDesktop('20-20-20 Eye Rest', 'Look at something 20 feet away for 20 seconds to relax your eyes.');
+          }
+        } else if (
+          (settingsRef.current.postureNudgesEnabled ?? true) &&
+          postureFocusSecondsRef.current >= postureIntervalSecs &&
+          intervalSecs - activeFocusSecondsRef.current >= 120
+        ) {
+          postureFocusSecondsRef.current = 0;
+          launchPostureNudge(false);
         }
       }
     }, 1000);
     return () => clearInterval(timer);
-  }, [settings.eyeRestIntervalMins]);
+  }, [settings.eyeRestIntervalMins, settings.eyeRestOverlayEnabled, settings.postureNudgesEnabled, orbConfig.hue, orbConfig.saturation, effectiveTheme]);
 
   // Hydration Reminder: gentle water nudge every settings.hydrationIntervalMins until daily target met
   useEffect(() => {
@@ -2764,6 +2871,8 @@ export default function App() {
               onOrbConfigChange={handleOrbConfigChange}
               onOrbReset={handleOrbReset}
               onOpenOrbMixer={() => setActiveTab('BACKGROUND_COLOR')}
+              onPreviewEyeShield={() => launchEyeRestShield({ preview: true })}
+              onPreviewPostureNudge={() => launchPostureNudge(true)}
             />
           )}
 
